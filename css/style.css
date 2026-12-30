@@ -1,0 +1,221 @@
+@font-face {
+  font-family: 'MaShanZheng';
+  src: url('../assets/fonts/MaShanZheng.ttf') format('truetype');
+  font-display: swap;
+}
+:root {
+  --ink: #0a101f;
+  --ink2: #0e1626;
+  --panel: #101a2e;
+  --panel2: #0c1424;
+  --gold: #c9a227;
+  --gold-light: #e8c97a;
+  --gold-dim: #8a6d1f;
+  --text: #e9e2cf;
+  --muted: #a99f83;
+  --vermillion: #c8402a;
+  --vermillion-light: #e0684f;
+  --line: rgba(201, 162, 39, 0.45);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background:
+    radial-gradient(900px 500px at 15% -5%, rgba(201, 162, 39, 0.07), transparent 60%),
+    radial-gradient(800px 500px at 90% 10%, rgba(201, 162, 39, 0.05), transparent 60%),
+    linear-gradient(180deg, var(--ink) 0%, var(--ink2) 100%);
+  color: var(--text);
+  font-family: "Songti SC", "STSong", "SimSun", serif;
+  line-height: 1.75;
+  min-height: 100vh;
+}
+.page-frame {
+  max-width: 960px;
+  margin: 18px auto;
+  padding: 34px 30px 26px;
+  border: 2px solid var(--gold);
+  outline: 1px solid var(--gold-dim);
+  outline-offset: -10px;
+  background: rgba(10, 16, 31, 0.55);
+}
+.site-head { text-align: center; position: relative; padding: 8px 0 6px; }
+.seal {
+  position: absolute; top: 2px; right: 6px;
+  width: 54px; height: 54px;
+  background: var(--vermillion);
+  color: #fff;
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 19px; line-height: 1.15;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 5px;
+  writing-mode: vertical-rl; letter-spacing: 3px;
+  box-shadow: 0 0 0 2px rgba(200, 64, 42, 0.35);
+  padding: 4px 0;
+}
+.site-title {
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 58px; font-weight: 400;
+  color: var(--gold-light);
+  letter-spacing: 22px; text-indent: 22px;
+  margin: 4px 0 2px;
+}
+.site-sub { color: var(--gold); letter-spacing: 8px; text-indent: 8px; margin: 2px 0 10px; font-size: 15px; }
+.free-badge {
+  display: inline-block;
+  border: 1px solid var(--gold);
+  color: var(--gold-light);
+  padding: 2px 16px; border-radius: 999px;
+  letter-spacing: 4px; font-size: 14px; margin: 4px 0 10px;
+}
+.site-intro { color: var(--muted); max-width: 640px; margin: 6px auto 0; font-size: 15px; }
+
+.card {
+  background: linear-gradient(180deg, var(--panel) 0%, var(--panel2) 100%);
+  border: 1px solid var(--line);
+  padding: 22px 24px;
+  margin: 22px 0;
+}
+.card-title {
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-weight: 400; font-size: 26px; color: var(--gold-light);
+  letter-spacing: 4px; margin: 0 0 14px;
+  border-bottom: 1px solid var(--line); padding-bottom: 8px;
+}
+.field { margin-bottom: 16px; }
+.field label, .field-label { display: block; color: var(--gold-light); font-size: 15px; margin-bottom: 6px; letter-spacing: 1px; }
+.field .checkline { color: var(--text); display: flex; gap: 8px; align-items: flex-start; font-size: 15px; }
+input[type="text"], input[type="date"], input[type="time"], input[type="number"], select {
+  width: 100%;
+  background: #0a1220; color: var(--text);
+  border: 1px solid var(--line);
+  padding: 10px 12px; font-size: 16px; font-family: inherit;
+  border-radius: 2px;
+}
+input:focus, select:focus { outline: 1px solid var(--gold); }
+.seg { display: flex; gap: 10px; }
+.seg label {
+  flex: 1; text-align: center; cursor: pointer;
+  border: 1px solid var(--line); padding: 8px 0; margin: 0;
+  color: var(--text); background: #0a1220;
+}
+.seg label:has(input:checked) { border-color: var(--gold); color: var(--gold-light); background: rgba(201,162,39,0.12); }
+.seg input { accent-color: var(--gold); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+.btn-main {
+  width: 100%; padding: 14px 0;
+  background: linear-gradient(180deg, #d9b545, #b08d1e);
+  color: #171106; border: none; cursor: pointer;
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 22px; letter-spacing: 6px;
+}
+.btn-main:hover { filter: brightness(1.08); }
+.privacy-note { text-align: center; color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+
+#flags-box .flags-card {
+  border: 1px solid var(--vermillion);
+  background: rgba(200, 64, 42, 0.10);
+  padding: 16px 20px; margin: 22px 0;
+}
+#flags-box .flags-card h2 {
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-weight: 400; color: var(--vermillion-light); font-size: 24px; letter-spacing: 3px; margin: 0 0 8px;
+}
+#flags-box ul { margin: 6px 0; padding-left: 20px; }
+#flags-box .ok-card {
+  border: 1px solid var(--line); color: var(--muted);
+  padding: 10px 20px; margin: 22px 0; font-size: 14px;
+}
+.meta-line { color: var(--muted); font-size: 14.5px; margin: 4px 0 12px; word-break: break-all; }
+.meta-line b { color: var(--gold-light); font-weight: 600; }
+
+.pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.pillar {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  text-align: center; padding: 14px 6px 12px;
+  min-width: 0; overflow: hidden;
+}
+.pillar.day { border-color: var(--vermillion); background: rgba(200, 64, 42, 0.06); }
+.pillar .p-name { color: var(--gold-light); letter-spacing: 4px; font-size: 15px; }
+.pillar.day .p-name { color: var(--vermillion-light); }
+.pillar .p-gan, .pillar .p-zhi {
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 52px; line-height: 1.25; color: var(--gold-light);
+}
+.pillar.day .p-gan, .pillar.day .p-zhi { color: var(--vermillion-light); }
+.pillar .p-ss { color: var(--muted); font-size: 14px; margin-top: -4px; }
+.pillar.day .p-ss { color: var(--vermillion-light); }
+.pillar .p-cg { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; font-size: 14px; }
+.pillar .p-cg div { margin: 2px 0; white-space: nowrap; }
+.pillar .p-cg .qi { color: var(--muted); font-size: 12px; }
+.pillar .p-extra { color: var(--muted); font-size: 12.5px; margin-top: 8px; line-height: 1.6; }
+.pillar .kw-badge {
+  display: inline-block; border: 1px solid var(--vermillion); color: var(--vermillion-light);
+  font-size: 12px; padding: 0 6px; border-radius: 2px; margin-top: 4px;
+}
+
+.dayun-scroll, .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.dayun { display: flex; gap: 10px; min-width: min-content; padding-bottom: 6px; }
+.dayun .step {
+  flex: 0 0 auto; width: 104px; text-align: center;
+  border: 1px solid var(--line); padding: 10px 4px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.dayun .step .dy-pillar {
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 28px; color: var(--gold-light);
+}
+.dayun .step .dy-years { font-size: 13px; color: var(--text); white-space: nowrap; }
+.dayun .step .dy-age { font-size: 12.5px; color: var(--muted); }
+
+.ratio-bar { height: 14px; border: 1px solid var(--line); background: #0a1220; margin: 8px 0 14px; }
+.ratio-fill { height: 100%; background: linear-gradient(90deg, #8a6d1f, var(--gold), var(--gold-light)); width: 0; }
+table.ledger { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 560px; }
+table.ledger th, table.ledger td { border: 1px solid rgba(201, 162, 39, 0.25); padding: 5px 8px; text-align: left; white-space: nowrap; }
+table.ledger th { color: var(--gold-light); background: rgba(201, 162, 39, 0.08); }
+table.ledger td.same { color: var(--gold-light); }
+
+#report h3 {
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-weight: 400; font-size: 22px; color: var(--gold-light); letter-spacing: 3px;
+  margin: 22px 0 8px; border-bottom: 1px dashed var(--line); padding-bottom: 5px;
+}
+#report p { margin: 6px 0; font-size: 15.5px; }
+#report ul { margin: 6px 0; padding-left: 22px; }
+#report li { margin: 3px 0; font-size: 15.5px; }
+.actions { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+.btn-sub {
+  flex: 1; min-width: 150px; padding: 11px 0; cursor: pointer;
+  background: transparent; color: var(--gold-light);
+  border: 1px solid var(--gold); font-size: 16px; letter-spacing: 2px; font-family: inherit;
+}
+.btn-sub:hover { background: rgba(201, 162, 39, 0.12); }
+.site-foot { color: var(--muted); font-size: 13px; text-align: center; margin-top: 26px; }
+.site-foot p { margin: 4px 0; }
+
+@media (max-width: 640px) {
+  .page-frame { margin: 0; padding: 22px 14px 18px; border-left: none; border-right: none; outline-offset: -7px; }
+  .site-title { font-size: 42px; letter-spacing: 14px; text-indent: 14px; }
+  .seal { width: 44px; height: 44px; font-size: 15px; }
+  .card { padding: 16px 14px; }
+  .grid2, .grid3 { grid-template-columns: 1fr; gap: 0; }
+  .pillar .p-gan, .pillar .p-zhi { font-size: 38px; }
+  .pillar .p-cg { font-size: 12px; }
+  .pillar .p-cg div { white-space: normal; }
+  .pillar .p-extra { font-size: 11.5px; }
+  .pillars { gap: 7px; }
+  .dayun .step { width: 92px; }
+}
+@media print {
+  body { background: #fff; color: #1a1a1a; }
+  .page-frame { border: none; outline: none; margin: 0; max-width: none; background: #fff; }
+  .form-card, .actions, .free-badge, .site-intro, .btn-main { display: none !important; }
+  .card, .pillar, .dayun .step { background: #fff; border-color: #999; }
+  .site-title, .card-title, #report h3, .pillar .p-gan, .pillar .p-zhi, .dayun .step .dy-pillar { color: #7a5c00; }
+  .pillar.day .p-gan, .pillar.day .p-zhi { color: #b03018; }
+  .meta-line, .pillar .p-ss, .pillar .p-extra, .site-foot, .hint { color: #555; }
+  table.ledger th { background: #eee; color: #333; }
+  #flags-box .flags-card { background: #fff; }
+}
