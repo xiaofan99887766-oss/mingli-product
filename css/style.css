@@ -272,6 +272,10 @@ table.ledger td.same { color: var(--gold-light); }
 .btn-sub:hover { background: rgba(201, 162, 39, 0.12); }
 .site-foot { color: var(--muted); font-size: 13px; text-align: center; margin-top: 26px; }
 .site-foot p { margin: 4px 0; }
+.site-foot .foot-brand {
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 16px; letter-spacing: 3px; color: var(--gold-light); margin-bottom: 8px;
+}
 
 @media (max-width: 640px) {
   .page-frame { margin: 0; padding: 14px 14px 18px; border-left: none; border-right: none; outline-offset: -7px; }
@@ -508,7 +512,7 @@ table.ledger td.same { color: var(--gold-light); }
   font-size: 11px; font-size: 1.56cqw; color: #aa9c8c;
 }
 
-/* ---------- 动态漫画（第十四节）：逐格推进＋小衡活层＋数据动画 ---------- */
+/* ---------- 动态漫画（第十四节）：逐格推进＋星衡活层＋数据动画 ---------- */
 .comic-tools {
   max-width: 760px; margin: 0 auto 12px;
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -575,14 +579,15 @@ table.ledger td.same { color: var(--gold-light); }
 /* 秤格三层切片：梁旋转＋两盘竖移，终点由 JS 按引擎占比写入 --ang/--dy */
 .cp-fx { z-index: 2; pointer-events: none; }
 .cp-fx-beam {
-  clip-path: polygon(29% 0, 97.5% 0, 97.5% 26%, 29% 26%);
-  transform-origin: 57.3% 9.8%;
+  /* 第三十一节按新 p09 母版实测重标：梁横贯 x 27–92%、支点 (57.5%, 8%) */
+  clip-path: polygon(27% 0, 92% 0, 92% 24%, 27% 24%);
+  transform-origin: 57.5% 8%;
   transition: transform 2.1s cubic-bezier(0.3, 1.3, 0.35, 1) 0.3s;
 }
 .cp.live .cp-fx-beam { transform: rotate(var(--ang, 0deg)); }
 .cp-fx-pan { transition: transform 2.1s cubic-bezier(0.3, 1.3, 0.35, 1) 0.3s; }
-.cp-fx-panl { clip-path: polygon(28.5% 0, 57.5% 0, 57.5% 76%, 28.5% 76%); }
-.cp-fx-panr { clip-path: polygon(68.5% 0, 97.5% 0, 97.5% 73%, 68.5% 73%); }
+.cp-fx-panl { clip-path: polygon(19% 0, 56% 0, 56% 74%, 19% 74%); }
+.cp-fx-panr { clip-path: polygon(59% 0, 92% 0, 92% 60%, 59% 60%); }
 .cp.live .cp-fx-pan { transform: translateY(var(--dy, 0%)); }
 /* 大运路线：站点逐站亮起（延迟由 JS 按站序写入 --d） */
 .cp-route {
@@ -619,7 +624,7 @@ table.ledger td.same { color: var(--gold-light); }
 }
 .cp-station.now .st-lab { color: #ffd968; }
 .cp-station.now .dot { box-shadow: 0 0 0 3px rgba(255, 217, 104, 0.28); }
-/* 小衡活层：定妆半身像金框徽章（素材抠自定妆图，零重画） */
+/* 星衡活层：定妆半身像金框徽章（素材抠自定妆图，零重画） */
 .guide {
   position: fixed; right: 14px; bottom: 88px; z-index: 40;
   width: 106px; text-align: center;
@@ -628,7 +633,7 @@ table.ledger td.same { color: var(--gold-light); }
   position: relative; aspect-ratio: 355 / 444; overflow: hidden;
   border: 2px solid #c9a227; border-radius: 10px;
   outline: 1px solid rgba(201, 162, 39, 0.45); outline-offset: 3px;
-  background: #0d0c14;
+  background: #f5efdd;
   animation: guideSway 5.4s ease-in-out infinite; transform-origin: 50% 100%;
 }
 .guide-img {
@@ -643,11 +648,12 @@ table.ledger td.same { color: var(--gold-light); }
   border-radius: 0 0 50% 50% / 0 0 100% 100%;
   transform: scaleY(0); transform-origin: 50% 0; transition: transform 0.09s ease-in;
 }
-.guide-lid.l { left: 26.3%; top: 43.8%; }
-.guide-lid.r { left: 50.1%; top: 43.3%; }
+/* 第三十一节按男版新定妆实测重标：双眼约 (30%, 40%)、(52%, 38.5%)，嘴约 (40%, 53%) */
+.guide-lid.l { left: 23.3%; top: 38.4%; }
+.guide-lid.r { left: 45.3%; top: 36.9%; }
 .guide.blink .guide-lid { transform: scaleY(1); }
 .guide-mouth {
-  position: absolute; left: 44.4%; top: 55.2%; width: 8.6%; height: 3.6%;
+  position: absolute; left: 35.7%; top: 51.4%; width: 8.6%; height: 3.6%;
   border-radius: 50%;
   background: radial-gradient(ellipse at 50% 40%, #a05a48 0%, #6e3527 62%, rgba(110, 53, 39, 0) 80%);
   opacity: 0; transform: scaleY(0.3);
@@ -700,16 +706,17 @@ table.ledger td.same { color: var(--gold-light); }
 .mv-player { max-width: 760px; margin: 0 auto; }
 .mv-stage {
   position: relative; aspect-ratio: 8 / 5; overflow: hidden;
+  /* 清新浅调（第三十一节）：帧底改宣纸浅底，与新母版同光同色，深底金字的大面积压法退掉 */
   background:
-    radial-gradient(120% 90% at 50% 0%, #181527 0%, #0d0c14 55%, #08070e 100%);
-  border: 1.5px solid rgba(201, 162, 39, 0.65);
-  outline: 1px solid rgba(201, 162, 39, 0.3); outline-offset: 3px;
+    radial-gradient(120% 90% at 50% 0%, #fbf8ef 0%, #f5efdd 55%, #efe6cd 100%);
+  border: 1.5px solid rgba(166, 132, 44, 0.55);
+  outline: 1px solid rgba(166, 132, 44, 0.25); outline-offset: 3px;
 }
 /* 环境层：云漂移＋星闪烁（全程不停）；金线生长由 JS 按影片进度描 */
 .mv-ambient { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .mv-cloud {
   position: absolute; width: 72%; height: 46%; border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(216, 178, 106, 0.13) 0%, rgba(216, 178, 106, 0.05) 45%, transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.5) 0%, rgba(244, 230, 196, 0.22) 45%, transparent 70%);
   filter: blur(14px);
 }
 .mv-cloud.a { left: -18%; bottom: -14%; animation: mvDriftA 23s ease-in-out infinite alternate; }
@@ -731,12 +738,11 @@ table.ledger td.same { color: var(--gold-light); }
     radial-gradient(1.4px 1.4px at 64% 8%, rgba(255, 233, 168, 0.85) 50%, transparent 51%);
   animation: mvTwinkle 2.8s ease-in-out infinite alternate;
 }
-@keyframes mvTwinkle { from { opacity: 0.3; } to { opacity: 0.85; } }
+@keyframes mvTwinkle { from { opacity: 0.1; } to { opacity: 0.32; } }
 .mv-goldline { position: absolute; left: 0; right: 0; bottom: 1.5%; width: 100%; height: 9%; opacity: 0.55; }
 .mv-goldline path { stroke-dasharray: 100; stroke-dashoffset: 100; }
 /* 暂停即全场冻结（含 CSS 环境动画） */
-.mv-stage.mv-paused .mv-ambient *, .mv-stage.mv-paused .mv-guide-frame,
-.mv-stage.mv-paused .mv-guide-img, .mv-stage.mv-paused .mv-dust span,
+.mv-stage.mv-paused .mv-ambient *, .mv-stage.mv-paused .mv-dust span,
 .mv-stage.mv-paused .mv-ts-dust span { animation-play-state: paused !important; }
 /* 场景层：绝对叠放，当前场由 JS 时钟控制显隐/透明度/镜头 */
 .mv-scenes { position: absolute; inset: 0; z-index: 1; }
@@ -785,97 +791,43 @@ table.ledger td.same { color: var(--gold-light); }
   background: radial-gradient(circle, #fff3c4 0%, #ffd968 45%, rgba(255, 217, 104, 0) 72%);
   opacity: 0; pointer-events: none;
 }
-/* 卷轴揭盖：两扇墨盖开场横向揭开（JS 按场内时间驱动 transform） */
+/* 卷轴揭盖：两扇浅纸盖开场横向揭开（JS 按场内时间驱动 transform；第三十一节转浅调） */
 .mv-wipe {
   position: absolute; top: 0; bottom: 0; width: 52%; z-index: 4; pointer-events: none;
-  background: linear-gradient(105deg, #12101d 0%, #1a1728 55%, #12101d 100%);
+  background: linear-gradient(105deg, #f3ecd9 0%, #faf6ea 55%, #f3ecd9 100%);
 }
-.mv-wipe.l { left: 0; border-right: 2px solid rgba(201, 162, 39, 0.8); }
-.mv-wipe.r { right: 0; border-left: 2px solid rgba(201, 162, 39, 0.8); }
-/* 收尾合卷：两扇卷面（第二十八节，JS 在末场最后 0.9 秒驱动缓合） */
+.mv-wipe.l { left: 0; border-right: 2px solid rgba(166, 132, 44, 0.65); }
+.mv-wipe.r { right: 0; border-left: 2px solid rgba(166, 132, 44, 0.65); }
+/* 收尾合卷：两扇卷面（第二十八节，JS 在末场最后 0.9 秒驱动缓合；第三十一节转浅调） */
 .mv-close {
   position: absolute; top: 0; bottom: 0; width: 52%; z-index: 4; pointer-events: none; opacity: 0;
-  background: linear-gradient(90deg, #171221 0%, #241a30 78%, #2e2140 100%);
+  background: linear-gradient(90deg, #f5efdd 0%, #fdfaf1 78%, #fffdf6 100%);
 }
-.mv-close.l { left: 0; border-right: 2px solid rgba(201, 162, 39, 0.8); transform: translateX(-106%); }
-.mv-close.r { right: 0; border-left: 2px solid rgba(201, 162, 39, 0.8); transform: translateX(106%);
-  background: linear-gradient(270deg, #171221 0%, #241a30 78%, #2e2140 100%); }
+.mv-close.l { left: 0; border-right: 2px solid rgba(166, 132, 44, 0.65); transform: translateX(-106%); }
+.mv-close.r { right: 0; border-left: 2px solid rgba(166, 132, 44, 0.65); transform: translateX(106%);
+  background: linear-gradient(270deg, #f5efdd 0%, #fdfaf1 78%, #fffdf6 100%); }
 /* 环境光随段落（第二十八节）：低强度色洗，压画面与人物、不压数据层 */
 .mv-tint { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .mv-tint.warm { background: radial-gradient(120% 90% at 50% 28%, rgba(255, 166, 55, 0.17), rgba(255, 166, 55, 0.05) 58%, rgba(255, 166, 55, 0) 80%); }
 .mv-tint.rose { background: radial-gradient(120% 90% at 50% 28%, rgba(255, 92, 120, 0.15), rgba(255, 92, 120, 0.04) 58%, rgba(255, 92, 120, 0) 80%); }
 .mv-tint.cool { background: radial-gradient(120% 90% at 50% 28%, rgba(84, 150, 205, 0.16), rgba(84, 150, 205, 0.05) 58%, rgba(84, 150, 205, 0) 80%); }
-/* 小衡动漫表演层（第二十五节）：竖版片段按人物层叠加，只演人、不带数据；
+/* 星衡动漫表演层（第三十一节定版）：只剩迎客/送客两条，人物只在这两场露脸；
    z-index 2 压住底图与前景云，数据层（z 3）与揭盖（z 4）照旧在上，对白牌/字牌不受影响 */
 .mv-vid {
   position: absolute; top: 0; height: 100%; z-index: 2; pointer-events: none;
-  object-fit: cover; object-position: 50% 12%; background: #0d0c14;
+  object-fit: cover; object-position: 50% 12%; background: #f5efdd;
 }
-/* 落位按各母版构图与片段中帧实测校准（2026-12-30 逐帧量过）：
-   讲述取上身（含比划手势）；迎客居中盖住母版站位；卷轴场宽幅盖住母版人物、
-   她在片中指的卷轴面正对字牌落区（舞台 x 43–62%）；送客取脸与拱手 */
-.mv-vid.talk { right: 0; width: 27%; object-position: 50% 10%; border-left: 1px solid rgba(201, 162, 39, 0.45); box-shadow: -16px 0 32px rgba(0, 0, 0, 0.45); }
-.mv-vid.welcome { left: 50%; transform: translateX(-50%); width: 34%; border-left: 1px solid rgba(201, 162, 39, 0.45); border-right: 1px solid rgba(201, 162, 39, 0.45); box-shadow: 0 0 32px rgba(0, 0, 0, 0.45); }
-.mv-vid.farewell { right: 2%; width: 30%; object-position: 50% 8%; border-left: 1px solid rgba(201, 162, 39, 0.45); box-shadow: -16px 0 32px rgba(0, 0, 0, 0.45); }
-.mv-vid.point { left: 0; width: 62%; object-position: 50% 6%; border-right: 1px solid rgba(201, 162, 39, 0.45); box-shadow: 16px 0 32px rgba(0, 0, 0, 0.45); }
-.mv-vid.serious { inset: 0; width: 100%; height: 100%; object-position: 50% 27%; opacity: 0; }
-.mv-vid.serious.on { opacity: 1; }
-/* 严肃特写在场时，秤格的静态切片让位（梁/盘数据动画的终点值不变，只是这一拍改由特写接管画面） */
-.mv-fig.mv-serious-on .cp-fx { opacity: 0; }
-/* 场名牌 */
+/* 落位沿第二十五节实测：迎客居中盖住母版站位；送客取脸与拱手 */
+.mv-vid.welcome { left: 50%; transform: translateX(-50%); width: 34%; border-left: 1px solid rgba(166, 132, 44, 0.45); border-right: 1px solid rgba(166, 132, 44, 0.45); box-shadow: 0 0 32px rgba(120, 96, 40, 0.25); }
+.mv-vid.farewell { right: 2%; width: 30%; object-position: 50% 8%; border-left: 1px solid rgba(166, 132, 44, 0.45); box-shadow: -16px 0 32px rgba(120, 96, 40, 0.25); }
+/* 场名牌（第三十一节转清新浅调：浅宣纸底＋墨字，与 slogan 小牌同款） */
 .mv-title {
   position: absolute; left: 10px; top: 10px; z-index: 6;
-  padding: 4px 10px; border: 1.5px solid rgba(201, 162, 39, 0.75); border-radius: 6px;
-  background: rgba(14, 13, 22, 0.85); color: #e8c97a;
+  padding: 4px 10px; border: 1.5px solid rgba(166, 132, 44, 0.6); border-radius: 6px;
+  background: rgba(248, 245, 234, 0.94); color: #4a3a10;
   font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
   font-size: 15px; letter-spacing: 2px;
-}
-/* 小衡陪读：电影里是主讲——大幅在场，入场走位＋持续呼吸摆动＋说话嘴动＋眨眼 */
-.mv-guide {
-  position: absolute; right: 2.2%; bottom: 3%; z-index: 5;
-  width: 30%; text-align: center; pointer-events: none;
-  transition: width 0.5s ease, opacity 0.5s ease;
-}
-.mv-guide.min { width: 16.5%; opacity: 0.94; }
-.mv-guide.enter { animation: mvGuideIn 0.95s cubic-bezier(0.2, 1.25, 0.4, 1) both; }
-@keyframes mvGuideIn {
-  from { transform: translateX(72%); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
-}
-.mv-guide-frame {
-  position: relative; aspect-ratio: 355 / 444; overflow: hidden;
-  border: 2px solid #c9a227; border-radius: 10px;
-  outline: 1px solid rgba(201, 162, 39, 0.45); outline-offset: 3px;
-  background: #0d0c14;
-  animation: mvGuideSway 3.8s ease-in-out infinite; transform-origin: 50% 100%;
-  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.6), 0 0 22px rgba(201, 162, 39, 0.14);
-}
-@keyframes mvGuideSway { 0%, 100% { transform: rotate(-1.7deg) translateY(0); } 50% { transform: rotate(1.7deg) translateY(-1.4%); } }
-.mv-guide-img {
-  width: 100%; height: 100%; display: block; object-fit: cover;
-  animation: mvGuideBreathe 3.1s ease-in-out infinite;
-}
-@keyframes mvGuideBreathe { 0%, 100% { transform: scale(1.04) translateY(0); } 50% { transform: scale(1.1) translateY(-2.2%); } }
-.mv-guide .guide-lid {
-  position: absolute; width: 13.5%; height: 6.4%;
-  background: url(../assets/comic/guide_lid.png) center / 100% 100% no-repeat;
-  border-radius: 0 0 50% 50% / 0 0 100% 100%;
-  transform: scaleY(0); transform-origin: 50% 0; transition: transform 0.09s ease-in;
-}
-.mv-guide .guide-lid.l { left: 26.3%; top: 43.8%; }
-.mv-guide .guide-lid.r { left: 50.1%; top: 43.3%; }
-.mv-guide.blink .guide-lid { transform: scaleY(1); }
-.mv-guide .guide-mouth {
-  position: absolute; left: 44.4%; top: 55.2%; width: 8.6%; height: 3.6%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 40%, #a05a48 0%, #6e3527 62%, rgba(110, 53, 39, 0) 80%);
-  opacity: 0; transform: scaleY(0.3);
-}
-.mv-guide.talking .guide-mouth { opacity: 0.92; animation: mouthTalk 0.3s ease-in-out infinite alternate; }
-.mv-guide-name {
-  margin-top: 6px; color: #e8c97a; letter-spacing: 4px; font-size: 14px;
-  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 3px 12px rgba(120, 96, 40, 0.18);
 }
 /* ---------- 第二十节：电影场面升级（片头/转场/视差/重锤印/金尘/落版） ---------- */
 /* 全程金粉微粒（JS 生成 ≤16 颗，只 transform/opacity） */
@@ -891,8 +843,8 @@ table.ledger td.same { color: var(--gold-light); }
 .mv-fx > div { position: absolute; inset: 0; opacity: 0; }
 .mv-fx-cloud {
   background:
-    radial-gradient(ellipse 75% 60% at 30% 40%, rgba(96, 84, 132, 0.55), transparent 70%),
-    radial-gradient(ellipse 70% 55% at 72% 62%, rgba(70, 60, 100, 0.5), transparent 70%);
+    radial-gradient(ellipse 75% 60% at 30% 40%, rgba(255, 255, 255, 0.65), transparent 70%),
+    radial-gradient(ellipse 70% 55% at 72% 62%, rgba(240, 226, 192, 0.55), transparent 70%);
 }
 .mv-fx-gold {
   inset: 0 auto 0 -32%; width: 55%;
@@ -900,30 +852,30 @@ table.ledger td.same { color: var(--gold-light); }
 }
 .mv-fx-scroll i {
   position: absolute; top: 0; bottom: 0; width: 54%;
-  background: linear-gradient(100deg, #12101d, #1a1728 60%, #12101d);
+  background: linear-gradient(100deg, #f3ecd9, #faf6ea 60%, #f3ecd9);
 }
-.mv-fx-scroll i.l { left: 0; border-right: 2px solid rgba(201, 162, 39, 0.85); }
-.mv-fx-scroll i.r { right: 0; border-left: 2px solid rgba(201, 162, 39, 0.85); }
+.mv-fx-scroll i.l { left: 0; border-right: 2px solid rgba(166, 132, 44, 0.7); }
+.mv-fx-scroll i.r { right: 0; border-left: 2px solid rgba(166, 132, 44, 0.7); }
 /* 片头：天机亮相 */
 .mv-ts-fig {
-  background: radial-gradient(ellipse at 50% 42%, #1b1728 0%, #0d0c14 72%);
-  border-color: rgba(201, 162, 39, 0.35);
+  background: radial-gradient(ellipse at 50% 42%, #fdfaf1 0%, #f3ecd9 72%);
+  border-color: rgba(166, 132, 44, 0.35);
 }
 .mv-ts-cloud {
   position: absolute; top: 0; bottom: 0; width: 64%; z-index: 1; pointer-events: none;
   background:
-    radial-gradient(ellipse 60% 45% at 50% 30%, rgba(88, 76, 120, 0.5), transparent 70%),
-    radial-gradient(ellipse 55% 40% at 40% 68%, rgba(60, 50, 88, 0.45), transparent 70%);
+    radial-gradient(ellipse 60% 45% at 50% 30%, rgba(255, 255, 255, 0.75), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 40% 68%, rgba(238, 226, 194, 0.6), transparent 70%);
 }
 .mv-ts-cloud.l { left: -6%; }
 .mv-ts-cloud.r { right: -6%; }
 .mv-ts-word {
   position: absolute; inset: 0; z-index: 2;
   display: flex; align-items: center; justify-content: center;
-  color: var(--gold-light);
+  color: #7a5c10;
   font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
   font-size: 56px; font-size: 15cqw; letter-spacing: 4cqw; text-indent: 4cqw;
-  text-shadow: 0 0 34px rgba(201, 162, 39, 0.35);
+  text-shadow: 0 2px 22px rgba(201, 162, 39, 0.35);
   opacity: 0;
 }
 .mv-ts-seal {
@@ -936,6 +888,22 @@ table.ledger td.same { color: var(--gold-light); }
   font-size: 15px; font-size: 3.6cqw;
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55), inset 0 0 0 4px var(--vermillion),
     0 0 0 1px rgba(200, 64, 42, 0.4), 0 10px 30px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+}
+/* 片头 slogan（定版「一人一盘，讲透一生」）：浅底墨字、留白足，印落后浮现，不抢大字 */
+.mv-ts-slogan {
+  position: absolute; z-index: 3; left: 35%; top: 73%;
+  transform: translate(-50%, 7px);
+  background: rgba(248, 245, 234, 0.96);
+  color: #2f2b21;
+  border: 1px solid rgba(47, 111, 94, 0.45);
+  border-radius: 999px;
+  padding: 1.4cqw 5cqw;
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 17px; font-size: 4.2cqw;
+  letter-spacing: 1cqw; text-indent: 1cqw;
+  white-space: nowrap;
+  box-shadow: 0 8px 26px rgba(120, 96, 40, 0.22);
   opacity: 0;
 }
 /* 落印前短拍：金环收光（第二十八节，JS 按场内时间驱动） */
@@ -962,8 +930,8 @@ table.ledger td.same { color: var(--gold-light); }
   position: absolute; left: -8%; right: -8%; bottom: -14%; height: 52%;
   z-index: 2; pointer-events: none; opacity: 0.55;
   background:
-    radial-gradient(ellipse 55% 80% at 22% 100%, rgba(120, 102, 160, 0.28), transparent 70%),
-    radial-gradient(ellipse 50% 75% at 80% 100%, rgba(201, 162, 39, 0.13), transparent 70%);
+    radial-gradient(ellipse 55% 80% at 22% 100%, rgba(255, 255, 255, 0.5), transparent 70%),
+    radial-gradient(ellipse 50% 75% at 80% 100%, rgba(230, 205, 150, 0.25), transparent 70%);
 }
 /* 重锤印：关键断语盖下 */
 .mv-stamp {
@@ -974,35 +942,99 @@ table.ledger td.same { color: var(--gold-light); }
   display: flex; align-items: center; justify-content: center;
   font-size: 15px; font-size: 2.6cqw; padding: 0.8cqw 0.5cqw;
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55), inset 0 0 0 4px var(--vermillion),
-    0 0 0 1px rgba(200, 64, 42, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5);
+    0 0 0 1px rgba(200, 64, 42, 0.4), 0 8px 24px rgba(120, 60, 40, 0.3);
 }
 /* 落版 */
 .mv-end-seal { position: relative; top: auto; right: auto; width: 66px; height: 66px; font-size: 22px; }
 .mv-end-line {
-  margin: 0; color: #f3d98b; font-size: 19px; letter-spacing: 3px;
+  margin: 0; color: #7a5c10; font-size: 19px; letter-spacing: 3px;
   font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
 }
 
-/* 结尾帧 */
+/* 结尾帧（第三十一节转清新浅调） */
 .mv-endcard {
   position: absolute; inset: 0; z-index: 8;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
-  background: rgba(9, 8, 15, 0.84);
+  background: rgba(248, 244, 232, 0.93);
 }
 .mv-endcard[hidden] { display: none; }
 .mv-end-t {
-  margin: 0; color: #e8c97a; font-size: 30px; letter-spacing: 10px;
+  margin: 0; color: #4a3a10; font-size: 30px; letter-spacing: 10px;
   font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
 }
+.mv-endcard .btn-sub {
+  color: #7a5c10; border-color: rgba(138, 109, 20, 0.65);
+  background: rgba(255, 255, 255, 0.55);
+}
+.mv-endcard .rate-head { color: #7a5c10; }
+.mv-endcard .rate-num { color: #7a5c10; border-color: rgba(138, 109, 20, 0.5); }
 .mv-end-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-/* 字幕条：电影字幕式，逐字上屏 */
+/* 四柱大图（第三十一节）：电影 p02 整场满幅——浅宣纸底、四柱并列、日柱描金 */
+.mv-bigchart {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  display: flex; align-items: stretch; justify-content: center;
+  gap: 2.2cqw; padding: 1.9cqw 4cqw;
+  background:
+    radial-gradient(120% 95% at 50% 0%, #fdfaf1 0%, #f7f1de 58%, #f0e7cb 100%);
+}
+.mv-bigchart .bc-col {
+  flex: 1 1 0; max-width: 21cqw;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 1.4cqw 0.6cqw 1cqw; overflow: hidden;
+  border: 1px solid rgba(166, 132, 44, 0.35); border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.mv-bigchart .bc-col.day {
+  border: 2px solid rgba(178, 138, 32, 0.9);
+  background: rgba(255, 250, 230, 0.9);
+  box-shadow: 0 0 0 3px rgba(230, 195, 77, 0.25), 0 10px 30px rgba(140, 110, 40, 0.18);
+}
+.mv-bigchart .bc-name {
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 3.8cqw; letter-spacing: 0.6cqw; color: #4a3a10; line-height: 1.1;
+  display: flex; align-items: center; gap: 1cqw; white-space: nowrap;
+}
+.mv-bigchart .bc-daymark {
+  font-size: 2.2cqw; letter-spacing: 0.2cqw; color: #fff;
+  background: var(--vermillion); border-radius: 4px; padding: 0.3cqw 0.7cqw;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+.mv-bigchart .bc-ss { margin-top: 0.5cqw; font-size: 2.3cqw; color: #8a7a52; letter-spacing: 0.3cqw; }
+.mv-bigchart .bc-gan, .mv-bigchart .bc-zhi {
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 8.4cqw; line-height: 1.12;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.mv-bigchart .bc-gan { margin-top: 0.4cqw; }
+.mv-bigchart .bc-cg {
+  margin-top: 0.7cqw; padding-top: 0.7cqw; width: 100%;
+  border-top: 1px dashed rgba(166, 132, 44, 0.4);
+  display: flex; flex-direction: column; gap: 0.25cqw; align-items: center;
+}
+.mv-bigchart .bc-cg-row {
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 2.8cqw; line-height: 1.12; white-space: nowrap;
+}
+.mv-bigchart .bc-cg-ss { margin-left: 0.7cqw; font-size: 2.1cqw; color: #8a7a52; font-family: "Noto Sans CJK SC", "PingFang SC", sans-serif; }
+/* 问星衡区小像（第三十一节）：全站除迎客/送客外唯一露脸处，小幅点睛、不做主角 */
+.wenda-head { display: flex; gap: 14px; align-items: flex-start; }
+.wenda-face {
+  flex: none; width: 64px; height: 80px; object-fit: cover;
+  border: 2px solid rgba(201, 162, 39, 0.85); border-radius: 8px;
+  outline: 1px solid rgba(201, 162, 39, 0.4); outline-offset: 2px;
+  background: #f5efdd;
+}
+.wenda-head-t { flex: 1; min-width: 0; }
+.wenda-head-t .card-title { margin-top: 0; }
+
+/* 字幕条：电影字幕式，逐字上屏（第三十一节转清新浅调：浅宣纸底＋墨字，字可读性优先） */
 .mv-sub {
   min-height: 52px; margin-top: 10px; padding: 8px 14px;
   display: flex; align-items: center; justify-content: center;
-  background: rgba(13, 12, 20, 0.94);
-  border: 1px solid rgba(201, 162, 39, 0.55);
-  box-shadow: inset 0 0 0 2px rgba(13, 12, 20, 1), inset 0 0 0 3.5px rgba(201, 162, 39, 0.35);
-  color: #f5eedc; text-align: center;
+  background: rgba(250, 247, 238, 0.97);
+  border: 1px solid rgba(166, 132, 44, 0.5);
+  box-shadow: inset 0 0 0 2px rgba(250, 247, 238, 1), inset 0 0 0 3.5px rgba(166, 132, 44, 0.28);
+  color: #2e2a1e; text-align: center;
   font-size: 16.5px; line-height: 1.5; letter-spacing: 0.5px;
   font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
@@ -1010,15 +1042,15 @@ table.ledger td.same { color: var(--gold-light); }
 .mv-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .mv-btn {
   cursor: pointer; flex: none; padding: 8px 16px;
-  background: rgba(14, 13, 22, 0.85); color: #e8c97a;
-  border: 1.5px solid rgba(201, 162, 39, 0.65); border-radius: 6px;
+  background: rgba(250, 247, 238, 0.95); color: #4a3a10;
+  border: 1.5px solid rgba(166, 132, 44, 0.6); border-radius: 6px;
   font-size: 14.5px; letter-spacing: 2px;
   font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
-.mv-btn:active { background: #c9a227; color: #14121a; }
+.mv-btn:active { background: #c9a227; color: #fffdf4; }
 .mv-progress {
   flex: 1; height: 12px; border-radius: 6px; cursor: pointer;
-  background: #221f16; border: 1px solid rgba(201, 162, 39, 0.35);
+  background: #e9e1c9; border: 1px solid rgba(166, 132, 44, 0.35);
   overflow: hidden;
 }
 .mv-progress-fill {
@@ -1026,10 +1058,8 @@ table.ledger td.same { color: var(--gold-light); }
   background: linear-gradient(90deg, #8a6d14, #c9a227 60%, #ffd968);
   box-shadow: 2px 0 8px rgba(255, 217, 104, 0.55);
 }
-.mv-time { flex: none; color: #a99f8a; font-size: 13px; letter-spacing: 1px; min-width: 86px; text-align: center; }
+.mv-time { flex: none; color: #6b6250; font-size: 13px; letter-spacing: 1px; min-width: 86px; text-align: center; }
 @media (max-width: 480px) {
-  .mv-guide { width: 31%; }
-  .mv-guide.min { width: 17%; }
   .mv-sub { font-size: 15.5px; min-height: 48px; }
   .mv-time { min-width: 74px; font-size: 12px; }
   .mv-btn { padding: 8px 12px; }
@@ -1209,7 +1239,7 @@ table.ledger td.same { color: var(--gold-light); }
 }
 @media print { .entry-sec { display: none !important; } }
 
-/* ---------- 点选问答「问小衡」（第二十一节追加） ---------- */
+/* ---------- 点选问答「问星衡」（第二十一节追加） ---------- */
 .wenda-sec { margin-top: 22px; }
 .wenda-group { margin-top: 14px; }
 .wenda-group-name {
@@ -1236,4 +1266,211 @@ table.ledger td.same { color: var(--gold-light); }
 }
 @media print {
   .wenda-sec { display: none !important; }
+}
+
+/* ---------- 邀请（第二十九节追加，js/invite.js 注入） ---------- */
+.inv-strip {
+  display: flex; align-items: center; gap: 10px;
+  max-width: 620px; margin: 10px auto 0; padding: 8px 12px;
+  border: 1px solid rgba(201, 162, 39, 0.45); border-radius: 6px;
+  background: rgba(201, 162, 39, 0.05);
+}
+.inv-strip-t { color: var(--gold); font-size: 14px; letter-spacing: 2px; white-space: nowrap; }
+.inv-strip-s { font-size: 12px; color: #9a8a68; margin-right: auto; line-height: 1.5; }
+/* 邀请页 · 请柬版（第三十节视觉升级）：浅宣纸底＋纸纹，墨字金线，朱砂印点睛；
+   功能与口径不变，只升视觉。首页邀请条与报告分享行仍随主页深色，不动。 */
+.inv-page {
+  position: fixed; inset: 0; z-index: 210; overflow-y: auto;
+  background-color: #f3edda;
+  background-image:
+    radial-gradient(700px 380px at 12% -6%, rgba(201, 162, 39, 0.10), transparent 60%),
+    radial-gradient(640px 420px at 95% 8%, rgba(47, 111, 94, 0.05), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.22 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #f8f3e4 0%, #f0e8d2 100%);
+}
+.inv-page-in {
+  position: relative; max-width: 430px; margin: 30px auto 36px;
+  padding: 44px 32px 40px; color: #33302a; text-align: center;
+  background: linear-gradient(180deg, #fffef9 0%, #fdf8ec 100%);
+  border: 1px solid rgba(154, 123, 28, 0.55);
+  outline: 1px solid rgba(154, 123, 28, 0.32); outline-offset: -7px;
+  box-shadow: 0 22px 55px rgba(84, 66, 20, 0.20), 0 3px 10px rgba(84, 66, 20, 0.10);
+}
+.inv-x { position: absolute; top: 10px; right: 14px; color: #96865f; font-size: 24px; }
+.inv-x:hover { color: #6d5c33; }
+/* 朱砂印：卡片左上角斜盖，与站头印章同一手法 */
+.inv-seal {
+  position: absolute; top: 18px; left: 18px; width: 42px; height: 42px;
+  background: var(--vermillion); color: #fff;
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 15px; line-height: 1.12; letter-spacing: 2px;
+  display: flex; align-items: center; justify-content: center;
+  writing-mode: vertical-rl; border-radius: 4px; transform: rotate(-5deg);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55),
+    inset 0 0 0 3.5px var(--vermillion), 0 2px 8px rgba(200, 64, 42, 0.35);
+  padding: 3px 0;
+}
+/* 标题行：左字右像，人物是点睛不是主角 */
+.inv-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; margin: 24px 2px 0 8px; text-align: left;
+}
+.inv-title {
+  margin: 0; color: #2e2a20; font-weight: 400;
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 35px; letter-spacing: 7px; line-height: 1.25;
+}
+.inv-slogan {
+  margin: 7px 0 0; padding: 0; background: none; border: none; width: auto;
+  color: #7d6c3f; text-align: left;
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 15.5px; letter-spacing: 3px;
+}
+.inv-portrait {
+  width: 64px; height: 80px; flex: 0 0 auto;
+  object-fit: cover; object-position: 50% 16%;
+  border: 1px solid rgba(154, 123, 28, 0.6); border-radius: 6px;
+  box-shadow: 0 5px 16px rgba(84, 66, 20, 0.18);
+}
+.inv-sub { font-size: 13.5px; color: #5c5546; line-height: 1.9; margin: 20px 4px 2px; }
+.inv-code-lab, .inv-link-lab {
+  font-size: 11.5px; color: #96865f; letter-spacing: 4px; text-indent: 4px;
+  margin: 28px 0 9px;
+}
+.inv-code-frame {
+  margin: 0 2px; padding: 15px 4px 13px;
+  background: linear-gradient(180deg, #fffef9, #fbf4df);
+  border: 1.5px solid rgba(154, 123, 28, 0.75);
+  outline: 1px solid rgba(154, 123, 28, 0.38); outline-offset: 3px;
+}
+.inv-code {
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 40px; letter-spacing: 10px; text-indent: 10px;
+  color: #96700f; font-weight: 600; line-height: 1.2; white-space: nowrap;
+}
+.inv-link {
+  font-size: 12.5px; color: #4c4636; word-break: break-all; line-height: 1.6;
+  border: 1px solid rgba(154, 123, 28, 0.35); border-radius: 4px;
+  padding: 9px 12px; background: #fbf7ea; margin: 0 2px;
+}
+/* 二维码：白卡托底，细金边，码随邀请码实时重绘 */
+.inv-qr-wrap { margin-top: 26px; }
+.inv-qr {
+  display: inline-block; background: #fff; line-height: 0;
+  padding: 10px; border: 1px solid rgba(154, 123, 28, 0.42);
+  box-shadow: 0 6px 18px rgba(84, 66, 20, 0.10);
+}
+.inv-qr svg { width: 148px; height: 148px; display: block; }
+.inv-qr-cap {
+  margin: 10px 0 0; font-size: 12.5px; color: #7d6c3f;
+  letter-spacing: 4px; text-indent: 4px;
+}
+/* 复制键：描金边素按钮，不抢码的主角位 */
+.inv-page .inv-copy {
+  width: 100%; margin-top: 24px; padding: 12px 0;
+  background: transparent; color: #8a6410;
+  border: 1px solid rgba(154, 123, 28, 0.85);
+  box-shadow: inset 0 0 0 3px #fffdf4, inset 0 0 0 4px rgba(154, 123, 28, 0.40);
+  font-size: 17px; letter-spacing: 6px; text-indent: 6px;
+}
+.inv-page .inv-copy:hover { filter: none; background: rgba(201, 162, 39, 0.08); }
+.inv-copied { font-size: 13px; color: #4a7a3d; margin: 10px 0 0; }
+.inv-count-row {
+  margin: 30px auto 0; padding-top: 22px; width: 76%;
+  border-top: 1px solid rgba(154, 123, 28, 0.30);
+  display: flex; align-items: baseline; justify-content: center; gap: 10px;
+}
+.inv-count-n { font-size: 36px; color: #96700f; line-height: 1; font-family: Georgia, "Songti SC", serif; }
+.inv-count-t { font-size: 13.5px; color: #5c5546; letter-spacing: 3px; }
+.inv-count-note { font-size: 11.5px; color: #a08d5f; margin: 7px 0 0; }
+.inv-reward {
+  margin: 26px 2px 0; font-size: 12.5px; color: #8a7a52; letter-spacing: 3px; text-indent: 3px;
+  border: 1px dashed rgba(154, 123, 28, 0.45); border-radius: 4px;
+  padding: 10px 0; background: rgba(201, 162, 39, 0.05);
+}
+@media (max-width: 480px) {
+  .inv-page-in { margin: 14px 12px 22px; padding: 38px 22px 34px; }
+  .inv-code { font-size: 34px; letter-spacing: 8px; text-indent: 8px; }
+  .inv-title { font-size: 31px; }
+}
+.inv-share {
+  border-top: 1px solid rgba(201, 162, 39, 0.35);
+  padding: 10px 4px 2px; margin-top: 12px; text-align: center;
+  font-size: 13px; color: #c8b28a;
+}
+.inv-share-msg { color: #9fc48a; margin-left: 8px; }
+@media print {
+  .inv-strip, .inv-page, .inv-share { display: none !important; }
+}
+
+/* 注册门禁（第三十一节）：上锁时主流程整段藏起，只剩门面；
+   门面卡沿用邀请页请柬版的浅宣纸口径——墨字金线、朱砂印、留白。 */
+body.gate-on main > *:not(#gate-sec) { display: none !important; }
+body.gate-on #auth-entry,
+body.gate-on #my-bar,
+body.gate-on .autosave-hint { display: none !important; }
+.gate-sec { padding: 6px 0 10px; }
+.gate-card {
+  position: relative; max-width: 430px; margin: 10px auto 14px;
+  padding: 40px 30px 34px; color: #33302a; text-align: center;
+  background:
+    radial-gradient(500px 260px at 12% -6%, rgba(201, 162, 39, 0.08), transparent 60%),
+    linear-gradient(180deg, #fffef9 0%, #fdf8ec 100%);
+  border: 1px solid rgba(154, 123, 28, 0.55);
+  outline: 1px solid rgba(154, 123, 28, 0.32); outline-offset: -7px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35), 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+.gate-card .inv-seal { top: 16px; left: 16px; }
+.gate-title {
+  margin: 16px 0 0; color: #2e2a20; font-weight: 400;
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 29px; letter-spacing: 5px; line-height: 1.3;
+}
+.gate-intro {
+  font-size: 13.5px; color: #5c5546; line-height: 1.95;
+  margin: 16px 2px 0; text-align: left;
+}
+.gate-poster {
+  display: flex; align-items: center; gap: 14px;
+  margin: 20px 2px 4px; padding: 12px 14px;
+  border: 1px solid rgba(154, 123, 28, 0.35); border-radius: 6px;
+  background: #fbf7ea; text-align: left;
+}
+.gate-poster img {
+  width: 52px; height: 65px; flex: 0 0 auto; object-fit: cover; object-position: 50% 16%;
+  border: 1px solid rgba(154, 123, 28, 0.6); border-radius: 5px;
+}
+.gate-poster p {
+  margin: 0; font-size: 13.5px; color: #6d5c33; letter-spacing: 2px;
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+}
+.gate-note {
+  margin: 26px 0 4px; color: #2e2a20;
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 20px; letter-spacing: 3px;
+}
+.gate-lab {
+  display: block; text-align: left; font-size: 11.5px; color: #96865f;
+  letter-spacing: 4px; margin: 22px 2px 8px;
+}
+.gate-card input[type="email"],
+.gate-card input[type="text"] {
+  width: 100%; padding: 12px 13px; font-size: 16px; color: #33302a;
+  background: #fffef9; border: 1px solid rgba(154, 123, 28, 0.5); border-radius: 4px;
+  font-family: Georgia, "Songti SC", serif; letter-spacing: 1px;
+}
+.gate-card input:disabled { background: #f1ead6; color: #a08d5f; }
+.gate-card .gate-go { margin-top: 16px; font-size: 19px; padding: 12px 0; }
+.gate-card .gate-go:disabled { filter: grayscale(0.6); opacity: 0.55; cursor: not-allowed; }
+.gate-card .auth-link { color: #7d6c3f; margin-top: 10px; }
+.gate-fine { font-size: 12.5px; color: #8a7a52; line-height: 1.85; margin: 14px 2px 0; text-align: left; }
+.gate-msg { font-size: 13.5px; margin: 16px 2px 0; line-height: 1.7; }
+.gate-msg.err { color: #b03a26; }
+.gate-msg.ok { color: #4a7a3d; }
+@media (max-width: 480px) {
+  .gate-card { margin: 6px 4px 10px; padding: 34px 20px 30px; }
+  .gate-title { font-size: 25px; letter-spacing: 4px; }
+}
+@media print {
+  .gate-sec { display: none !important; }
 }
