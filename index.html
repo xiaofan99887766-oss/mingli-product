@@ -3,23 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>命书 · 八字排盘与命书生成（测试期间免费）</title>
+<title>天机 · 八字排盘与命书生成（测试期间免费）</title>
 <meta name="description" content="按定版历法算法排盘：节气到分、真太阳时、子时换日口径明示，临界数据先提示存疑再出报告。测试期间免费。">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div class="page-frame">
+  <span class="fc fc-tl" aria-hidden="true"></span>
+  <span class="fc fc-tr" aria-hidden="true"></span>
+  <span class="fc fc-bl" aria-hidden="true"></span>
+  <span class="fc fc-br" aria-hidden="true"></span>
   <header class="site-head">
-    <div class="seal" aria-hidden="true">命书</div>
-    <h1 class="site-title">命 书</h1>
+    <div class="seal" id="site-seal" aria-hidden="true">天机</div>
+    <p class="head-overline">干 支 纪 年 · 四 柱 命 书</p>
+    <!-- 产品名只此一处定版：换名改下面 h1 的 data-name 一处，标题、印章、页脚、报告文件名由 app.js 同步 -->
+    <h1 class="site-title" id="site-name" data-name="天机">天 机</h1>
+    <p class="head-tag">八 字 命 书</p>
+    <div class="orn-divider" aria-hidden="true"><span class="orn-line"></span><span class="orn-diamond"></span><span class="orn-line"></span></div>
     <p class="site-sub">排 盘 校 准 · 断 语 回 验</p>
-    <p class="free-badge">测试期间免费</p>
-    <p class="site-intro">先把盘排对，再谈断语。节气精确到分、真太阳时按出生地校正、子时换日口径明示；
+    <p class="site-value">先把盘排对，再谈断语</p>
+    <p class="free-badge">测 试 期 间 免 费</p>
+    <p class="site-intro">节气精确到分、真太阳时按出生地校正、子时换日口径明示；
       出生时间落在时辰边界、节气交界或双口径不一致时，先提示存疑，不带着错数据往下断。</p>
   </header>
 
   <main>
-    <section class="card form-card" aria-label="排盘输入">
+    <section class="card form-card scroll-card" aria-label="排盘输入">
+      <div class="scroll-band" aria-hidden="true"><span class="band-diamond"></span></div>
       <h2 class="card-title">填出生信息</h2>
       <form id="pan-form" autocomplete="off">
         <div class="field">
@@ -72,6 +82,7 @@
           <div class="field">
             <label for="f-time">出生时间（钟表时）</label>
             <input id="f-time" type="time" required>
+            <p class="shichen-now" id="shichen-now">选好时间，这里会标出所属时辰</p>
           </div>
           <div class="field">
             <span class="field-label">性别</span>
@@ -80,6 +91,13 @@
               <label><input type="radio" name="gender" value="F"> 女</label>
             </div>
           </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">按时辰选（十二时辰 · 点选自动填到时辰中点，分钟仍可手改）</span>
+          <div class="shichen-bar" id="shichen-bar" role="group" aria-label="十二时辰点选"></div>
+          <p class="hint">时辰标注始终跟着上面的钟表时走：手改时间跨出所选时辰，标注与高亮会实时跟随，不会对不上。
+            排盘按真太阳时定，时柱以结果区标注为准。</p>
         </div>
 
         <div class="grid2">
@@ -105,6 +123,7 @@
         <button type="submit" class="btn-main">排盘 · 生成命书</button>
         <p class="privacy-note">所有计算都在你打开的这台设备上完成，出生信息不发送、不保存。</p>
       </form>
+      <div class="scroll-band bottom" aria-hidden="true"><span class="band-diamond"></span></div>
     </section>
 
     <section id="result" hidden>
@@ -112,6 +131,7 @@
 
       <section class="card" aria-label="四柱">
         <h2 class="card-title">命盘四柱</h2>
+        <p class="era-line" id="era-line"></p>
         <p class="meta-line" id="meta-line"></p>
         <div class="pillars" id="pillars"></div>
         <p class="meta-line" id="kw-line"></p>
@@ -161,7 +181,7 @@
     <p>排盘口径：节气交接精确到分定月柱；真太阳时 = 钟表时 + 经度校正 + 均时差；
        旺衰按藏干全算定版权重（v2）打分。报告只写已定版规则能支撑的结论，
        未定版章节标注「规则待补」，不编造断语；健康内容为命理对应说法，不是医学诊断。</p>
-    <p>产品名「命书」为工作标题，待定版。</p>
+    <p>产品名「<span id="foot-name">天机</span>」，2026-12-30 定名。</p>
   </footer>
 </div>
 
