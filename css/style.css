@@ -433,6 +433,176 @@ table.ledger td.same { color: var(--gold-light); }
   font-size: 11px; font-size: 1.56cqw; color: #aa9c8c;
 }
 
+/* ---------- 动态漫画（第十四节）：逐格推进＋小衡活层＋数据动画 ---------- */
+.comic-tools {
+  max-width: 760px; margin: 0 auto 12px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.ct-modes { display: flex; gap: 8px; }
+.ct-btn {
+  cursor: pointer; padding: 7px 14px;
+  background: rgba(14, 13, 22, 0.85); color: #c8bea5;
+  border: 1.5px solid rgba(201, 162, 39, 0.55); border-radius: 6px;
+  font-size: 14px; letter-spacing: 2px;
+  font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.ct-btn.active { color: #14121a; background: #c9a227; font-weight: 700; }
+.ct-progress { color: #a99f8a; font-size: 13px; letter-spacing: 1px; }
+.ct-reduce {
+  margin-left: auto; color: #c8bea5; font-size: 13.5px; cursor: pointer;
+  display: flex; align-items: center; gap: 5px;
+}
+.ct-reduce input { accent-color: #c9a227; width: 16px; height: 16px; cursor: pointer; }
+
+/* 逐格模式：未到的格先沉下去，激活才升起（只用 transform/opacity） */
+.comic-sec.gated .cp { opacity: 0.14; transform: translateY(26px); }
+.cp { transition: opacity 0.65s ease, transform 0.65s ease; }
+.comic-sec.gated .cp.live { opacity: 1; transform: translateY(0); }
+/* 格内镜头：激活后缓慢推拉（Ken Burns），奇偶格方向交替 */
+.comic-sec.gated .cp.live img.base { animation: kbA 9s ease-out forwards; }
+.comic-sec.gated .cp:nth-child(even).live img.base { animation-name: kbB; }
+@keyframes kbA { from { transform: scale(1.05) translate(0, 0); } to { transform: scale(1.13) translate(-1.3%, -1.1%); } }
+@keyframes kbB { from { transform: scale(1.13) translate(1.1%, 0.6%); } to { transform: scale(1.05) translate(0, 0); } }
+/* 数据件与贴字：激活后依次落位 */
+.comic-sec.gated .cp .cp-tile { opacity: 0; transform: rotate(-16deg) scale(0.25); }
+.comic-sec.gated .cp.live .cp-tile {
+  opacity: 1; transform: rotate(-16deg) scale(1);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.2, 1.35, 0.4, 1);
+  transition-delay: calc(0.25s + var(--i, 0) * 0.18s);
+}
+.comic-sec.gated .cp .cp-plab { opacity: 0; }
+.comic-sec.gated .cp.live .cp-plab {
+  opacity: 1; transition: opacity 0.4s ease;
+  transition-delay: calc(0.55s + var(--i, 0) * 0.18s);
+}
+.comic-sec.gated .cp .cp-chip,
+.comic-sec.gated .cp .cp-banner,
+.comic-sec.gated .cp .cp-end,
+.comic-sec.gated .cp .cp-free,
+.comic-sec.gated .cp .cp-route { opacity: 0; transform: translateY(7px); }
+.comic-sec.gated .cp .cp-sign,
+.comic-sec.gated .cp .cp-lu { opacity: 0; }
+.comic-sec.gated .cp.live .cp-chip,
+.comic-sec.gated .cp.live .cp-banner,
+.comic-sec.gated .cp.live .cp-end,
+.comic-sec.gated .cp.live .cp-free,
+.comic-sec.gated .cp.live .cp-route {
+  opacity: 1; transform: translateY(0);
+  transition: opacity 0.5s ease 0.5s, transform 0.5s ease 0.5s;
+}
+.comic-sec.gated .cp.live .cp-sign,
+.comic-sec.gated .cp.live .cp-lu { opacity: 1; transition: opacity 0.5s ease 0.5s; }
+/* 比例条：激活后按真实占比张满（宽度即引擎占比，动画走 scaleX） */
+.cp-bar-fill { transform: scaleX(0); transition: transform 1.5s cubic-bezier(0.25, 0.8, 0.3, 1) 0.35s; }
+.cp-bar-fill.same { transform-origin: left center; }
+.cp-bar-fill.diff { transform-origin: right center; }
+.cp.live .cp-bar-fill { transform: scaleX(1); }
+/* 秤格三层切片：梁旋转＋两盘竖移，终点由 JS 按引擎占比写入 --ang/--dy */
+.cp-fx { z-index: 2; pointer-events: none; }
+.cp-fx-beam {
+  clip-path: polygon(29% 0, 97.5% 0, 97.5% 26%, 29% 26%);
+  transform-origin: 57.3% 9.8%;
+  transition: transform 2.1s cubic-bezier(0.3, 1.3, 0.35, 1) 0.3s;
+}
+.cp.live .cp-fx-beam { transform: rotate(var(--ang, 0deg)); }
+.cp-fx-pan { transition: transform 2.1s cubic-bezier(0.3, 1.3, 0.35, 1) 0.3s; }
+.cp-fx-panl { clip-path: polygon(28.5% 0, 57.5% 0, 57.5% 76%, 28.5% 76%); }
+.cp-fx-panr { clip-path: polygon(68.5% 0, 97.5% 0, 97.5% 73%, 68.5% 73%); }
+.cp.live .cp-fx-pan { transform: translateY(var(--dy, 0%)); }
+/* 大运路线：站点逐站亮起（延迟由 JS 按站序写入 --d） */
+.cp-route {
+  position: absolute; z-index: 3; left: 40.5%; width: 57%; top: 82.5%;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  background: rgba(14, 13, 22, 0.85);
+  border: 1.5px solid rgba(201, 162, 39, 0.75); border-radius: 8px;
+  padding: 1.5cqw 2cqw 1.1cqw;
+}
+.cp-route::before {
+  content: ''; position: absolute; left: 7%; right: 7%; top: 2.55cqw; height: 2px;
+  background: linear-gradient(90deg, rgba(201, 162, 39, 0.2), rgba(201, 162, 39, 0.65), rgba(201, 162, 39, 0.2));
+}
+.cp-station { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.45cqw; }
+.cp-station .dot {
+  position: relative; z-index: 1; width: 2.1cqw; height: 2.1cqw; min-width: 9px; min-height: 9px;
+  border-radius: 50%; border: 2px solid #c9a227; background: #14121a;
+}
+.cp-station .dot::after {
+  content: ''; position: absolute; inset: 1px; border-radius: 50%;
+  background: radial-gradient(circle, #ffe9a8 0%, #c9a227 72%);
+  opacity: 0; transition: opacity 0.5s ease; transition-delay: var(--d, 0s);
+}
+.cp.live .cp-station .dot::after { opacity: 1; }
+.cp-station .st-lab {
+  font-weight: 700; white-space: nowrap; color: #e8e2cf;
+  font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 13px; font-size: 1.6cqw; line-height: 1.2;
+}
+.cp-station .st-yrs {
+  white-space: nowrap; color: #a99f8a;
+  font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 11px; font-size: 1.3cqw; line-height: 1.2;
+}
+.cp-station.now .st-lab { color: #ffd968; }
+.cp-station.now .dot { box-shadow: 0 0 0 3px rgba(255, 217, 104, 0.28); }
+/* 小衡活层：定妆半身像金框徽章（素材抠自定妆图，零重画） */
+.guide {
+  position: fixed; right: 14px; bottom: 88px; z-index: 40;
+  width: 106px; text-align: center;
+}
+.guide-frame {
+  position: relative; aspect-ratio: 355 / 444; overflow: hidden;
+  border: 2px solid #c9a227; border-radius: 10px;
+  outline: 1px solid rgba(201, 162, 39, 0.45); outline-offset: 3px;
+  background: #0d0c14;
+  animation: guideSway 5.4s ease-in-out infinite; transform-origin: 50% 100%;
+}
+.guide-img {
+  width: 100%; height: 100%; display: block; object-fit: cover;
+  animation: guideBreathe 4.4s ease-in-out infinite;
+}
+@keyframes guideBreathe { 0%, 100% { transform: scale(1.02) translateY(0); } 50% { transform: scale(1.05) translateY(-1.6%); } }
+@keyframes guideSway { 0%, 100% { transform: rotate(-0.6deg); } 50% { transform: rotate(0.6deg); } }
+.guide-lid {
+  position: absolute; width: 13.5%; height: 6.4%;
+  background: url(../assets/comic/guide_lid.png) center / 100% 100% no-repeat;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  transform: scaleY(0); transform-origin: 50% 0; transition: transform 0.09s ease-in;
+}
+.guide-lid.l { left: 26.3%; top: 43.8%; }
+.guide-lid.r { left: 50.1%; top: 43.3%; }
+.guide.blink .guide-lid { transform: scaleY(1); }
+.guide-mouth {
+  position: absolute; left: 44.4%; top: 55.2%; width: 8.6%; height: 3.6%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, #a05a48 0%, #6e3527 62%, rgba(110, 53, 39, 0) 80%);
+  opacity: 0; transform: scaleY(0.3);
+}
+.guide.talking .guide-mouth { opacity: 0.92; animation: mouthTalk 0.32s ease-in-out infinite alternate; }
+@keyframes mouthTalk { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+.guide-name {
+  margin-top: 8px; color: #e8c97a; letter-spacing: 4px; font-size: 15px;
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+.guide.still .guide-frame, .guide.still .guide-img { animation: none !important; }
+.next-panel {
+  position: fixed; right: 14px; bottom: 20px; z-index: 41; cursor: pointer;
+  padding: 11px 20px; border-radius: 8px;
+  background: #c9a227; color: #14121a; border: 1.5px solid #8a6d14;
+  font-size: 16px; font-weight: 700; letter-spacing: 3px;
+  font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+}
+.next-panel .np-count { margin-left: 8px; font-size: 12.5px; font-weight: 400; letter-spacing: 1px; }
+@media (max-width: 480px) {
+  .guide { width: 84px; right: 10px; bottom: 84px; }
+  .next-panel { right: 10px; bottom: 14px; padding: 10px 16px; font-size: 15px; }
+  .ct-progress { order: 3; width: 100%; }
+}
+/* 减动效：一切过渡与动画即时归位，终点数值不变 */
+.comic-sec.instant .cp, .comic-sec.instant .cp *,
+.guide.still .guide-mouth { transition: none !important; animation: none !important; }
+
 /* ---------- 次级入口：原盘与完整报告 ---------- */
 .detail-fold {
   margin: 22px 0 6px;
@@ -451,7 +621,7 @@ table.ledger td.same { color: var(--gold-light); }
 .detail-body .card:first-child { margin-top: 4px; }
 
 @media print {
-  .comic-sec, .detail-fold > summary, .adv { display: none !important; }
+  .comic-sec, .detail-fold > summary, .adv, .guide, .next-panel { display: none !important; }
   .detail-fold { border: none; background: #fff; margin: 0; }
   .detail-body { padding: 0; }
 }
