@@ -31,88 +31,61 @@
       <div class="scroll-band" aria-hidden="true"><span class="band-diamond"></span></div>
       <h2 class="card-title">填出生信息</h2>
       <form id="pan-form" autocomplete="off">
-        <div class="field">
-          <label for="f-name">称呼（可不填，只用在报告抬头）</label>
+        <div class="frow frow-name">
+          <label class="flab" for="f-name">称呼</label>
           <input id="f-name" type="text" maxlength="12" placeholder="命主">
+          <span class="fnote">可不填，只用在报告抬头</span>
         </div>
 
-        <div class="field">
-          <span class="field-label">日期类型</span>
+        <div class="frow frow-segs">
           <div class="seg" role="radiogroup" aria-label="日期类型">
             <label><input type="radio" name="caltype" value="solar" checked> 公历</label>
             <label><input type="radio" name="caltype" value="lunar"> 农历</label>
           </div>
+          <div class="seg" role="radiogroup" aria-label="性别">
+            <label><input type="radio" name="gender" value="M" checked> 男</label>
+            <label><input type="radio" name="gender" value="F"> 女</label>
+          </div>
         </div>
 
         <div id="solar-fields">
-          <div class="grid3">
-            <div class="field">
-              <label for="f-sy">出生年</label>
-              <select id="f-sy" required><option value="">年</option></select>
-            </div>
-            <div class="field">
-              <label for="f-sm">出生月</label>
-              <select id="f-sm" required><option value="">月</option></select>
-            </div>
-            <div class="field">
-              <label for="f-sd">出生日</label>
-              <select id="f-sd" required><option value="">日</option></select>
-            </div>
+          <div class="frow frow-date">
+            <select id="f-sy" required aria-label="出生年"><option value="">年</option></select>
+            <select id="f-sm" required aria-label="出生月"><option value="">月</option></select>
+            <select id="f-sd" required aria-label="出生日"><option value="">日</option></select>
           </div>
         </div>
 
         <div id="lunar-fields" hidden>
-          <div class="grid3">
-            <div class="field">
-              <label for="f-ly">农历年</label>
-              <select id="f-ly"><option value="">年</option></select>
-            </div>
-            <div class="field">
-              <label for="f-lm">农历月</label>
-              <select id="f-lm">
-                <option value="1">正月</option><option value="2">二月</option><option value="3">三月</option>
-                <option value="4">四月</option><option value="5">五月</option><option value="6">六月</option>
-                <option value="7">七月</option><option value="8">八月</option><option value="9">九月</option>
-                <option value="10">十月</option><option value="11">冬月</option><option value="12">腊月</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="f-ld">农历日</label>
-              <select id="f-ld"><option value="">日</option></select>
-            </div>
+          <div class="frow frow-date">
+            <select id="f-ly" aria-label="农历年"><option value="">年</option></select>
+            <select id="f-lm" aria-label="农历月">
+              <option value="1">正月</option><option value="2">二月</option><option value="3">三月</option>
+              <option value="4">四月</option><option value="5">五月</option><option value="6">六月</option>
+              <option value="7">七月</option><option value="8">八月</option><option value="9">九月</option>
+              <option value="10">十月</option><option value="11">冬月</option><option value="12">腊月</option>
+            </select>
+            <select id="f-ld" aria-label="农历日"><option value="">日</option></select>
           </div>
-          <div class="field">
+          <div class="frow frow-leap">
             <label class="checkline"><input id="f-leap" type="checkbox"> 闰月（出生在闰月才勾）</label>
-            <p class="hint" id="leap-hint"></p>
+            <span class="hint" id="leap-hint"></span>
           </div>
         </div>
 
-        <div class="grid2">
-          <div class="field">
-            <span class="field-label">出生时间</span>
-            <div class="time-selects">
-              <select id="f-th" required aria-label="时"><option value="">时</option></select>
-              <span class="tsep">:</span>
-              <select id="f-tm" required aria-label="分"><option value="">分</option></select>
-            </div>
-            <p class="shichen-now" id="shichen-now">选好时间，这里会标出所属时辰</p>
+        <div class="frow frow-time">
+          <div class="time-selects">
+            <select id="f-th" required aria-label="时"><option value="">时</option></select>
+            <span class="tsep">:</span>
+            <select id="f-tm" required aria-label="分"><option value="">分</option></select>
           </div>
-          <div class="field">
-            <span class="field-label">性别</span>
-            <div class="seg" role="radiogroup" aria-label="性别">
-              <label><input type="radio" name="gender" value="M" checked> 男</label>
-              <label><input type="radio" name="gender" value="F"> 女</label>
-            </div>
-          </div>
+          <p class="shichen-now" id="shichen-now">选好时间，这里会标出所属时辰</p>
         </div>
 
-        <div class="field">
-          <span class="field-label">时辰（点一下也能选）</span>
-          <div class="shichen-bar" id="shichen-bar" role="group" aria-label="十二时辰点选"></div>
-        </div>
+        <div class="shichen-bar" id="shichen-bar" role="group" aria-label="十二时辰点选"></div>
 
-        <div class="field">
-          <label for="f-city">出生地</label>
+        <div class="frow frow-city">
+          <label class="flab" for="f-city">出生地</label>
           <select id="f-city"></select>
         </div>
 
