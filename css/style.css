@@ -46,8 +46,7 @@ body {
 .fc-tr { top: 13px; right: 13px; border-top: 2px solid var(--gold); border-right: 2px solid var(--gold); }
 .fc-bl { bottom: 13px; left: 13px; border-bottom: 2px solid var(--gold); border-left: 2px solid var(--gold); }
 .fc-br { bottom: 13px; right: 13px; border-bottom: 2px solid var(--gold); border-right: 2px solid var(--gold); }
-.site-head { text-align: center; position: relative; padding: 14px 0 10px; }
-.head-overline { color: var(--muted); letter-spacing: 10px; text-indent: 10px; font-size: 13px; margin: 0 0 6px; }
+.site-head { text-align: center; position: relative; padding: 12px 0 4px; }
 .seal {
   position: absolute; top: 6px; right: 8px;
   width: 58px; height: 58px;
@@ -69,25 +68,19 @@ body {
   margin: 2px 0 0;
   text-shadow: 0 2px 14px rgba(201, 162, 39, 0.25);
 }
-.head-tag { color: var(--gold); letter-spacing: 12px; text-indent: 12px; font-size: 15px; margin: 8px 0 0; }
-.orn-divider { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px auto 10px; max-width: 420px; }
+.orn-divider { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px auto 4px; max-width: 420px; }
 .orn-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
 .orn-diamond { width: 8px; height: 8px; background: var(--gold); transform: rotate(45deg); flex: 0 0 auto; }
 .site-sub { color: var(--gold); letter-spacing: 8px; text-indent: 8px; margin: 2px 0 8px; font-size: 15px; }
-.site-value {
-  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
-  color: var(--gold-light); font-size: 23px; letter-spacing: 5px; text-indent: 5px; margin: 4px 0 2px;
-}
 .free-badge {
   display: flex; align-items: center; justify-content: center; gap: 14px;
-  color: var(--gold); font-size: 13.5px; letter-spacing: 2px; margin: 12px 0 12px;
+  color: var(--gold); font-size: 13.5px; letter-spacing: 2px; margin: 8px 0 8px;
 }
 .free-badge::before, .free-badge::after {
   content: ''; width: 56px; height: 1px;
   background: linear-gradient(90deg, transparent, var(--gold-dim));
 }
 .free-badge::after { background: linear-gradient(90deg, var(--gold-dim), transparent); }
-.site-intro { color: var(--muted); max-width: 620px; margin: 4px auto 0; font-size: 14.5px; }
 
 .card {
   background: linear-gradient(180deg, var(--panel) 0%, var(--panel2) 100%);
@@ -184,7 +177,6 @@ input:focus, select:focus { outline: 1px solid var(--gold); box-shadow: 0 0 0 3p
   display: block; font-family: "Songti SC", "STSong", "SimSun", serif;
   font-size: 13.5px; letter-spacing: 1px; color: var(--vermillion-light); margin-top: 5px;
 }
-.privacy-note { text-align: center; color: var(--muted); font-size: 13px; margin: 10px 0 0; }
 
 #flags-box .flags-card {
   border: 1px solid var(--vermillion);
@@ -286,12 +278,9 @@ table.ledger td.same { color: var(--gold-light); }
   .fc-tl { top: 9px; left: 5px; } .fc-tr { top: 9px; right: 5px; }
   .fc-bl { bottom: 9px; left: 5px; } .fc-br { bottom: 9px; right: 5px; }
   .site-title { font-size: 40px; letter-spacing: 16px; text-indent: 16px; }
-  .head-overline { letter-spacing: 6px; text-indent: 6px; font-size: 12px; }
-  .site-head { padding: 8px 0 4px; }
-  .head-tag { margin-top: 2px; }
-  .orn-divider { margin: 6px auto 4px; }
+  .site-head { padding: 8px 0 2px; }
+  .orn-divider { margin: 6px auto 2px; }
   .free-badge { margin: 7px 0; }
-  .site-value { font-size: 19px; letter-spacing: 3px; text-indent: 3px; }
   .seal { width: 44px; height: 44px; font-size: 15px; }
   .card { padding: 16px 14px; margin: 10px 0; }
   .scroll-card { padding: 10px 14px; outline-offset: -6px; }
@@ -314,7 +303,7 @@ table.ledger td.same { color: var(--gold-light); }
 @media print {
   body { background: #fff; color: #1a1a1a; }
   .page-frame { border: none; outline: none; margin: 0; max-width: none; background: #fff; }
-  .form-card, .actions, .free-badge, .site-intro, .btn-main { display: none !important; }
+  .form-card, .actions, .free-badge, .btn-main { display: none !important; }
   .book-tabs { display: none !important; }
   body.printing-book .site-head, body.printing-book #flags-box,
   body.printing-book .card:not(#report-card), body.printing-book .site-foot,
@@ -377,7 +366,6 @@ table.ledger td.same { color: var(--gold-light); }
 #pan-form .adv .field { margin-bottom: 10px; }
 #pan-form .adv .field label { font-size: 13.5px; margin-bottom: 4px; }
 #pan-form .btn-main { padding: 10px 0; font-size: 20px; }
-#pan-form .privacy-note { font-size: 12px; margin-top: 8px; }
 .form-card .card-title { margin-bottom: 8px; font-size: 23px; padding-bottom: 6px; }
 .form-card .scroll-band { margin-bottom: 10px; }
 .form-card .scroll-band.bottom { margin-top: 12px; }
