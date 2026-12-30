@@ -259,9 +259,11 @@
     return ws;
   }
 
-  // ---------- 漫画（结果首屏：小衡讲盘） ----------
+  // ---------- 漫画（结果首屏：小衡讲盘 · 动态版） ----------
   // 母版为无字底图（assets/comic/），全部文字由本层按 compose.py 标定坐标以 HTML 叠加；
-  // 数字与结论取规则引擎真实输出；断事引擎的大白话断语落地后，从同一批数据接口换文案。
+  // 数字与结论取规则引擎真实输出；定性/看财/姻缘格的台词取引擎断事模块的大白话断语原文
+  // （整句取舍、逐字不改），其余格为结构叙述。动画全部由代码驱动（逐格推进、镜头推拉、
+  // 卷轴展开、秤梁旋转、路线点亮、气泡打字机、小衡眨眼/呼吸/说话），零 per-user 图片生成。
   var EL_OF = { '甲': '木', '乙': '木', '丙': '火', '丁': '火', '戊': '土', '己': '土', '庚': '金', '辛': '金', '壬': '水', '癸': '水' };
   var LU_OF = { '甲': '寅', '乙': '卯', '丙': '巳', '丁': '午', '戊': '巳', '己': '午', '庚': '申', '辛': '酉', '壬': '亥', '癸': '子' };
   var CP_H = { p01: 578, p02: 569, p03: 578, p04: 459, p05: 402, p06: 420, p07: 429, p08: 561, p09: 565, p10: 565, p11: 512, p12: 512, p13: 512, p14: 512 };
@@ -271,21 +273,52 @@
     p08: [1020, 63, 1248, 198], p10: [1002, 39, 1251, 186],
     p11: [380, 16, 592, 136], p12: [828, 36, 1064, 172], p13: [128, 20, 356, 140], p14: [924, 40, 1128, 156]
   };
+  // 打字机文本登记表：cpBub/cpNarr 每登记一段，renderComic 末尾按序号回填
+  var CP_TEXTS = [];
   function fs(x) { var s = (Math.round(x * 100) / 100).toFixed(2); return s.slice(-1) === '0' ? s.slice(0, -1) : s; }
   function cpPanel(id, inner) {
-    return '<figure class="cp" style="aspect-ratio:1408/' + CP_H[id] + '">' +
-      '<img src="assets/comic/' + id + '.png" alt="" loading="lazy">' + inner + '</figure>';
+    return '<figure class="cp" data-pid="' + id + '" style="aspect-ratio:1408/' + CP_H[id] + '">' +
+      '<img class="base" src="assets/comic/' + id + '.png" alt="" loading="lazy">' + inner + '</figure>';
   }
   function cpBub(id, lines) {
-    var b = CP_BUB[id], H = CP_H[id];
+    var b = CP_BUB[id], H = CP_H[id], t = CP_TEXTS.length;
+    CP_TEXTS.push({ lines: lines });
     return '<div class="cp-bub" style="left:' + (b[0] / 1408 * 100) + '%;top:' + (b[1] / H * 100) +
-      '%;width:' + ((b[2] - b[0]) / 1408 * 100) + '%;height:' + ((b[3] - b[1]) / H * 100) + '%"><span>' +
+      '%;width:' + ((b[2] - b[0]) / 1408 * 100) + '%;height:' + ((b[3] - b[1]) / H * 100) + '%"><span data-t="' + t + '">' +
       lines.map(esc).join('<br>') + '</span></div>';
   }
   function cpNarr(id, lines, y, sub) {
-    return '<div class="cp-narr" style="top:' + (y / CP_H[id] * 100) + '%">' +
-      lines.map(esc).join('<br>') +
+    var t = CP_TEXTS.length;
+    CP_TEXTS.push({ lines: lines });
+    return '<div class="cp-narr" style="top:' + (y / CP_H[id] * 100) + '%"><span class="cp-narr-main" data-t="' + t + '">' +
+      lines.map(esc).join('<br>') + '</span>' +
       (sub ? '<span class="cp-narr-sub">' + esc(sub) + '</span>' : '') + '</div>';
+  }
+  // 断语原文分行：只在标点处断行、整句取舍，逐字不改（打字机与成稿都用同一份）
+  function splitLines(text, maxLen) {
+    var lines = [], cur = '';
+    for (var i = 0; i < text.length; i++) {
+      cur += text[i];
+      if (cur.length >= maxLen && '。；，、：—'.indexOf(text[i]) >= 0) { lines.push(cur); cur = ''; }
+      else if (cur.length >= maxLen + 7) { lines.push(cur); cur = ''; }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function splitSentences(text) { return text.match(/[^。]+。?/g) || [text]; }
+  function pickBubbleLines(texts, maxLines, maxLen) {
+    var out = [];
+    for (var i = 0; i < texts.length; i++) {
+      if (!texts[i]) continue;
+      var sents = splitSentences(texts[i]);
+      for (var j = 0; j < sents.length; j++) {
+        var ls = splitLines(sents[j], maxLen);
+        if (out.length && out.length + ls.length > maxLines) return out;
+        out = out.concat(ls);
+        if (out.length >= maxLines) return out;
+      }
+    }
+    return out;
   }
   function cpChip(x, y, id, text) {
     return '<div class="cp-chip" style="left:' + (x / 1408 * 100) + '%;top:' + (y / CP_H[id] * 100) + '%">' + esc(text) + '</div>';
@@ -321,8 +354,10 @@
   }
 
   function renderComic(pan, codename) {
+    CP_TEXTS = [];
     var steps = R.runSteps(pan.pillars);
     var ws = steps[0].result, intent = steps[1].result;
+    var ds = R.runDuanshi(pan);
     var dm = pan.day_master;
     var ratio = ws.same_party_ratio;
     var pct = (Math.round(ratio * 1000) / 10).toString();
@@ -339,18 +374,18 @@
     var scrollHtml = '';
     COLS.forEach(function (pair, i) {
       var col = pan.columns[pair[0]];
-      scrollHtml += '<div class="cp-tile' + (pair[0] === 'day' ? ' day' : '') + '" style="left:' +
+      scrollHtml += '<div class="cp-tile' + (pair[0] === 'day' ? ' day' : '') + '" style="--i:' + i + ';left:' +
         ((centers[i][0] - 90) / 1408 * 100) + '%;top:' + ((centers[i][1] - 112) / 569 * 100) + '%">' +
         esc(col.gan) + '<br>' + esc(col.zhi) + '</div>';
-      scrollHtml += '<div class="cp-plab" style="left:' + (labelXY[i][0] / 1408 * 100) + '%;top:' +
+      scrollHtml += '<div class="cp-plab" style="--i:' + i + ';left:' + (labelXY[i][0] / 1408 * 100) + '%;top:' +
         (labelXY[i][1] / 569 * 100) + '%">' + pair[1] + '</div>';
     });
     out.push(cpPanel('p02', scrollHtml +
       cpBub('p02', ['四柱摆开——', '日主' + dm + '，', dm === '甲' ? '就是树本人。' : '先认准本人。'])));
-    // 3 日主定性（新母版 p11）
+    // 3 日主定性（p11）：台词取断事·日主定性大白话首段（整句取舍）
     out.push(cpPanel('p11',
       cpNarr('p11', ['先看日主'], 18) +
-      cpBub('p11', ['先认人：', '日主是' + dm + '，', EL_OF[dm] + '的底子。'])));
+      cpBub('p11', pickBubbleLines([ds.rizhu.plain[0]], 5, 12))));
     // 甲木象（现成母版仅甲木可用）
     if (dm === '甲') out.push(cpPanel('p03', cpBub('p03', ['甲木，就是', '一棵大树。'])));
     // 4 旺衰开题＋同党/异党比例条（按占比重绘）
@@ -408,21 +443,34 @@
       diffLines.push(e['干'] + EL_OF[e['干']] + (ACT[e['十神']] || '') + (i === diffTop.length - 1 ? '。' : '，'));
     });
     out.push(cpPanel('p08', cpBub('p08', diffLines)));
-    // 9 秤定格（横幅总账与定档，台词随分档切换）
-    out.push(cpPanel('p09',
+    // 9 秤定格：母版原图三层切片（梁/左盘/右盘）按引擎占比动起来——
+    // 梁绕支点（57.3%, 9.8%）旋转 ang，两盘竖移同量（链长不变、盘面不倾），
+    // ang 与 dy 全部由 ratio 现算，动画终点就是引擎占比，不演假数。
+    var beamAng = Math.max(-9, Math.min(9, (0.5 - ratio) * 24));
+    var beamDy = -Math.sin(beamAng * Math.PI / 180) * 68.0; // 左盘竖移（%格高），右盘取反
+    var beamFx =
+      '<img class="cp-fx cp-fx-pan cp-fx-panl" src="assets/comic/p09.png" alt="" aria-hidden="true" style="--dy:' + beamDy.toFixed(2) + '%">' +
+      '<img class="cp-fx cp-fx-pan cp-fx-panr" src="assets/comic/p09.png" alt="" aria-hidden="true" style="--dy:' + (-beamDy).toFixed(2) + '%">' +
+      '<img class="cp-fx cp-fx-beam" src="assets/comic/p09.png" alt="" aria-hidden="true" style="--ang:' + beamAng.toFixed(2) + 'deg">';
+    var p09 = cpPanel('p09', beamFx +
       '<div class="cp-banner"><div class="cp-banner-1">同党 ' + fs(ws.totals['同党']) + ' 分 对 异党 ' + fs(ws.totals['异党']) + ' 分</div>' +
-      '<div class="cp-banner-2">同党占比 ' + pct + '% —— 定档 · ' + esc(ws.band) + '</div></div>'));
-    // 10 看财（第二步日干意向，新母版 p12）
-    var intentLines = ['日主是' + intent.day_gan_yinyang + '，',
-      '意向' + intent.intent + '，',
-      '找的是' + intent.he_partner + '（' + intent.partner_shishen + '），',
-      intent.he_to ? '天干上已经合到了。' : '天干上还没合到。'];
+      '<div class="cp-banner-2">同党占比 ' + pct + '% —— 定档 · ' + esc(ws.band) + '</div></div>');
+    out.push(p09.replace('<figure ', '<figure data-beam-deg="' + beamAng.toFixed(2) + '" data-beam-ratio="' + ratio + '" '));
+    // 10 看财（p12）：台词取断事·看财大白话（整句取舍），第二步意向降为数据牌
     out.push(cpPanel('p12',
-      cpNarr('p12', ['第二步　看意向'], 20) + cpBub('p12', intentLines)));
-    // 11 姻缘（规则未补齐，占位明说，不编断语；新母版 p13）
+      cpNarr('p12', ['看财'], 20) +
+      cpBub('p12', pickBubbleLines([ds.wealth.plain[0], ds.wealth.plain[1]], 6, 12)) +
+      cpChip(24, 452, 'p12', '意向' + intent.intent + ' · 找' + intent.he_partner + '（' + intent.partner_shishen + '）' +
+        (intent.he_to ? ' · 已合到' : ' · 未合到'))));
+    // 11 姻缘（p13）：台词取断事·姻缘大白话——早晚断与五种情况对号（整句取舍），校准句作旁白小字
+    var mCase = null, mZaowan = null;
+    ds.marriage.plain.forEach(function (s) {
+      if (!mZaowan && s.indexOf('早晚给你钉死') === 0) mZaowan = s;
+      if (!mCase && s.indexOf('五种情况给你对号') === 0) mCase = s;
+    });
     out.push(cpPanel('p13',
-      cpNarr('p13', ['姻缘这一章'], 20) +
-      cpBub('p13', ['这一章的规矩，', '我还没学全，', '学全了再断。'])));
+      cpNarr('p13', ['姻缘这一章'], 20, '以上全是盘面。盘面如此，实情待校准。') +
+      cpBub('p13', pickBubbleLines([mZaowan, mCase], 6, 12))));
     // 12 大运路线（新母版 p14）
     var info = pan.dayun.info;
     var nowYear = new Date().getFullYear(), curStep = null;
@@ -435,10 +483,16 @@
       curStep ? '现在走' + curStep.pillar + '运。'
         : (nowYear < pan.dayun.steps[0].start_year ? '现在还没起运。'
           : '现在走' + pan.dayun.steps[pan.dayun.steps.length - 1].pillar + '运。')];
-    var routeTxt = '路线：' + pan.dayun.steps.slice(0, 5).map(function (s) { return s.pillar; }).join(' → ') + ' → …';
+    // 路线站点条：前五步逐站亮起（--d 按站序递增），当前步金标
+    var stations = pan.dayun.steps.slice(0, 5).map(function (s, i) {
+      var isNow = curStep === s;
+      return '<div class="cp-station' + (isNow ? ' now' : '') + '"><span class="dot" style="--d:' + (0.4 + i * 0.5).toFixed(1) + 's"></span>' +
+        '<span class="st-lab">' + esc(s.pillar) + (isNow ? ' · 现在' : '') + '</span>' +
+        '<span class="st-yrs">' + s.start_year + ' 年起 · ' + s.start_age + ' 岁</span></div>';
+    }).join('');
     out.push(cpPanel('p14',
       cpNarr('p14', ['大运路线'], 20) + cpBub('p14', dyLines) +
-      '<div class="cp-chip" style="left:3%;top:88%">' + esc(routeTxt) + '</div>'));
+      '<div class="cp-route">' + stations + '</div>'));
     // 13 收尾
     out.push(cpPanel('p10',
       cpBub('p10', ['先把定档记住：', ws.band + '。', '细账往下翻。']) +
@@ -446,7 +500,191 @@
 
     $('comic').innerHTML = out.join('');
     fitComicText($('comic'));
+    initComicReader();
   }
+
+  // ---------- 动态漫画阅读器：逐格推进 / 全集长条 / 减动效 ----------
+  var comicAnim = {
+    mode: 'step', reduced: false, panels: [], active: -1,
+    typing: false, typeTimer: null, typeTarget: null, observer: null
+  };
+  function guideEl() { return $('guide'); }
+  function guideTalk(on) {
+    var g = guideEl();
+    if (g) g.classList.toggle('talking', !!on && !comicAnim.reduced);
+  }
+  function setFullText(el, lines) {
+    el.innerHTML = lines.map(esc).join('<br>');
+  }
+  function stashPanelTexts() {
+    document.querySelectorAll('#comic [data-t]').forEach(function (el) {
+      el.textContent = '';
+    });
+  }
+  function restorePanelTexts(panel) {
+    panel.querySelectorAll('[data-t]').forEach(function (el) {
+      setFullText(el, CP_TEXTS[+el.getAttribute('data-t')].lines);
+    });
+  }
+  function updateProgress() {
+    var n = comicAnim.panels.length, a = comicAnim.active;
+    var txt, btn = $('btn-next');
+    if (comicAnim.mode === 'strip' || comicAnim.reduced) {
+      txt = '全集 · 共 ' + n + ' 格';
+    } else {
+      txt = '逐格阅读 · 第 ' + Math.max(1, a + 1) + ' / ' + n + ' 格';
+    }
+    $('comic-progress').textContent = txt;
+    if (btn) {
+      $('next-count').textContent = a >= 0 && a < n - 1 ? ' · ' + (a + 2) + ' / ' + n : '';
+      btn.hidden = comicAnim.mode !== 'step' || comicAnim.reduced || a >= n - 1;
+    }
+  }
+  function finishTyping() {
+    if (!comicAnim.typing) return;
+    clearInterval(comicAnim.typeTimer);
+    comicAnim.typing = false;
+    guideTalk(false);
+    if (comicAnim.typeTarget) restorePanelTexts(comicAnim.typeTarget);
+    comicAnim.typeTarget = null;
+  }
+  // 自动推进的闸门：一格没讲完（打字中）不进下一格；上一格被滚过半屏才放行。
+  function maybeAutoAdvance() {
+    if (comicAnim.mode !== 'step' || comicAnim.reduced || comicAnim.typing) return;
+    var next = comicAnim.active + 1;
+    if (next < 1 || next >= comicAnim.panels.length) return;
+    var prev = comicAnim.panels[comicAnim.active], nxt = comicAnim.panels[next];
+    if (!prev || !nxt) return;
+    var pr = prev.getBoundingClientRect(), nr = nxt.getBoundingClientRect();
+    var vh = window.innerHeight || 800;
+    if (pr.bottom < vh * 0.5 && nr.top < vh * 0.95) activatePanel(next, false);
+  }
+  function typePanelTexts(panel, idx) {
+    var els = Array.prototype.slice.call(panel.querySelectorAll('[data-t]'));
+    if (!els.length) { setTimeout(maybeAutoAdvance, 350); return; }
+    var qi = 0;
+    comicAnim.typing = true;
+    guideTalk(true);
+    function next() {
+      if (qi >= els.length) { comicAnim.typing = false; guideTalk(false); maybeAutoAdvance(); return; }
+      var el = els[qi++], lines = CP_TEXTS[+el.getAttribute('data-t')].lines;
+      var full = lines.join('\n'), i = 0;
+      comicAnim.typeTarget = panel;
+      clearInterval(comicAnim.typeTimer);
+      comicAnim.typeTimer = setInterval(function () {
+        i += 3;
+        el.innerHTML = full.slice(0, i).split('\n').map(esc).join('<br>');
+        if (i >= full.length) { clearInterval(comicAnim.typeTimer); next(); }
+      }, 24);
+    }
+    next();
+  }
+  function activatePanel(idx, scroll) {
+    if (idx <= comicAnim.active || idx >= comicAnim.panels.length) return;
+    finishTyping();
+    for (var k = comicAnim.active + 1; k <= idx; k++) {
+      comicAnim.panels[k].classList.add('live');
+      if (k < idx) restorePanelTexts(comicAnim.panels[k]);
+    }
+    comicAnim.active = idx;
+    var panel = comicAnim.panels[idx];
+    if (scroll) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    typePanelTexts(panel, idx);
+    updateProgress();
+  }
+  function showAllPanels() {
+    finishTyping();
+    comicAnim.panels.forEach(function (p) {
+      p.classList.add('live');
+      restorePanelTexts(p);
+    });
+    comicAnim.active = comicAnim.panels.length - 1;
+    updateProgress();
+  }
+  function applyReaderMode() {
+    var sec = $('comic-sec');
+    finishTyping();
+    comicAnim.active = -1;
+    comicAnim.panels.forEach(function (p) { p.classList.remove('live'); });
+    if (comicAnim.reduced) {
+      sec.classList.remove('gated');
+      sec.classList.add('instant');
+      guideEl().classList.add('still');
+      showAllPanels();
+      return;
+    }
+    guideEl().classList.remove('still');
+    sec.classList.remove('instant');
+    if (comicAnim.mode === 'strip') {
+      sec.classList.remove('gated');
+      showAllPanels();
+      return;
+    }
+    sec.classList.add('gated');
+    stashPanelTexts();
+    updateProgress();
+    activatePanel(0, false);
+  }
+  function initComicReader() {
+    comicAnim.panels = Array.prototype.slice.call(document.querySelectorAll('#comic .cp'));
+    comicAnim.active = -1;
+    $('comic-tools').hidden = false;
+    guideEl().hidden = false;
+    guideEl().classList.remove('talking');
+    comicAnim.panels.forEach(function (p, i) {
+      p.addEventListener('click', function () {
+        if (comicAnim.typing && comicAnim.typeTarget === p) finishTyping();
+      });
+    });
+    applyReaderMode();
+  }
+  // 工具栏与悬浮件（一次性绑定，作用于最近一次渲染）
+  (function bindComicTools() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      comicAnim.reduced = true;
+      $('opt-reduce').checked = true;
+    }
+    $('mode-step').addEventListener('click', function () {
+      comicAnim.mode = 'step';
+      $('mode-step').classList.add('active');
+      $('mode-strip').classList.remove('active');
+      if (comicAnim.panels.length) applyReaderMode();
+    });
+    $('mode-strip').addEventListener('click', function () {
+      comicAnim.mode = 'strip';
+      $('mode-strip').classList.add('active');
+      $('mode-step').classList.remove('active');
+      if (comicAnim.panels.length) applyReaderMode();
+    });
+    $('opt-reduce').addEventListener('change', function () {
+      comicAnim.reduced = this.checked;
+      if (comicAnim.panels.length) applyReaderMode();
+      else if (comicAnim.reduced) guideEl().classList.add('still');
+      else guideEl().classList.remove('still');
+    });
+    $('btn-next').addEventListener('click', function () {
+      if (comicAnim.typing) { finishTyping(); return; }
+      activatePanel(comicAnim.active + 1, true);
+    });
+    // 滚动驱动自动推进（rAF 节流，闸门在 maybeAutoAdvance 里）
+    var scrollTick = false;
+    window.addEventListener('scroll', function () {
+      if (scrollTick) return;
+      scrollTick = true;
+      requestAnimationFrame(function () { scrollTick = false; maybeAutoAdvance(); });
+    }, { passive: true });
+    // 小衡眨眼：间隔随机 2.6–4.8 秒，闭眼 150 毫秒（减动效时停）
+    (function blinkLoop() {
+      setTimeout(function () {
+        var g = guideEl();
+        if (g && !g.hidden && !g.classList.contains('still')) {
+          g.classList.add('blink');
+          setTimeout(function () { g.classList.remove('blink'); }, 150);
+        }
+        blinkLoop();
+      }, 2600 + Math.random() * 2200);
+    })();
+  })();
 
   function mdToHtml(md) {
     var lines = md.split('\n'), html = '', inList = false;
