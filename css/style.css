@@ -20,9 +20,11 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
-  background:
+  background-color: var(--ink);
+  background-image:
     radial-gradient(900px 500px at 15% -5%, rgba(201, 162, 39, 0.07), transparent 60%),
     radial-gradient(800px 500px at 90% 10%, rgba(201, 162, 39, 0.05), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cg fill='none' stroke='%23c9a227' stroke-opacity='0.055' stroke-width='1.6'%3E%3Cpath d='M52 66c-16 2-26 14-24 28 2 13 14 21 26 19 10-2 16-10 15-19-1-8-8-13-15-12-6 1-10 6-9 11'/%3E%3Cpath d='M238 208c-13 2-21 11-19 22 1 10 11 17 21 15 8-1 13-8 12-15-1-6-6-10-12-9-5 0-8 4-7 8'/%3E%3Cpath d='M196 44c10-8 24-7 31 2'/%3E%3Cpath d='M40 236c12-9 29-8 38 3'/%3E%3C/g%3E%3Cg fill='%23c9a227' fill-opacity='0.05'%3E%3Cpath d='M150 138l3.2 6.8 6.8 3.2-6.8 3.2L150 158l-3.2-6.8-6.8-3.2 6.8-3.2z'/%3E%3C/g%3E%3C/svg%3E"),
     linear-gradient(180deg, var(--ink) 0%, var(--ink2) 100%);
   color: var(--text);
   font-family: "Songti SC", "STSong", "SimSun", serif;
@@ -30,44 +32,62 @@ body {
   min-height: 100vh;
 }
 .page-frame {
+  position: relative;
   max-width: 960px;
   margin: 18px auto;
-  padding: 34px 30px 26px;
+  padding: 40px 34px 28px;
   border: 2px solid var(--gold);
   outline: 1px solid var(--gold-dim);
   outline-offset: -10px;
   background: rgba(10, 16, 31, 0.55);
 }
-.site-head { text-align: center; position: relative; padding: 8px 0 6px; }
+.fc { position: absolute; width: 22px; height: 22px; pointer-events: none; }
+.fc-tl { top: 13px; left: 13px; border-top: 2px solid var(--gold); border-left: 2px solid var(--gold); }
+.fc-tr { top: 13px; right: 13px; border-top: 2px solid var(--gold); border-right: 2px solid var(--gold); }
+.fc-bl { bottom: 13px; left: 13px; border-bottom: 2px solid var(--gold); border-left: 2px solid var(--gold); }
+.fc-br { bottom: 13px; right: 13px; border-bottom: 2px solid var(--gold); border-right: 2px solid var(--gold); }
+.site-head { text-align: center; position: relative; padding: 14px 0 10px; }
+.head-overline { color: var(--muted); letter-spacing: 10px; text-indent: 10px; font-size: 13px; margin: 0 0 6px; }
 .seal {
-  position: absolute; top: 2px; right: 6px;
-  width: 54px; height: 54px;
+  position: absolute; top: 6px; right: 8px;
+  width: 58px; height: 58px;
   background: var(--vermillion);
   color: #fff;
   font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
-  font-size: 19px; line-height: 1.15;
+  font-size: 20px; line-height: 1.15;
   display: flex; align-items: center; justify-content: center;
-  border-radius: 5px;
+  border-radius: 4px;
   writing-mode: vertical-rl; letter-spacing: 3px;
-  box-shadow: 0 0 0 2px rgba(200, 64, 42, 0.35);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55), inset 0 0 0 4px var(--vermillion), 0 0 0 1px rgba(200, 64, 42, 0.4);
   padding: 4px 0;
 }
 .site-title {
   font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
-  font-size: 58px; font-weight: 400;
+  font-size: 76px; font-weight: 400;
   color: var(--gold-light);
-  letter-spacing: 22px; text-indent: 22px;
-  margin: 4px 0 2px;
+  letter-spacing: 26px; text-indent: 26px;
+  margin: 2px 0 0;
+  text-shadow: 0 2px 14px rgba(201, 162, 39, 0.25);
 }
-.site-sub { color: var(--gold); letter-spacing: 8px; text-indent: 8px; margin: 2px 0 10px; font-size: 15px; }
+.head-tag { color: var(--gold); letter-spacing: 12px; text-indent: 12px; font-size: 15px; margin: 8px 0 0; }
+.orn-divider { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px auto 10px; max-width: 420px; }
+.orn-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.orn-diamond { width: 8px; height: 8px; background: var(--gold); transform: rotate(45deg); flex: 0 0 auto; }
+.site-sub { color: var(--gold); letter-spacing: 8px; text-indent: 8px; margin: 2px 0 8px; font-size: 15px; }
+.site-value {
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  color: var(--gold-light); font-size: 23px; letter-spacing: 5px; text-indent: 5px; margin: 4px 0 2px;
+}
 .free-badge {
-  display: inline-block;
-  border: 1px solid var(--gold);
-  color: var(--gold-light);
-  padding: 2px 16px; border-radius: 999px;
-  letter-spacing: 4px; font-size: 14px; margin: 4px 0 10px;
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  color: var(--gold); font-size: 13.5px; letter-spacing: 2px; margin: 12px 0 12px;
 }
-.site-intro { color: var(--muted); max-width: 640px; margin: 6px auto 0; font-size: 15px; }
+.free-badge::before, .free-badge::after {
+  content: ''; width: 56px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim));
+}
+.free-badge::after { background: linear-gradient(90deg, var(--gold-dim), transparent); }
+.site-intro { color: var(--muted); max-width: 620px; margin: 4px auto 0; font-size: 14.5px; }
 
 .card {
   background: linear-gradient(180deg, var(--panel) 0%, var(--panel2) 100%);
@@ -75,12 +95,29 @@ body {
   padding: 22px 24px;
   margin: 22px 0;
 }
+.scroll-card {
+  border: 1px solid var(--gold-dim);
+  outline: 1px solid rgba(201, 162, 39, 0.28);
+  outline-offset: -8px;
+  padding: 26px 28px;
+}
+.scroll-band {
+  display: flex; align-items: center; gap: 10px; margin: -6px 0 16px;
+}
+.scroll-band::before, .scroll-band::after {
+  content: ''; flex: 1; height: 3px;
+  border-top: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+}
+.scroll-band.bottom { margin: 18px 0 -6px; }
+.band-diamond { width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); flex: 0 0 auto; }
 .card-title {
   font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
   font-weight: 400; font-size: 26px; color: var(--gold-light);
   letter-spacing: 4px; margin: 0 0 14px;
   border-bottom: 1px solid var(--line); padding-bottom: 8px;
 }
+.card-title::before { content: '◆'; color: var(--gold); font-size: 13px; margin-right: 10px; vertical-align: 3px; }
 .field { margin-bottom: 16px; }
 .field label, .field-label { display: block; color: var(--gold-light); font-size: 15px; margin-bottom: 6px; letter-spacing: 1px; }
 .field .checkline { color: var(--text); display: flex; gap: 8px; align-items: flex-start; font-size: 15px; }
@@ -88,10 +125,32 @@ input[type="text"], input[type="date"], input[type="time"], input[type="number"]
   width: 100%;
   background: #0a1220; color: var(--text);
   border: 1px solid var(--line);
-  padding: 10px 12px; font-size: 16px; font-family: inherit;
-  border-radius: 2px;
+  padding: 12px 12px; font-size: 16px; font-family: inherit;
+  border-radius: 2px; min-height: 48px;
 }
-input:focus, select:focus { outline: 1px solid var(--gold); }
+input:focus, select:focus { outline: 1px solid var(--gold); box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.12); }
+.shichen-now { margin: 7px 0 0; font-size: 14.5px; color: var(--muted); letter-spacing: 1px; }
+.shichen-now b {
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  color: var(--gold-light); font-weight: 400; font-size: 19px; letter-spacing: 2px; margin: 0 2px;
+}
+.shichen-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.sc-chip {
+  min-height: 52px; padding: 6px 2px 5px; cursor: pointer;
+  background: #0a1220; color: var(--text);
+  border: 1px solid var(--line); border-radius: 2px;
+  font-family: inherit; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+}
+.sc-chip .sc-name {
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 18px; letter-spacing: 2px; line-height: 1.2;
+}
+.sc-chip .sc-range { font-size: 10.5px; color: var(--muted); letter-spacing: 0.5px; line-height: 1.3; }
+.sc-chip:hover { border-color: var(--gold); }
+.sc-chip.active { border-color: var(--gold); background: rgba(201, 162, 39, 0.13); }
+.sc-chip.active .sc-name { color: var(--gold-light); }
+.sc-chip.active .sc-range { color: var(--gold); }
 .seg { display: flex; gap: 10px; }
 .seg label {
   flex: 1; text-align: center; cursor: pointer;
@@ -104,13 +163,27 @@ input:focus, select:focus { outline: 1px solid var(--gold); }
 .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
 .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
 .btn-main {
-  width: 100%; padding: 14px 0;
-  background: linear-gradient(180deg, #d9b545, #b08d1e);
-  color: #171106; border: none; cursor: pointer;
+  width: 100%; padding: 15px 0;
+  background: linear-gradient(180deg, #d9b545, #a37f18);
+  color: #171106; border: 1px solid #7a5f10; cursor: pointer;
   font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
   font-size: 22px; letter-spacing: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 244, 200, 0.55), inset 0 -2px 0 rgba(90, 66, 4, 0.45), 0 4px 14px rgba(0, 0, 0, 0.35);
 }
-.btn-main:hover { filter: brightness(1.08); }
+.btn-main:hover { filter: brightness(1.07); }
+.era-line {
+  text-align: center;
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 21px; letter-spacing: 3px; color: var(--text);
+  margin: 2px 0 10px; padding-bottom: 10px;
+  border-bottom: 1px dashed var(--line);
+}
+.era-line b { color: var(--gold-light); font-weight: 400; }
+.era-line .era-sep { color: var(--gold); font-size: 11px; margin: 0 12px; vertical-align: 3px; }
+.era-line .era-note {
+  display: block; font-family: "Songti SC", "STSong", "SimSun", serif;
+  font-size: 13.5px; letter-spacing: 1px; color: var(--vermillion-light); margin-top: 5px;
+}
 .privacy-note { text-align: center; color: var(--muted); font-size: 13px; margin: 10px 0 0; }
 
 #flags-box .flags-card {
@@ -209,10 +282,17 @@ table.ledger td.same { color: var(--gold-light); }
 .site-foot p { margin: 4px 0; }
 
 @media (max-width: 640px) {
-  .page-frame { margin: 0; padding: 22px 14px 18px; border-left: none; border-right: none; outline-offset: -7px; }
-  .site-title { font-size: 42px; letter-spacing: 14px; text-indent: 14px; }
+  .page-frame { margin: 0; padding: 26px 14px 18px; border-left: none; border-right: none; outline-offset: -7px; }
+  .fc-tl { top: 9px; left: 5px; } .fc-tr { top: 9px; right: 5px; }
+  .fc-bl { bottom: 9px; left: 5px; } .fc-br { bottom: 9px; right: 5px; }
+  .site-title { font-size: 48px; letter-spacing: 16px; text-indent: 16px; }
+  .head-overline { letter-spacing: 6px; text-indent: 6px; font-size: 12px; }
+  .site-value { font-size: 19px; letter-spacing: 3px; text-indent: 3px; }
   .seal { width: 44px; height: 44px; font-size: 15px; }
   .card { padding: 16px 14px; }
+  .scroll-card { padding: 18px 14px; outline-offset: -6px; }
+  .shichen-bar { grid-template-columns: repeat(4, 1fr); }
+  .era-line { font-size: 18px; letter-spacing: 2px; }
   .grid2, .grid3 { grid-template-columns: 1fr; gap: 0; }
   .pillar .p-gan, .pillar .p-zhi { font-size: 38px; }
   .pillar .p-cg { font-size: 12px; }
@@ -231,6 +311,9 @@ table.ledger td.same { color: var(--gold-light); }
   body.printing-book #report-check { display: none !important; }
   .card, .pillar, .dayun .step { background: #fff; border-color: #999; }
   .site-title, .card-title, #report h3, .pillar .p-gan, .pillar .p-zhi, .dayun .step .dy-pillar { color: #7a5c00; }
+  .fc, .scroll-band { display: none !important; }
+  .era-line { color: #333; border-bottom-color: #999; }
+  .era-line b { color: #7a5c00; }
   .pillar.day .p-gan, .pillar.day .p-zhi { color: #b03018; }
   .meta-line, .pillar .p-ss, .pillar .p-extra, .site-foot, .hint { color: #555; }
   table.ledger th { background: #eee; color: #333; }
