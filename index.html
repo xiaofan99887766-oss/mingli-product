@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>天机 · 八字排盘与命书生成（测试期间免费）</title>
-<meta name="description" content="按定版历法算法排盘：节气到分、真太阳时、子时换日口径明示，临界数据先提示存疑再出报告。测试期间免费。">
+<title>天机 · 八字命书（测试期间免费）</title>
+<meta name="description" content="填好出生时间，点开始，小衡带你一格一格看完自己的命盘。测试期间免费。">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -20,11 +20,9 @@
     <h1 class="site-title" id="site-name" data-name="天机">天 机</h1>
     <p class="head-tag">八 字 命 书</p>
     <div class="orn-divider" aria-hidden="true"><span class="orn-line"></span><span class="orn-diamond"></span><span class="orn-line"></span></div>
-    <p class="site-sub">排 盘 校 准 · 断 语 回 验</p>
     <p class="site-value">先把盘排对，再谈断语</p>
     <p class="free-badge">测 试 期 间 免 费</p>
-    <p class="site-intro">节气精确到分、真太阳时按出生地校正、子时换日口径明示；
-      出生时间落在时辰边界、节气交界或双口径不一致时，先提示存疑，不带着错数据往下断。</p>
+    <p class="site-intro">填好出生时间，点「开始」，小衡带你一格一格看完这一盘。</p>
   </header>
 
   <main>
@@ -33,7 +31,7 @@
       <h2 class="card-title">填出生信息</h2>
       <form id="pan-form" autocomplete="off">
         <div class="field">
-          <label for="f-name">称呼（可不填，只用于报告抬头，不上传、不保存）</label>
+          <label for="f-name">称呼（可不填，只用在报告抬头）</label>
           <input id="f-name" type="text" maxlength="12" placeholder="命主">
         </div>
 
@@ -46,9 +44,19 @@
         </div>
 
         <div id="solar-fields">
-          <div class="field">
-            <label for="f-date">出生日期（公历）</label>
-            <input id="f-date" type="date" required min="1900-01-01" max="2100-12-31">
+          <div class="grid3">
+            <div class="field">
+              <label for="f-sy">出生年</label>
+              <select id="f-sy" required><option value="">年</option></select>
+            </div>
+            <div class="field">
+              <label for="f-sm">出生月</label>
+              <select id="f-sm" required><option value="">月</option></select>
+            </div>
+            <div class="field">
+              <label for="f-sd">出生日</label>
+              <select id="f-sd" required><option value="">日</option></select>
+            </div>
           </div>
         </div>
 
@@ -56,7 +64,7 @@
           <div class="grid3">
             <div class="field">
               <label for="f-ly">农历年</label>
-              <input id="f-ly" type="number" min="1900" max="2100" placeholder="如 1990">
+              <select id="f-ly"><option value="">年</option></select>
             </div>
             <div class="field">
               <label for="f-lm">农历月</label>
@@ -69,19 +77,23 @@
             </div>
             <div class="field">
               <label for="f-ld">农历日</label>
-              <input id="f-ld" type="number" min="1" max="30" placeholder="1–30">
+              <select id="f-ld"><option value="">日</option></select>
             </div>
           </div>
           <div class="field">
-            <label class="checkline"><input id="f-leap" type="checkbox"> 闰月（该年该月有闰月时才可勾选；不确定请先向家人核实）</label>
+            <label class="checkline"><input id="f-leap" type="checkbox"> 闰月（出生在闰月才勾）</label>
             <p class="hint" id="leap-hint"></p>
           </div>
         </div>
 
         <div class="grid2">
           <div class="field">
-            <label for="f-time">出生时间（钟表时）</label>
-            <input id="f-time" type="time" required>
+            <span class="field-label">出生时间</span>
+            <div class="time-selects">
+              <select id="f-th" required aria-label="时"><option value="">时</option></select>
+              <span class="tsep">:</span>
+              <select id="f-tm" required aria-label="分"><option value="">分</option></select>
+            </div>
             <p class="shichen-now" id="shichen-now">选好时间，这里会标出所属时辰</p>
           </div>
           <div class="field">
@@ -94,33 +106,31 @@
         </div>
 
         <div class="field">
-          <span class="field-label">按时辰选（十二时辰 · 点选自动填到时辰中点，分钟仍可手改）</span>
+          <span class="field-label">时辰（点一下也能选）</span>
           <div class="shichen-bar" id="shichen-bar" role="group" aria-label="十二时辰点选"></div>
-          <p class="hint">时辰标注始终跟着上面的钟表时走：手改时间跨出所选时辰，标注与高亮会实时跟随，不会对不上。
-            排盘按真太阳时定，时柱以结果区标注为准。</p>
         </div>
 
-        <div class="grid2">
-          <div class="field">
-            <label for="f-city">出生地（定真太阳时）</label>
-            <select id="f-city"></select>
-          </div>
+        <div class="field">
+          <label for="f-city">出生地</label>
+          <select id="f-city"></select>
+        </div>
+
+        <details class="adv" id="adv-box">
+          <summary>高级设置</summary>
           <div class="field" id="lon-field" hidden>
             <label for="f-lon">经度（东经为正，如 116.40）</label>
             <input id="f-lon" type="number" step="0.01" min="60" max="140" placeholder="116.40">
           </div>
-        </div>
+          <div class="field">
+            <label for="f-zi">子时换日</label>
+            <select id="f-zi">
+              <option value="late_advance">晚子时换日（23 点后算次日）</option>
+              <option value="no_advance">全子时不换日（0 点才算次日）</option>
+            </select>
+          </div>
+        </details>
 
-        <div class="field">
-          <label for="f-zi">子时口径</label>
-          <select id="f-zi">
-            <option value="late_advance">晚子时换日（23 点后日柱进一位）· 定版口径</option>
-            <option value="no_advance">全子时不换日（0 点才换日）· 另一流派口径</option>
-          </select>
-          <p class="hint">口径不同，23:00–24:00 出生的盘日柱、时柱会不一样。页面按所选口径排，并在结果里明示。</p>
-        </div>
-
-        <button type="submit" class="btn-main">排盘 · 生成命书</button>
+        <button type="submit" class="btn-main">开始</button>
         <p class="privacy-note">所有计算都在你打开的这台设备上完成，出生信息不发送、不保存。</p>
       </form>
       <div class="scroll-band bottom" aria-hidden="true"><span class="band-diamond"></span></div>
@@ -129,58 +139,65 @@
     <section id="result" hidden>
       <div id="flags-box"></div>
 
-      <section class="card" aria-label="四柱">
-        <h2 class="card-title">命盘四柱</h2>
-        <p class="era-line" id="era-line"></p>
-        <p class="meta-line" id="meta-line"></p>
-        <div class="pillars" id="pillars"></div>
-        <p class="meta-line" id="kw-line"></p>
+      <section class="comic-sec" aria-label="小衡讲盘">
+        <div class="comic-strip" id="comic"></div>
       </section>
 
-      <section class="card" aria-label="大运">
-        <h2 class="card-title">大运时间线</h2>
-        <p class="meta-line" id="dayun-info"></p>
-        <div class="dayun-scroll"><div class="dayun" id="dayun"></div></div>
-      </section>
+      <details class="detail-fold" id="detail-fold">
+        <summary>看原盘与完整报告</summary>
+        <div class="detail-body">
+          <section class="card" aria-label="四柱">
+            <h2 class="card-title">命盘四柱</h2>
+            <p class="era-line" id="era-line"></p>
+            <p class="meta-line" id="meta-line"></p>
+            <div class="pillars" id="pillars"></div>
+            <p class="meta-line" id="kw-line"></p>
+          </section>
 
-      <section class="card" aria-label="旺衰">
-        <h2 class="card-title">旺衰账 · 第一步</h2>
-        <p class="meta-line" id="ws-summary"></p>
-        <div class="ratio-bar"><div class="ratio-fill" id="ratio-fill"></div></div>
-        <div class="table-scroll">
-          <table class="ledger" id="ledger">
-            <thead><tr><th>来源</th><th>干</th><th>十神</th><th>党</th><th>基础分</th><th>倍率</th><th>得分</th><th>备注</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <p class="meta-line" id="intent-line"></p>
-      </section>
+          <section class="card" aria-label="大运">
+            <h2 class="card-title">大运时间线</h2>
+            <p class="meta-line" id="dayun-info"></p>
+            <div class="dayun-scroll"><div class="dayun" id="dayun"></div></div>
+          </section>
 
-      <section class="card" id="report-card" aria-label="命书报告">
-        <h2 class="card-title">命书报告</h2>
-        <div class="book-tabs" role="tablist" aria-label="报告分册">
-          <button type="button" class="book-tab active" data-book="full" role="tab" aria-selected="true">综合命书</button>
-          <button type="button" class="book-tab" data-book="love" role="tab" aria-selected="false">恋爱婚姻</button>
-          <button type="button" class="book-tab" data-book="career" role="tab" aria-selected="false">事业</button>
-          <button type="button" class="book-tab" data-book="wealth" role="tab" aria-selected="false">财运</button>
-          <button type="button" class="book-tab" data-book="annual" role="tab" aria-selected="false">流年运势</button>
-          <button type="button" class="book-tab pending" data-book="hepan" role="tab" aria-selected="false">合盘<span class="pending-tag">规则待补</span></button>
+          <section class="card" aria-label="旺衰">
+            <h2 class="card-title">旺衰账 · 第一步</h2>
+            <p class="meta-line" id="ws-summary"></p>
+            <div class="ratio-bar"><div class="ratio-fill" id="ratio-fill"></div></div>
+            <div class="table-scroll">
+              <table class="ledger" id="ledger">
+                <thead><tr><th>来源</th><th>干</th><th>十神</th><th>党</th><th>基础分</th><th>倍率</th><th>得分</th><th>备注</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="meta-line" id="intent-line"></p>
+          </section>
+
+          <section class="card" id="report-card" aria-label="命书报告">
+            <h2 class="card-title">命书报告</h2>
+            <div class="book-tabs" role="tablist" aria-label="报告分册">
+              <button type="button" class="book-tab active" data-book="full" role="tab" aria-selected="true">综合命书</button>
+              <button type="button" class="book-tab" data-book="love" role="tab" aria-selected="false">恋爱婚姻</button>
+              <button type="button" class="book-tab" data-book="career" role="tab" aria-selected="false">事业</button>
+              <button type="button" class="book-tab" data-book="wealth" role="tab" aria-selected="false">财运</button>
+              <button type="button" class="book-tab" data-book="annual" role="tab" aria-selected="false">流年运势</button>
+              <button type="button" class="book-tab pending" data-book="hepan" role="tab" aria-selected="false">合盘<span class="pending-tag">规则待补</span></button>
+            </div>
+            <p class="meta-line" id="report-check"></p>
+            <div id="report"></div>
+            <div class="actions">
+              <button type="button" class="btn-sub" id="btn-print">打印 / 保存 PDF（本册）</button>
+              <button type="button" class="btn-sub" id="btn-md">下载 Markdown（本册）</button>
+            </div>
+          </section>
         </div>
-        <p class="meta-line" id="report-check"></p>
-        <div id="report"></div>
-        <div class="actions">
-          <button type="button" class="btn-sub" id="btn-print">打印 / 保存 PDF（本册）</button>
-          <button type="button" class="btn-sub" id="btn-md">下载 Markdown（本册）</button>
-        </div>
-      </section>
+      </details>
     </section>
   </main>
 
   <footer class="site-foot">
     <p>测试期间免费 · 本站不设购买入口</p>
-    <p>排盘口径：节气交接精确到分定月柱；真太阳时 = 钟表时 + 经度校正 + 均时差；
-       旺衰按藏干全算定版权重（v2）打分。报告只写已定版规则能支撑的结论，
-       未定版章节标注「规则待补」，不编造断语；健康内容为命理对应说法，不是医学诊断。</p>
+    <p>所有计算都在你打开的这台设备上完成，出生信息不发送、不保存。健康内容是命理对应说法，不是医学诊断。</p>
     <p>产品名「<span id="foot-name">天机</span>」，2026-12-30 定名。</p>
   </footer>
 </div>
