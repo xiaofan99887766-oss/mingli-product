@@ -1,5 +1,5 @@
 /* 天机 · 门面入口（第二十四节）
- * 首页功能入口一排：综合命书 / 五分册 / 合盘 / 问小衡 / 历史档案，
+ * 首页功能入口一排：综合命书 / 五分册 / 合盘 / 问星衡 / 历史档案，
  * 外加合盘场景标签（感情合婚 / 事业合伙 / 亲子）。
  * 只做导航与标题层：不碰排盘、断事、合盘引擎，不改 auth.js。
  * 场景只存本机（localStorage），进合盘时在合盘框顶部出一行场景题字。
@@ -126,7 +126,7 @@
 
   syncChips();
   syncSceneLine();
-  /* 给后续接线留的口子：问小衡区落地后可直接 TianjiFacade.openBook('hepan') 等 */
+  /* 给后续接线留的口子：问星衡区落地后可直接 TianjiFacade.openBook('hepan') 等 */
   window.TianjiFacade = {
     openBook: openBook,
     setScene: function (name) { setScene(name); },

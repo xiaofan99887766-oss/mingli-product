@@ -260,11 +260,11 @@
     return ws;
   }
 
-  // ---------- 漫画（结果首屏：小衡讲盘 · 动态版） ----------
+  // ---------- 漫画（结果首屏：星衡讲盘 · 动态版） ----------
   // 母版为无字底图（assets/comic/），全部文字由本层按 compose.py 标定坐标以 HTML 叠加；
   // 数字与结论取规则引擎真实输出；定性/看财/姻缘格的台词取引擎断事模块的大白话断语原文
   // （整句取舍、逐字不改），其余格为结构叙述。动画全部由代码驱动（逐格推进、镜头推拉、
-  // 卷轴展开、秤梁旋转、路线点亮、气泡打字机、小衡眨眼/呼吸/说话），零 per-user 图片生成。
+  // 卷轴展开、秤梁旋转、路线点亮、气泡打字机、星衡眨眼/呼吸/说话），零 per-user 图片生成。
   var EL_OF = { '甲': '木', '乙': '木', '丙': '火', '丁': '火', '戊': '土', '己': '土', '庚': '金', '辛': '金', '壬': '水', '癸': '水' };
   // 干支五行色（第二十节定版）：木青绿 / 火朱红 / 土赭黄 / 金亮金 / 水湛蓝，只改字色
   var WX_CLS = { '木': 'wx-mu', '火': 'wx-huo', '土': 'wx-tu', '金': 'wx-jin', '水': 'wx-shui' };
@@ -285,7 +285,7 @@
     p11: [380, 16, 592, 136], p12: [828, 36, 1064, 172], p13: [128, 20, 356, 140], p14: [924, 40, 1128, 156],
     p11b: [380, 16, 592, 136], p15: [380, 16, 592, 136], p16: [828, 36, 1064, 172]
   };
-  // 气泡尾巴横向落点（%）：按母版白色连通域实测的原尾巴位置标定，指向画里说话的小衡
+  // 气泡尾巴横向落点（%）：按母版白色连通域实测的原尾巴位置标定，指向画里说话的星衡
   var CP_TAIL = { p01: 17, p02: 14, p03: 83, p04: 12, p06: 80, p07: 22, p08: 18, p10: 17, p11: 77, p11b: 77, p12: 17, p13: 84, p14: 16, p15: 77, p16: 17 };
   // 打字机文本登记表：cpBub/cpNarr 每登记一段，renderComic 末尾按序号回填
   var CP_TEXTS = [];
@@ -405,6 +405,7 @@
     CP_PANELS = [];
     // 点名与配音都认这一把钥匙：钟表时间＋性别＋称呼，换称呼即换一套旁白，不许串音
     MV.codename = codename;
+    MV.pan = pan; // 电影四柱场大图按本人盘面现画（buildMovieScenes 取用）
     MV.voiceKey = (pan.input ? pan.input.clock_time : '') + '|' +
       (pan.input ? pan.input.gender : '') + '|' + codename;
     MV.voice = (VOICE_MANIFEST && VOICE_MANIFEST.charts && VOICE_MANIFEST.charts[MV.voiceKey]) || null;
@@ -422,7 +423,7 @@
     // 1 迎客（点名迎客：开口先喊称呼，既有台词逐字不动，只在最前面添一句）
     out.push(cpPanel('p01',
       cpNarr('p01', ['第一集　' + (dm === '甲' ? '一棵大树的账' : dm + '的账')], 22, codename) +
-      cpBub('p01', [codename + '，请进。', '客官里面请，', '我是小衡。'])));
+      cpBub('p01', [codename + '，请进。', '客官里面请，', '我是星衡。'])));
     // 2 日主先行（顺序定版：迎客之后第一句正断先报日主）——
     // 台词取断事·日主定性首段：略去开场白首句（与迎客重复），首句即「X日主，课上叫「称号」。」，原文逐字不改
     var rzSents = splitSentences(ds.rizhu.plain[0]);
@@ -769,10 +770,10 @@
       scrollTick = true;
       requestAnimationFrame(function () { scrollTick = false; maybeAutoAdvance(); });
     }, { passive: true });
-    // 小衡眨眼：间隔随机 2.6–4.8 秒，闭眼 150 毫秒（减动效时停）；电影徽章与逐格徽章共用
+    // 星衡眨眼：间隔随机 2.6–4.8 秒，闭眼 150 毫秒（减动效时停）；只剩逐格/长条徽章
     (function blinkLoop() {
       setTimeout(function () {
-        [guideEl(), $('mv-guide')].forEach(function (g) {
+        [guideEl()].forEach(function (g) {
           if (g && !g.hidden && !g.classList.contains('still')) {
             g.classList.add('blink');
             setTimeout(function () { g.classList.remove('blink'); }, 150);
@@ -790,8 +791,10 @@
   var MV = {
     scenes: [], total: 0, t: 0, playing: false, ended: false,
     raf: 0, lastTs: 0, cur: -1, subShown: null, built: false,
-    codename: '', voice: null, voiceKey: '', audioEl: null, audioPid: null, audioDone: false
+    codename: '', voice: null, voiceKey: '', audioEl: null, audioPid: null, audioDone: false,
+    bgmEl: null, bgmVol: 0, bgmTrack: null, bgmPre: [], muted: false
   };
+  try { MV.muted = window.localStorage.getItem('tianjiMvMuted') === '1'; } catch (e) {}
   // 配音清单（第二十八节）：后端按盘生成、缓存好的旁白放 assets/voice/ 下，
   // 清单把「钟表时间|性别|称呼」映射到逐场音频。清单不存在（404）时电影维持无声版，不报错。
   var VOICE_MANIFEST = null, VOICE_READY = false;
@@ -860,7 +863,8 @@
     var titleScene = '<div class="mv-scene" data-pid="title"><figure class="cp mv-fig mv-ts-fig" data-pid="title" style="aspect-ratio:1408/620">' +
       '<div class="mv-ts-cloud l"></div><div class="mv-ts-cloud r"></div>' +
       '<div class="mv-ts-dust" aria-hidden="true">' + tsDust + '</div>' +
-      '<div class="mv-ts-word">天机</div><div class="mv-ts-ring" aria-hidden="true"></div><div class="mv-ts-seal">天机</div></figure></div>';
+      '<div class="mv-ts-word">天机</div><div class="mv-ts-ring" aria-hidden="true"></div><div class="mv-ts-seal">天机</div>' +
+      '<div class="mv-ts-slogan">一人一盘，讲透一生</div></figure></div>';
     wrap.innerHTML = titleScene + CP_PANELS.map(function (rec) {
       return '<div class="mv-scene" data-pid="' + rec.pid + '">' +
         cpFigure(rec.pid, rec.inner, rec.attrs, 'mv-fig', rec.img) + '</div>';
@@ -882,24 +886,17 @@
       if (pid === 'p10') fig.insertAdjacentHTML('beforeend',
         '<div class="mv-close l" aria-hidden="true"></div><div class="mv-close r" aria-hidden="true"></div>');
     });
-    // 小衡动漫表演层（第二十五节）：片段只演人，数据仍走 HTML 层（见 assets/comic/anime/MANIFEST.md）。
-    // 迎客/送客播一次停末帧；讲述场 talk-a/b 按出场顺序交替循环；卷轴场她指向右侧字牌区；
-    // 秤定格（p09）与姻缘钉死（p13）在重锤点切严肃全幅特写。只长在电影树上，长条/逐格版不受影响。
-    var MV_TALK_PIDS = { p11: 1, p11b: 1, p03: 1, p04: 1, p05: 1, p06: 1, p07: 1, p08: 1, p12: 1, p15: 1, p16: 1, p14: 1 };
-    var talkAlt = 0;
+    // 星衡动漫表演层（第三十一节定版）：人物只许在片头迎客（p01）与收尾送客（p10）两处露脸，
+    // 中间各场一律不放人物——画面主角是盘面、卷轴、秤、大运路线等物件与字。
+    // 旧版讲述 talk-a/b、指卷轴 point-scroll、严肃特写 serious 三类片段全部退场，不再注入；
+    // 右侧常驻主讲人小窗（mv-guide）已整列取消。只长在电影树上，长条/逐格版不受影响。
     wrap.querySelectorAll('.mv-scene').forEach(function (sc) {
       var pid = sc.getAttribute('data-pid');
       var fig = sc.querySelector('.mv-fig');
       if (!fig) return;
       var spec = null;
       if (pid === 'p01') spec = { n: 'xh-welcome', cls: 'welcome', kind: 'once', dur: 4.0 };
-      else if (pid === 'p02') spec = { n: 'xh-point-scroll', cls: 'point', kind: 'once', dur: 4.0 };
-      else if (pid === 'p09' || pid === 'p13') spec = { n: 'xh-serious', cls: 'serious', kind: 'serious', dur: 4.0 };
       else if (pid === 'p10') spec = { n: 'xh-farewell', cls: 'farewell', kind: 'once', dur: 4.0 };
-      else if (MV_TALK_PIDS[pid]) {
-        var useA = (talkAlt++ % 2 === 0);
-        spec = { n: useA ? 'xh-talk-a' : 'xh-talk-b', cls: 'talk', kind: 'loop', dur: 5.0 };
-      }
       if (!spec) return;
       fig.insertAdjacentHTML('beforeend',
         '<video class="mv-vid ' + spec.cls + '" data-kind="' + spec.kind + '" data-vdur="' + spec.dur + '"' +
@@ -927,8 +924,34 @@
     // 卷轴格加左右两扇揭盖（开场横向揭开，只长在电影树上）
     var fig2 = wrap.querySelector('[data-pid="p02"] .mv-fig');
     if (fig2) fig2.insertAdjacentHTML('beforeend', '<div class="mv-wipe l"></div><div class="mv-wipe r"></div>');
+    // 四柱场大图（第三十一节定版）：电影里讲四柱这一场，画面给观众一张本人盘的大图——
+    // 用本人数据现画（四柱干支五行上色、日主标出、藏干小字），占满主画面整场停留，
+    // 不是素材图、不是别人的盘；母版卷轴图与字牌只留在长条/逐格版。大图盖住本场
+    // 母版与气泡（台词仍走字幕条＋旁白，字幕条在舞台下方，与大图文字互不压）。
+    if (fig2 && MV.pan) fig2.insertAdjacentHTML('beforeend', mvBigChartHTML(MV.pan));
     fitComicText(wrap);
     buildMovieTimeline();
+  }
+
+  // 本人四柱大图（电影 p02 专用）：数据与原盘卡同源（annotateColumns 同一份标注），
+  // 版式按大图重排——柱名在上、十神小字、天干大字、地支大字、藏干小字逐行；
+  // 日柱整柱描金＋日主印，日干另挂「日主」标。五行色走全站定版 wx-* 类。
+  function mvBigChartHTML(pan) {
+    var ann = R.annotateColumns(pan.day_master, pan.columns);
+    var cols = COLS.map(function (pair) {
+      var key = pair[0], col = pan.columns[key], stems = ann[key];
+      var cg = col.canggan.map(function (c, i) {
+        return '<div class="bc-cg-row">' + wxSpan(c.gan, ganCls(c.gan)) +
+          '<span class="bc-cg-ss">' + esc(stems[i + 1].shishen) + '</span></div>';
+      }).join('');
+      return '<div class="bc-col' + (key === 'day' ? ' day' : '') + '">' +
+        '<div class="bc-name">' + pair[1] + (key === 'day' ? '<span class="bc-daymark">日主</span>' : '') + '</div>' +
+        '<div class="bc-ss">' + esc(stems[0].shishen) + '</div>' +
+        '<div class="bc-gan">' + wxSpan(col.gan, ganCls(col.gan)) + '</div>' +
+        '<div class="bc-zhi">' + wxSpan(col.zhi, zhiCls(col)) + '</div>' +
+        '<div class="bc-cg">' + cg + '</div></div>';
+    }).join('');
+    return '<div class="mv-bigchart" aria-hidden="true">' + cols + '</div>';
   }
 
   function buildMovieTimeline() {
@@ -1001,10 +1024,30 @@
         cues.forEach(function (c) { c.start *= kk; c.dur *= kk; });
         if (stampAt != null) stampAt *= kk;
         if (vidStart) vidStart = Math.min(vidStart * kk, dur - 0.3);
+        // 字幕贴着开口走（第三十节）：把字幕时间轴整段映射到发声窗
+        // [0.12, 0.12＋音频时长]——第一句在开口那一刻起字、末句收在收声那一刻，
+        // 声画同一步调，不许字幕先跑或声音先跑。气口＝场长比音频多出的 0.6 秒：
+        // 场首 0.12 秒先见人后闻声，场尾余下约 0.48 秒留白收势。
+        if (cues.length) {
+          var c0 = cues[0].start;
+          var cspan = cues[cues.length - 1].start + cues[cues.length - 1].dur - c0;
+          if (cspan > 0) {
+            cues.forEach(function (c) {
+              var ns = 0.12 + ((c.start - c0) / cspan) * vsc.dur;
+              c.dur = (c.dur / cspan) * vsc.dur;
+              c.start = ns;
+            });
+            // 姻缘重锤印跟着「钉死」那句走：句挪了，印随句重定位
+            if (pid === 'p13' && stampAt != null) {
+              cues.forEach(function (c) { if (c.text.indexOf('钉死') >= 0) stampAt = c.start; });
+            }
+          }
+        }
       }
       MV.scenes.push({
         pid: pid, el: sc, fig: fig, start: MV.total, dur: dur, cues: cues,
-        cam: mvCamFor(pid, MV.scenes.length), beam: beam,
+        // 四柱大图场镜头定住：占满主画面停留展示，不推不移（第三十一节）
+        cam: pid === 'p02' ? [1, 1, 0, 0, 0, 0] : mvCamFor(pid, MV.scenes.length), beam: beam,
         imgEl: fig.querySelector('img.base'), fgEl: fig.querySelector('.mv-fgcloud'),
         stamp: stampEl ? { el: stampEl, at: stampAt } : null, punchAt: stampAt,
         vidEl: vidEl, vidKind: vidKind,
@@ -1012,7 +1055,7 @@
         ts: pid === 'title' ? {
           cl: fig.querySelector('.mv-ts-cloud.l'), cr: fig.querySelector('.mv-ts-cloud.r'),
           seal: fig.querySelector('.mv-ts-seal'), word: fig.querySelector('.mv-ts-word'),
-          ring: fig.querySelector('.mv-ts-ring')
+          ring: fig.querySelector('.mv-ts-ring'), slogan: fig.querySelector('.mv-ts-slogan')
         } : null,
         closes: Array.prototype.slice.call(fig.querySelectorAll('.mv-close')),
         barFills: Array.prototype.slice.call(fig.querySelectorAll('.cp-bar-fill')),
@@ -1053,6 +1096,12 @@
       if (s.ts.seal) {
         s.ts.seal.style.opacity = sk <= 0 ? '0' : '1';
         s.ts.seal.style.transform = 'translateY(' + (-150 * (1 - sb)).toFixed(1) + '%) scale(' + (2.3 - 1.3 * sb).toFixed(3) + ') rotate(-6deg)';
+      }
+      // slogan（定版「一人一盘，讲透一生」）：印落定格之后，浅色牌自下轻浮现，不抢大字
+      var sg = mvClamp((lt - 1.9) / 0.6, 0, 1);
+      if (s.ts.slogan) {
+        s.ts.slogan.style.opacity = sg.toFixed(3);
+        s.ts.slogan.style.transform = 'translate(-50%, ' + (7 * (1 - mvSmooth(sg))).toFixed(2) + 'px)';
       }
     }
     if (s.closes && s.closes.length) { // 收尾合卷：最后 0.9 秒两扇卷面自两侧缓合到近六成
@@ -1156,6 +1205,7 @@
       MV.audioEl.preload = 'auto';
     }
     var el = MV.audioEl;
+    el.muted = !!MV.muted;
     if (!MV.voice) { if (!el.paused) el.pause(); return; }
     var s = MV.scenes[curIdx];
     var info = s && MV.voice.scenes[s.pid];
@@ -1185,6 +1235,104 @@
   }
   function mvPauseAudio() {
     if (MV.audioEl && !MV.audioEl.paused) MV.audioEl.pause();
+  }
+
+  // 背景音乐（第三十节立项，第三十三节补量到四首）：通用底乐四首，全是程序化
+  // 合成的古筝/琵琶风拨弦（assets/audio/bgm-*.mp3，32 秒无缝循环，来源与授权
+  // 口径见 tools/make_bgm.py）。用户定版：音乐做几个通用的就行，不必一人一版。
+  // 按段落选曲：片头与平述（旺衰逐项）用疏朗款、看财/姻缘等正文用流水款、
+  // 收尾用沉稳款，未列名的场次回落原曲（默认轮换）；带重锤印的场（秤定格、
+  // 姻缘钉死）音乐再压低一档，给落印让出声场。与旁白同一时钟口径：电影在播
+  // 才响、暂停即停、拖进度不断裂（同段内换场不换曲、曲子自顾自走；跨段换曲
+  // 时旧曲收、新曲自 0 起）；旁白出声时自动让位低一档，无配音的盘也照样有乐；
+  // 片头 1.6 秒渐入、收尾 2.5 秒渐出；减动效不出声（与旁白同规矩）；
+  // 静音开关一并管旁白与音乐，状态存本机。
+  var BGM_BASE = 0.40, BGM_DUCK = 0.14, BGM_PUNCH = 0.7;
+  var BGM_TRACKS = {
+    sparse: 'assets/audio/bgm-sparse.mp3',
+    flow: 'assets/audio/bgm-flow.mp3',
+    calm: 'assets/audio/bgm-calm.mp3',
+    main: 'assets/audio/bgm-zheng.mp3'
+  };
+  var BGM_SEG = {
+    title: 'sparse', p01: 'sparse',
+    p11: 'sparse', p11b: 'sparse', p03: 'sparse', p04: 'sparse', p05: 'sparse',
+    p06: 'sparse', p07: 'sparse', p08: 'sparse', p09: 'sparse',
+    p12: 'flow', p13: 'flow', p15: 'flow', p16: 'flow', p14: 'flow',
+    p10: 'calm'
+  };
+  function mvBgmTrackFor(pid) { return BGM_SEG[pid] || 'main'; }
+  function mvBgmSceneAt(t) {
+    if (!MV.scenes.length) return null;
+    var i = MV.scenes.length - 1;
+    while (i > 0 && MV.scenes[i].start > t) i--;
+    return MV.scenes[i];
+  }
+  function mvBgmEnsure() {
+    if (!MV.bgmEl) {
+      MV.bgmEl = new Audio();
+      MV.bgmEl.loop = true;
+      MV.bgmEl.preload = 'auto';
+      // 其余三首先预加载，跨段换曲时不等网络
+      Object.keys(BGM_TRACKS).forEach(function (k) {
+        var a = new Audio();
+        a.preload = 'auto';
+        a.src = BGM_TRACKS[k];
+        MV.bgmPre.push(a);
+      });
+    }
+    return MV.bgmEl;
+  }
+  function mvBgmTarget(t) {
+    if (!MV.playing || comicAnim.reduced || MV.muted) return 0;
+    var duck = !!(MV.voice && MV.audioEl && !MV.audioEl.paused && MV.audioPid);
+    var v = duck ? BGM_DUCK : BGM_BASE;
+    var sc = mvBgmSceneAt(t);
+    if (sc && sc.punchAt != null) v *= BGM_PUNCH; // 重锤场再压一档
+    v *= mvClamp(t / 1.6, 0, 1);
+    v *= mvClamp((MV.total - t) / 2.5, 0, 1);
+    return v;
+  }
+  function mvSyncBgm(t) {
+    var el = mvBgmEnsure();
+    var target = mvBgmTarget(t);
+    // 按段落选曲：当前场所属段落变了就换曲（新曲自 0 起、音量先沉下去再爬回，
+    // 听感是旧曲收新曲起）；同段内换场不换曲，乐曲自顾自循环不被进度打断
+    var sc = mvBgmSceneAt(t);
+    var want = mvBgmTrackFor(sc ? sc.pid : null);
+    if (want !== MV.bgmTrack) {
+      MV.bgmTrack = want;
+      MV.bgmVol = Math.min(MV.bgmVol, 0.04);
+      el.src = BGM_TRACKS[want];
+      try { el.currentTime = 0; } catch (e) {}
+    }
+    if (target > 0 && el.paused) { var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    // 音量爬升按真实时间走（时间常数约 0.12 秒），不绑帧率——慢设备上让位/回升也不拖
+    var now = performance.now();
+    var dt = MV.bgmLastTs ? Math.min(0.25, (now - MV.bgmLastTs) / 1000) : 0.016;
+    MV.bgmLastTs = now;
+    var k = 1 - Math.exp(-dt / 0.12);
+    MV.bgmVol += (target - MV.bgmVol) * k;
+    if (Math.abs(target - MV.bgmVol) < 0.003) MV.bgmVol = target;
+    el.volume = mvClamp(MV.bgmVol, 0, 1);
+    if (target === 0 && MV.bgmVol <= 0.003 && !el.paused) el.pause();
+  }
+  function mvPauseBgm() {
+    if (MV.bgmEl && !MV.bgmEl.paused) MV.bgmEl.pause();
+    MV.bgmVol = 0;
+    if (MV.bgmEl) MV.bgmEl.volume = 0;
+  }
+  function mvSetMuted(m) {
+    MV.muted = !!m;
+    try { window.localStorage.setItem('tianjiMvMuted', MV.muted ? '1' : '0'); } catch (e) {}
+    var btn = $('mv-mute');
+    if (btn) {
+      btn.textContent = MV.muted ? '开声' : '静音';
+      btn.setAttribute('aria-pressed', MV.muted ? 'true' : 'false');
+    }
+    if (MV.audioEl) MV.audioEl.muted = MV.muted;
+    if (MV.muted) mvPauseBgm();
+    else if (MV.playing) mvSyncBgm(MV.t);
   }
 
   function mvRender(t) {
@@ -1249,13 +1397,10 @@
       MV.cur = i;
       var curPid = MV.scenes[i].pid;
       $('mv-title').textContent = '第 ' + (i + 1) + ' 场 · ' + (MV_NAMES[curPid] || '');
-      $('mv-title').style.opacity = curPid === 'title' ? '0' : '';
-      var gEl = $('mv-guide');
-      gEl.classList.toggle('min', !!MV_GUIDE_MIN[curPid] || curPid === 'p09' || !!MV.scenes[i].vidEl);
-      // 秤格横幅横贯右半幅，陪读徽章在该场半透明让位，横幅原文另有字幕条全量给出；片头场陪读先藏
-      MV.guideBaseOp = curPid === 'p09' ? '0.45' : (curPid === 'title' ? '0' : '');
+      // 片头场无牌；四柱大图场牌子会压住年柱柱名，一并让位（第三十一节：字不许互相压）
+      $('mv-title').style.opacity = (curPid === 'title' || curPid === 'p02') ? '0' : '';
     }
-    // 字幕：当前场当前句，逐字上屏；说话时小衡嘴动
+    // 字幕：当前场当前句，逐字上屏（主讲人小窗已取消，talking 只留给重断留白判定）
     var s = MV.scenes[i], lt = t - s.start, cue = null;
     s.cues.forEach(function (c) { if (lt >= c.start && lt < c.start + c.dur) cue = c; });
     var talking = false, txt = '';
@@ -1271,12 +1416,9 @@
       MV.subShown = txt;
       $('mv-sub-text').textContent = txt;
     }
-    $('mv-guide').classList.toggle('talking', talking);
-    // 严肃特写在场时陪读徽章让位（免得同场两张脸），其余时刻按场名牌口径
-    var serOn = s.vidKind === 'serious' && lt >= s.vidStart && lt <= s.dur;
-    $('mv-guide').style.opacity = serOn ? '0' : (MV.guideBaseOp || '');
     mvSyncVideos(t, i);
     mvSyncAudio(t, i);
+    mvSyncBgm(t);
     // 进度与金线生长（金线总长随全片进度描完）
     $('mv-progress-fill').style.width = (MV.total ? (t / MV.total * 100) : 0).toFixed(2) + '%';
     $('mv-time').textContent = mvFmt(t) + ' / ' + mvFmt(MV.total);
@@ -1307,9 +1449,6 @@
     MV.playing = true;
     $('mv-stage').classList.remove('mv-paused');
     $('mv-play').textContent = '暂停';
-    var g = $('mv-guide');
-    g.classList.remove('enter');
-    if (MV.t === 0) { void g.offsetWidth; g.classList.add('enter'); } // 开场入场走位
     MV.lastTs = performance.now();
     cancelAnimationFrame(MV.raf);
     MV.raf = requestAnimationFrame(mvLoop);
@@ -1319,8 +1458,8 @@
     cancelAnimationFrame(MV.raf);
     mvPauseAllVideos();
     mvPauseAudio();
+    mvPauseBgm();
     $('mv-stage').classList.add('mv-paused');
-    $('mv-guide').classList.remove('talking');
     if (!MV.ended) $('mv-play').textContent = '继续';
   }
   function mvFinish() {
@@ -1329,7 +1468,7 @@
     cancelAnimationFrame(MV.raf);
     mvPauseAllVideos();
     mvPauseAudio();
-    $('mv-guide').classList.remove('talking');
+    mvPauseBgm();
     $('mv-endcard').hidden = false;
     $('mv-play').textContent = '重播';
   }
@@ -1337,6 +1476,7 @@
     MV.playing = false;
     cancelAnimationFrame(MV.raf);
     mvPauseAudio();
+    mvPauseBgm();
   }
   function mvSeek(t) {
     MV.t = mvClamp(t, 0, MV.total);
@@ -1367,6 +1507,8 @@
     $('mv-play').addEventListener('click', function () {
       if (MV.playing) mvPause(); else mvPlay();
     });
+    $('mv-mute').addEventListener('click', function () { mvSetMuted(!MV.muted); });
+    if (MV.muted) { $('mv-mute').textContent = '开声'; $('mv-mute').setAttribute('aria-pressed', 'true'); }
     $('mv-replay').addEventListener('click', function () {
       MV.t = 0; MV.ended = false;
       $('mv-endcard').hidden = true;
@@ -1419,7 +1561,23 @@
     },
     audio: function () {
       var el = MV.audioEl;
-      return el ? { pid: MV.audioPid, ct: el.currentTime, paused: el.paused, src: el.getAttribute('src') || '' } : null;
+      return el ? { pid: MV.audioPid, ct: el.currentTime, paused: el.paused, muted: el.muted, src: el.getAttribute('src') || '' } : null;
+    },
+    // 背景音乐自验钩子（第三十节，第三十三节加当前曲目）：元素状态、实时音量（含让位/重锤档位）、静音态、段落选曲
+    bgm: function () {
+      var el = MV.bgmEl;
+      return el ? { paused: el.paused, ct: el.currentTime, vol: el.volume, muted: MV.muted, src: el.getAttribute('src') || '', track: MV.bgmTrack } : null;
+    },
+    setMuted: function (m) { mvSetMuted(!!m); },
+    // 字幕时间轴（第三十节声画对位自验用）：逐场逐句起止（影片时间）
+    cues: function () {
+      var out = [];
+      MV.scenes.forEach(function (s) {
+        s.cues.forEach(function (c, ci) {
+          out.push({ pid: s.pid, idx: ci, start: s.start + c.start, dur: c.dur, text: c.text });
+        });
+      });
+      return out;
     }
   };
 
@@ -1506,9 +1664,10 @@
     $('hepan-box').hidden = true;
     $('btn-print').disabled = false;
     $('btn-md').disabled = false;
-    var md = REP.generateBook(currentPan, currentCodename, bookId, { sampleTag: '' });
+    var gen = REP.generateBookWithMeta(currentPan, currentCodename, bookId, { sampleTag: '' });
+    var md = gen.text;
     currentMd = md;
-    var v = REP.validateBook(md, currentPan, bookId);
+    var v = REP.validateBook(md, currentPan, bookId, gen.meta);
     $('report-check').innerHTML = v.ok
       ? '本册（' + esc(book.title) + '）已过自动校验：年份与大运逐字对应、流年干支复算无误、无禁忌表述、健康声明齐全。'
       : '校验未过：' + v.violations.map(esc).join('；');
@@ -1526,7 +1685,7 @@
     document.querySelectorAll('.wenda-btn').forEach(function (x) { x.classList.remove('active'); });
   }
 
-  // ---------- 点选问答「问小衡」：点题即用本盘＋规则本地算断，过校验才上屏 ----------
+  // ---------- 点选问答「问星衡」：点题即用本盘＋规则本地算断，过校验才上屏 ----------
   var wendaBuilt = false;
   function buildWenda() {
     if (wendaBuilt) return;

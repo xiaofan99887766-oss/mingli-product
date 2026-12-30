@@ -261,16 +261,16 @@
     var wsum = ds.wealth.summary, msum = ds.marriage.summary;
     var wealthLine;
     if (wsum.cai_is_ji) wealthLine = '财这一块：财官是忌神，量级档再高也是负债的档，先守后攻';
-    else if (wsum['case'] === '身强财旺') wealthLine = '财这一块：身财两停，量级定档' + (wsum.tier || '无根');
-    else if (wsum['case']) wealthLine = '财这一块：对上「' + wsum['case'] + '」，量级定档' + (wsum.tier || '无根');
-    else wealthLine = '财这一块：量级定档' + (wsum.tier || '无根') + '，三得道占 ' + wsum.dedao.length + ' 条';
+    else if (wsum['case'] === '身强财旺') wealthLine = '财这一块：身财两停，量级定档' + (wsum.tier || '工薪级');
+    else if (wsum['case']) wealthLine = '财这一块：对上「' + wsum['case'] + '」，量级定档' + (wsum.tier || '工薪级');
+    else wealthLine = '财这一块：量级定档' + (wsum.tier || '工薪级') + '，三得道占 ' + wsum.dedao.length + ' 条';
     var career1 = ds.career.hits.length ? ds.career.hits[0][0] : '课上速断未给方向';
     var nail = fv.strong
       ? '记住一句：身够硬，往外打。财官都用得上，就怕比劫来分、就怕贪多嚼不烂。'
       : '记住一句：先补身，再担财。身没起来之前，财官全是压力，不是机会。';
     p.push(dm + E.GAN_WUXING[E.GAN.indexOf(dm)] + '日主，「' + ds.rizhu['称号'] + '」的底子。旺衰定档' + band + '。' +
       wealthLine + '。感情这一块：' + msum.case5 + '，缘分定' + msum.zaowan + '。事业走' + career1 + '的路。' + nail);
-    b.push('因为一页纸只汇总前面钉死的结论：四柱' + pillars.year + ' ' + pillars.month + ' ' + pillars.day + ' ' + pillars.hour + '、日主' + dm + '定档' + band + '，财的量级定档' + (wsum.tier || '无根') + '，姻缘五种情况是' + msum.case5 + '、早晚定' + msum.zaowan + '，事业首选是' + career1 + '——每条在各章都有盘面依据摆着，所以总结照这个下');
+    b.push('因为一页纸只汇总前面钉死的结论：四柱' + pillars.year + ' ' + pillars.month + ' ' + pillars.day + ' ' + pillars.hour + '、日主' + dm + '定档' + band + '，财的量级定档' + (wsum.tier || '工薪级') + '，姻缘五种情况是' + msum.case5 + '、早晚定' + msum.zaowan + '，事业首选是' + career1 + '——每条在各章都有盘面依据摆着，所以总结照这个下');
     sec('一页纸总结', t, p, b);
 
     return secs;
@@ -387,13 +387,18 @@
       var wsm = ds.wealth.summary;
       plain.push('这一册只看钱，先把结论钉在最前面：' +
         (wsm['case'] ? '对上「' + wsm['case'] + '」。' : '三种典型情况都不完全对上，看根和得道说话。') +
-        (wsm.tier ? '量级定档「' + wsm.tier + '」。' : '量级无根可定。') +
+        (wsm.tier ? '量级定档「' + wsm.tier + '」。' : '量级定档「工薪级」。') +
         '三得道占 ' + wsm.dedao.length + ' 条。');
-      basis.push('因为财的总结看三样：三情况定在' + (wsm['case'] || '未命中') + '、量级定档' + (wsm.tier || '无根') + '、得道占 ' + wsm.dedao.length + ' 条，这三样在财务章里都有盘面摆着，所以开篇先钉这个');
+      basis.push('因为财的总结看三样：三情况定在' + (wsm['case'] || '未命中') + '、量级定档' + (wsm.tier || '工薪级') + '、得道占 ' + wsm.dedao.length + ' 条，这三样在财务章里都有盘面摆着，所以开篇先钉这个');
       plain.push(wsm.cai_is_ji
         ? '财官是忌神：档再高也是负债的档。这一册的基调就一个字——守。'
         : '财官是喜神：档就是实数。这一册的基调就一个字——担。');
       basis.push('因为财官在你盘里归' + (wsm.cai_is_ji ? '忌' : '喜') + '神，基调由喜忌定，所以这一册的基调照这个下');
+      var wdeep = wsm.deep || null;
+      if (wdeep) {
+        plain.push('深读一句钉在前面：格局定在「' + wdeep.geju.txt + '」，财库定在「' + wdeep.ku.txt + '」，生财链定在「' + wdeep.chain.txt + '」。深解析的细账在财务章里一条一条摆。');
+        basis.push('因为深读的格局、财库、生财链三样都是从' + quad + '这个盘里逐项对出来的：格局' + wdeep.geju.txt + '、财库' + wdeep.ku.txt + '、生财链' + wdeep.chain.txt + '，财星的落点、库的冲合、链的源头果子在财务章里逐条有盘面依据，所以开篇先钉这个');
+      }
       plain.push('细账在财务章里一条一条摆。补给看能量章，运程看路线图。');
       basis.push('因为这一册就是按' + quad + '这个盘的财务章、能量章和大运路线图排的，所以细账照这个顺序往下看');
     } else { // annual
@@ -516,6 +521,35 @@
     '正财', '偏财', '正官', '偏官', '正印', '偏印', '比肩', '劫财',
     '食神', '伤官', '比劫', '印星', '财星', '官星', '官杀', '七杀'];
   var TIER_HYPE_WORDS = ['亿级', '巨富', '富可敌国', '首富'];
+  // (q) 财富深解析五项 -> meta 命中规则名（与 validate.py 同口径）
+  var DEEP_FIELD_RULES = { '格局': '财富深解析·格局成败', '生财链': '财富深解析·生财链',
+    '护财耗财': '财富深解析·护财耗财', '财库': '财富深解析·财库开合', '运配': '财富深解析·运配深读' };
+  // (r) 事件型断语年份门禁登记表（与 validate.py 同口径）：[行首正则, 负断言豁免词组]
+  var EVENT_YEAR_HEADS = [
+    [/^发财的年份给你钉死/, ['没有一年']],
+    [/^破财的年份给你钉死/, ['都没扫出来']],
+    [/^漏财的年份给你点名/, ['没扫出来']],
+    [/^官非破财给你钉死/, ['没有。', '没有单点爆发的年份']],
+    [/^出轨的年份给你钉死/, ['没扫出来']],
+    [/^成婚的年份给你点名/, ['一个没占上两面']],
+    [/^婚姻波动的年份给你点名/, ['一个没有']],
+    [/^分项·跳槽窗给你点名/, []],
+    [/^分项·起势年给你点名/, []],
+    [/^分项·受挫年给你点名/, []],
+    [/^分项·考试关键年给你点名/, []],
+    [/^分项·桃花年份给你点名/, []],
+    [/^分项·克应引动年给你点名/, []],
+    [/^分项·诸亲引动年给你点名/, []],
+    [/^分项·家宅变动年给你点名/, []],
+    [/^分项·加压年份给你点名/, []],
+    [/^子女缘分的年份点出来/, []]
+  ];
+  // (s) 财富事件金额门禁登记表（与 validate.py 同口径）
+  var MONEY_EVENT_HEADS = [
+    [/^发财的年份给你钉死/, ['没有一年']],
+    [/^破财的年份给你钉死/, ['都没扫出来']],
+    [/^漏财的年份给你点名/, ['没扫出来']]
+  ];
 
   function factTokens(basisText) {
     var toks = {};
@@ -676,6 +710,18 @@
       });
     }
     var tier = (meta && meta.wealth) ? meta.wealth.tier : undefined;
+    // tier 取不到时先从命中依据里找回，再找不到就跳过 (m)/(n) 比对——
+    // 不许拿 undefined 当档位误报（2026-12-30 线上实证 bug：app 曾漏传 meta）。
+    if ((tier === undefined || tier === null) && meta && meta.hits) {
+      for (var thi = 0; thi < meta.hits.length; thi++) {
+        var th = meta.hits[thi];
+        if (!th || th.rule !== '财官根定量级') continue;
+        var hb = th.basis || '';
+        if (hb.indexOf('财官为忌') >= 0) { tier = '负债'; break; }
+        var tmm = /七档定档「([^」]+)」/.exec(hb) || /定档「([^」]+)」/.exec(hb);
+        if (tmm) { tier = tmm[1]; break; }
+      }
+    }
     // (k) 元数据抽检
     if (meta) {
       var chapterBasis = {};
@@ -697,34 +743,33 @@
         }
       });
     }
-    // (m) 财富档位词门禁（meta 感知版，与 validate.py 同口径）
+    // (m) 财富档位词门禁（七档阶梯版，与 validate.py 同口径）
     var finSec = section(text, '财务使用守则');
     var finPlain = plainPartOf(finSec);
-    if (finPlain !== null) {
+    if (finPlain !== null && tier !== undefined && tier !== null) {
       TIER_HYPE_WORDS.forEach(function (w) {
-        if (finPlain.indexOf(w) >= 0 && tier !== '亿起步') {
-          violations.push('(m) 财富档位拔高用词【' + w + '】无亿起步档位命中支撑（当前定档：' + tier + '）');
+        var hay = finPlain;
+        if (w === '亿级') {
+          hay = hay.split('上限本是「亿级」').join('').split('上限「亿级」').join('').split('根位上限「亿级」').join('');
+        }
+        if (hay.indexOf(w) >= 0 && tier !== '亿级' && tier !== '十亿级') {
+          violations.push('(m) 财富档位拔高用词【' + w + '】无亿级档位命中支撑（当前定档：' + tier + '）');
         }
       });
-      if ((finPlain.indexOf('定档「亿起步」') >= 0 || finPlain.indexOf('定档亿起步') >= 0) && tier !== '亿起步') {
-        violations.push('(m) 文案断言定档亿起步，但规则命中档位为：' + tier);
-      }
-      if (finPlain.indexOf('千万到亿') >= 0 && finPlain.indexOf('定档') >= 0 &&
-          ['亿起步', '千万到亿', '负债'].indexOf(tier) < 0) {
-        var mre = /定档「?千万到亿/g, mm2;
-        while ((mm2 = mre.exec(finPlain)) !== null) {
-          violations.push('(m) 文案断言定档千万到亿，但规则命中档位为：' + tier);
+      ['亿级', '十亿级', '千万级财富'].forEach(function (nm) {
+        if ((finPlain.indexOf('定档「' + nm + '」') >= 0 || finPlain.indexOf('定档' + nm) >= 0) && tier !== nm) {
+          violations.push('(m) 文案断言定档' + nm + '，但规则命中档位为：' + tier);
         }
-      }
+      });
     }
-    // (n) 档位矛盾检查（meta 感知版）
+    // (n) 档位矛盾检查（七档阶梯版）
     var allPlainParts = [];
     requiredChapters.forEach(function (ch) {
       var pp = plainPartOf(section(text, ch));
       if (pp !== null) allPlainParts.push(pp);
     });
     var allPlain = allPlainParts.join('\n');
-    var highClaims = ['定档「亿起步」', '定档亿起步', '量级定档亿起步', '定档「千万到亿」', '定档千万到亿', '量级定档千万到亿'];
+    var highClaims = ['定档「亿级」', '定档亿级', '量级定档亿级', '定档「十亿级」', '定档十亿级', '量级定档十亿级', '定档「千万级财富」', '定档千万级财富', '量级定档千万级财富'];
     var hitClaims = highClaims.filter(function (c) { return allPlain.indexOf(c) >= 0; });
     if (hitClaims.length && allPlain.indexOf('负债') >= 0) {
       violations.push('(n) 档位矛盾：正文同时出现高档断言' + hitClaims.join(',') + '与「负债」基调');
@@ -732,7 +777,7 @@
     if (tier === '负债' && hitClaims.length) {
       violations.push('(n) 档位矛盾：规则命中档位为负债，正文却断言' + hitClaims.join(','));
     }
-    if ((tier === '几十万到百万' || tier === '无根') && hitClaims.length) {
+    if ((tier === '工薪级' || tier === '金领级') && hitClaims.length) {
       violations.push('(n) 档位矛盾：规则命中档位为' + tier + '，正文却断言' + hitClaims.join(','));
     }
     // (p) 全盘印证：meta 每条断语须带 rings；rings<2 必须标 weak
@@ -747,6 +792,56 @@
         }
       });
     }
+    // (q) 财富深解析字段齐全（与 validate.py 同口径）：五项有据必须出命中且
+    // 依据带盘面事实；判不了的必须标未覆盖；两者打架也拦截。无 meta 时不查。
+    if (meta) {
+      var qHits = meta.hits || [];
+      var qUnc = (meta.wealth && meta.wealth.deep_uncovered) || [];
+      Object.keys(DEEP_FIELD_RULES).forEach(function (f) {
+        var rule = DEEP_FIELD_RULES[f];
+        var hh = null;
+        for (var qi = 0; qi < qHits.length; qi++) {
+          if (qHits[qi] && qHits[qi].rule === rule) { hh = qHits[qi]; break; }
+        }
+        if (qUnc.indexOf(f) >= 0) {
+          if (hh && !hh.uncovered) violations.push('(q) 财富深解析口径打架：' + f + ' 已标未覆盖却又出命中');
+          return;
+        }
+        if (!hh) {
+          violations.push('(q) 财富深解析字段缺失：' + f + '（未出命中且未标未覆盖）');
+        } else if (!factTokens(hh.basis).length) {
+          violations.push('(q) 财富深解析依据无盘面事实：' + f);
+        }
+      });
+    }
+    // (r) 事件型断语年份门禁 + (s) 财富事件金额门禁（与 validate.py 同口径）：
+    // 任务原指定 (q)，(q) 已被财富深解析占用，故顺延 (r)/(s)。
+    requiredChapters.forEach(function (ch) {
+      var pp = plainPartOf(section(text, ch));
+      if (pp === null) return;
+      pp.split('\n').forEach(function (ln) {
+        var s = ln.trim();
+        if (!s || s.indexOf('依据：') === 0) return;
+        for (var ei = 0; ei < EVENT_YEAR_HEADS.length; ei++) {
+          var eh = EVENT_YEAR_HEADS[ei];
+          if (eh[0].test(s) && !eh[1].some(function (n) { return s.indexOf(n) >= 0; })) {
+            if (!/(1[89]\d{2}|20\d{2})(?!\d)/.test(s)) {
+              violations.push('(r) 事件型断语无年份：' + ch + '「' + s.slice(0, 24) + '…」');
+            }
+            break;
+          }
+        }
+        for (var mi = 0; mi < MONEY_EVENT_HEADS.length; mi++) {
+          var mh = MONEY_EVENT_HEADS[mi];
+          if (mh[0].test(s) && !mh[1].some(function (n) { return s.indexOf(n) >= 0; })) {
+            if (!/量级在[^。]*(万|亿|千)/.test(s)) {
+              violations.push('(s) 财富事件断语无金额区间：' + ch + '「' + s.slice(0, 24) + '…」');
+            }
+            break;
+          }
+        }
+      });
+    });
     return { ok: violations.length === 0, violations: violations };
   }
 
