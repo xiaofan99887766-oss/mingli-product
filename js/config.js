@@ -6,5 +6,5 @@
  */
 window.TIANJI_BACKEND = {
   url: 'https://hxeebsrtlpjhlrnbznva.supabase.co',
-  anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh4ZWVic3J0bHBqaGxybmJ6bnZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2MjgzMzgsImV0cCI6MjExNDIwNDMzOH0.6j8TsBFgqK3JUWv167_gsut26t-LeHC1EPsK76AcIEM'
+  anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh4ZWVic3J0bHBqaGxybmJ6bnZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2MjgzMzgsImV4cCI6MjExNDIwNDMzOH0.6j8TsBFgqK3JUWv167_gsut26t-LeHC1EPsK76AcIEM'
 };
