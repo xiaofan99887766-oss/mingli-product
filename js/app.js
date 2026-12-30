@@ -63,15 +63,22 @@
       b.setAttribute('aria-label', sc.zhi + '时 ' + sc.range);
       b.innerHTML = '<span class="sc-name">' + sc.zhi + '时</span><span class="sc-range">' + sc.range + '</span>';
       b.addEventListener('click', function () {
-        $('f-time').value = sc.mid;
+        var p = sc.mid.split(':');
+        $('f-th').value = p[0];
+        $('f-tm').value = p[1];
         updateShichen();
       });
       bar.appendChild(b);
       scChips.push(b);
     });
   })();
+  function timeValue() {
+    var h = $('f-th').value, m = $('f-tm').value;
+    if (h === '' || m === '') return '';
+    return h + ':' + m;
+  }
   function updateShichen() {
-    var tv = $('f-time').value;
+    var tv = timeValue();
     var now = $('shichen-now');
     if (!tv) {
       if (now) now.textContent = '选好时间，这里会标出所属时辰';
@@ -85,14 +92,40 @@
     if (now) now.innerHTML = '钟表时属 <b>' + sc.zhi + '时</b> · ' + sc.range;
     scChips.forEach(function (c, i) { c.classList.toggle('active', i === idx); });
   }
-  $('f-time').addEventListener('input', updateShichen);
-  $('f-time').addEventListener('change', updateShichen);
+  $('f-th').addEventListener('change', updateShichen);
+  $('f-tm').addEventListener('change', updateShichen);
   updateShichen();
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
   // ---------- 表单初始化 ----------
+  function fillSelect(sel, from, to, labelFn, keep) {
+    var prev = keep ? sel.value : '';
+    while (sel.options.length > 1) sel.remove(1);
+    for (var v = from; v <= to; v++) {
+      var o = document.createElement('option');
+      o.value = (v < 10 ? '0' : '') + v;
+      o.textContent = labelFn(v);
+      sel.appendChild(o);
+    }
+    if (prev) sel.value = prev;
+  }
+  fillSelect($('f-sy'), 1900, 2100, function (v) { return v + ' 年'; });
+  fillSelect($('f-ly'), 1900, 2100, function (v) { return v + ' 年'; });
+  fillSelect($('f-sm'), 1, 12, function (v) { return v + ' 月'; });
+  fillSelect($('f-ld'), 1, 30, function (v) { return v + ' 日'; });
+  fillSelect($('f-th'), 0, 23, function (v) { return v + ' 时'; });
+  fillSelect($('f-tm'), 0, 59, function (v) { return (v < 10 ? '0' : '') + v + ' 分'; });
+  function rebuildSolarDays() {
+    var y = parseInt($('f-sy').value, 10), m = parseInt($('f-sm').value, 10);
+    var days = (y && m) ? new Date(y, m, 0).getDate() : 31;
+    fillSelect($('f-sd'), 1, days, function (v) { return v + ' 日'; }, true);
+  }
+  rebuildSolarDays();
+  $('f-sy').addEventListener('change', rebuildSolarDays);
+  $('f-sm').addEventListener('change', rebuildSolarDays);
+
   var citySel = $('f-city');
   CITIES.forEach(function (c) {
     var o = document.createElement('option');
@@ -104,7 +137,9 @@
   om.value = 'manual'; om.textContent = '手动输入经度';
   citySel.appendChild(om);
   citySel.addEventListener('change', function () {
-    $('lon-field').hidden = citySel.value !== 'manual';
+    var manual = citySel.value === 'manual';
+    $('lon-field').hidden = !manual;
+    if (manual) $('adv-box').open = true;
   });
 
   function calType() {
@@ -115,7 +150,9 @@
       var lunar = calType() === 'lunar';
       $('solar-fields').hidden = lunar;
       $('lunar-fields').hidden = !lunar;
-      $('f-date').required = !lunar;
+      $('f-sy').required = !lunar;
+      $('f-sm').required = !lunar;
+      $('f-sd').required = !lunar;
       if (lunar) updateLeapHint();
     });
   });
@@ -127,13 +164,13 @@
     if (!y || y < 1900 || y > 2100) { hint.textContent = ''; leapBox.disabled = true; return; }
     var lm = E.leapMonthOf(y);
     if (lm === 0) {
-      hint.textContent = '该年（农历 ' + y + ' 年）无闰月。';
+      hint.textContent = '这一年没有闰月。';
       leapBox.disabled = true; leapBox.checked = false;
     } else if (lm === m) {
-      hint.textContent = '该年闰' + m + '月：若出生在闰月，请勾选「闰月」。';
+      hint.textContent = '这一年闰' + m + '月：生在闰月就把上面勾上。';
       leapBox.disabled = false;
     } else {
-      hint.textContent = '该年闰' + lm + '月，与所选月份无关，无需勾选。';
+      hint.textContent = '这一年闰' + lm + '月，跟你选的月份无关，不用勾。';
       leapBox.disabled = true; leapBox.checked = false;
     }
   }
@@ -143,21 +180,14 @@
   // ---------- 渲染 ----------
   function renderFlags(pan) {
     var box = $('flags-box');
-    if (!pan.flags.length) {
-      box.innerHTML = '<div class="ok-card">排盘层无存疑提示：双口径一致，未临节气与时辰边界。</div>';
-      return;
-    }
-    var html = '<div class="flags-card"><h2>先核对：本盘有存疑提示</h2>' +
-      '<p>下面几处数据落在容易排错的位置。时柱一字之差，后面的断语全变，请先向家人核实再往下看。</p><ul>';
-    pan.flags.forEach(function (f) {
-      html += '<li><b>' + esc(f.type) + '</b>：' + esc(f.detail) + '</li>';
-    });
-    html += '</ul>';
+    if (!pan.flags.length) { box.innerHTML = ''; return; }
+    var html = '<div class="flags-card"><h2>先核对一件事</h2>' +
+      '<p>你填的出生时间正好在交界上，差一点就是另一个盘。先跟家里核对准了，再往下看。</p>';
     var hasDual = pan.flags.some(function (f) { return f.type === '双口径时柱不一致'; });
     if (hasDual) {
-      html += '<p>钟表时口径四柱：<b>' + esc([pan.clock_pillars.year, pan.clock_pillars.month, pan.clock_pillars.day, pan.clock_pillars.hour].join(' ')) +
-        '</b>；真太阳时口径四柱：<b>' + esc([pan.pillars.year, pan.pillars.month, pan.pillars.day, pan.pillars.hour].join(' ')) +
-        '</b>。本页按真太阳时口径排（默认），如需按钟表时口径，可调整出生地经度或在此核对后重排。</p>';
+      html += '<p>按钟表时排：<b>' + esc([pan.clock_pillars.year, pan.clock_pillars.month, pan.clock_pillars.day, pan.clock_pillars.hour].join(' ')) +
+        '</b>；按真太阳时排：<b>' + esc([pan.pillars.year, pan.pillars.month, pan.pillars.day, pan.pillars.hour].join(' ')) +
+        '</b>。下面漫画讲的是真太阳时这一盘。</p>';
     }
     html += '</div>';
     box.innerHTML = html;
@@ -210,7 +240,7 @@
     var ratioPct = (ws.same_party_ratio * 100).toFixed(1);
     $('ws-summary').innerHTML = '帮身（同党）<b>' + ws.totals['同党'].toFixed(1) + ' 分</b>，耗身（异党）<b>' +
       ws.totals['异党'].toFixed(1) + ' 分</b>，同党占比 <b>' + ratioPct + '%</b>，定档 <b>「' + esc(ws.band) +
-      '」</b>，判定 <b>' + esc(ws.verdict) + '</b>。权重：' + esc(ws.weights_version) + '，藏干全算，一个不落。';
+      '」</b>，判定 <b>' + esc(ws.verdict) + '</b>。';
     $('ratio-fill').style.width = ratioPct + '%';
     var tb = $('ledger').querySelector('tbody');
     var html = '';
@@ -227,6 +257,195 @@
       (intent.he_to ? '天干已合到。' : '天干未见合到，只在结构上有这个意向。') +
       (intent.contended_by.length ? '注意：对象同时被 ' + intent.contended_by.map(function (c) { return esc(c.gan); }).join('、') + ' 争合。' : '');
     return ws;
+  }
+
+  // ---------- 漫画（结果首屏：小衡讲盘） ----------
+  // 母版为无字底图（assets/comic/），全部文字由本层按 compose.py 标定坐标以 HTML 叠加；
+  // 数字与结论取规则引擎真实输出；断事引擎的大白话断语落地后，从同一批数据接口换文案。
+  var EL_OF = { '甲': '木', '乙': '木', '丙': '火', '丁': '火', '戊': '土', '己': '土', '庚': '金', '辛': '金', '壬': '水', '癸': '水' };
+  var LU_OF = { '甲': '寅', '乙': '卯', '丙': '巳', '丁': '午', '戊': '巳', '己': '午', '庚': '申', '辛': '酉', '壬': '亥', '癸': '子' };
+  var CP_H = { p01: 578, p02: 569, p03: 578, p04: 459, p05: 402, p06: 420, p07: 429, p08: 561, p09: 565, p10: 565, p11: 512, p12: 512, p13: 512, p14: 512 };
+  var CP_BUB = {
+    p01: [831, 69, 1059, 183], p02: [828, 63, 1059, 180], p03: [192, 78, 369, 165],
+    p04: [969, 57, 1125, 159], p06: [144, 51, 309, 150], p07: [98, 24, 302, 144],
+    p08: [1020, 63, 1248, 198], p10: [1002, 39, 1251, 186],
+    p11: [380, 16, 592, 136], p12: [828, 36, 1064, 172], p13: [128, 20, 356, 140], p14: [924, 40, 1128, 156]
+  };
+  function fs(x) { var s = (Math.round(x * 100) / 100).toFixed(2); return s.slice(-1) === '0' ? s.slice(0, -1) : s; }
+  function cpPanel(id, inner) {
+    return '<figure class="cp" style="aspect-ratio:1408/' + CP_H[id] + '">' +
+      '<img src="assets/comic/' + id + '.png" alt="" loading="lazy">' + inner + '</figure>';
+  }
+  function cpBub(id, lines) {
+    var b = CP_BUB[id], H = CP_H[id];
+    return '<div class="cp-bub" style="left:' + (b[0] / 1408 * 100) + '%;top:' + (b[1] / H * 100) +
+      '%;width:' + ((b[2] - b[0]) / 1408 * 100) + '%;height:' + ((b[3] - b[1]) / H * 100) + '%"><span>' +
+      lines.map(esc).join('<br>') + '</span></div>';
+  }
+  function cpNarr(id, lines, y, sub) {
+    return '<div class="cp-narr" style="top:' + (y / CP_H[id] * 100) + '%">' +
+      lines.map(esc).join('<br>') +
+      (sub ? '<span class="cp-narr-sub">' + esc(sub) + '</span>' : '') + '</div>';
+  }
+  function cpChip(x, y, id, text) {
+    return '<div class="cp-chip" style="left:' + (x / 1408 * 100) + '%;top:' + (y / CP_H[id] * 100) + '%">' + esc(text) + '</div>';
+  }
+  function ledgerFind(ws, srcPrefix, note) {
+    for (var i = 0; i < ws.ledger.length; i++) {
+      var e = ws.ledger[i];
+      if (e['来源'].indexOf(srcPrefix) === 0 && e['备注'] === note) return e;
+    }
+    return null;
+  }
+  function partyGroups(ws, party) {
+    var groups = {}, order = [];
+    ws.ledger.forEach(function (e) {
+      if (e['党'] !== party) return;
+      var g = groups[e['十神']];
+      if (!g) { g = groups[e['十神']] = { ss: e['十神'], gans: [], score: 0 }; order.push(g); }
+      if (g.gans.indexOf(e['干']) < 0) g.gans.push(e['干']);
+      g.score += e['得分'];
+    });
+    return order.sort(function (a, b) { return b.score - a.score; });
+  }
+  function fitComicText(root) {
+    root.querySelectorAll('.cp-bub').forEach(function (b) {
+      var span = b.firstElementChild, size = 2.9, guard = 0;
+      b.style.fontSize = size + 'cqw';
+      while (guard++ < 18 && size > 1.3 &&
+             (span.scrollWidth > b.clientWidth * 0.94 || span.scrollHeight > b.clientHeight * 0.92)) {
+        size = Math.round((size - 0.1) * 10) / 10;
+        b.style.fontSize = size + 'cqw';
+      }
+    });
+  }
+
+  function renderComic(pan, codename) {
+    var steps = R.runSteps(pan.pillars);
+    var ws = steps[0].result, intent = steps[1].result;
+    var dm = pan.day_master;
+    var ratio = ws.same_party_ratio;
+    var pct = (Math.round(ratio * 1000) / 10).toString();
+    var diffPct = (Math.round((1 - ratio) * 1000) / 10).toString();
+    var out = [];
+
+    // 1 迎客
+    out.push(cpPanel('p01',
+      cpNarr('p01', ['第一集　' + (dm === '甲' ? '一棵大树的账' : dm + '的账')], 22, codename) +
+      cpBub('p01', ['客官里面请，', '我是小衡。'])));
+    // 2 四柱卷轴（贴字坐标沿 compose.py 标定：字牌中心与柱名落点）
+    var centers = [[1005, 392], [872, 424], [738, 455], [600, 468]];
+    var labelXY = [[1062, 452], [928, 476], [793, 498], [660, 518]];
+    var scrollHtml = '';
+    COLS.forEach(function (pair, i) {
+      var col = pan.columns[pair[0]];
+      scrollHtml += '<div class="cp-tile' + (pair[0] === 'day' ? ' day' : '') + '" style="left:' +
+        ((centers[i][0] - 90) / 1408 * 100) + '%;top:' + ((centers[i][1] - 112) / 569 * 100) + '%">' +
+        esc(col.gan) + '<br>' + esc(col.zhi) + '</div>';
+      scrollHtml += '<div class="cp-plab" style="left:' + (labelXY[i][0] / 1408 * 100) + '%;top:' +
+        (labelXY[i][1] / 569 * 100) + '%">' + pair[1] + '</div>';
+    });
+    out.push(cpPanel('p02', scrollHtml +
+      cpBub('p02', ['四柱摆开——', '日主' + dm + '，', dm === '甲' ? '就是树本人。' : '先认准本人。'])));
+    // 3 日主定性（新母版 p11）
+    out.push(cpPanel('p11',
+      cpNarr('p11', ['先看日主'], 18) +
+      cpBub('p11', ['先认人：', '日主是' + dm + '，', EL_OF[dm] + '的底子。'])));
+    // 甲木象（现成母版仅甲木可用）
+    if (dm === '甲') out.push(cpPanel('p03', cpBub('p03', ['甲木，就是', '一棵大树。'])));
+    // 4 旺衰开题＋同党/异党比例条（按占比重绘）
+    var bar = '<div class="cp-bar"><div class="cp-bar-fill same" style="width:' + (ratio * 100) + '%"></div>' +
+      '<div class="cp-bar-fill diff" style="width:' + ((1 - ratio) * 100) + '%"></div>' +
+      '<span class="cp-bar-lab l">同党 ' + pct + '%</span><span class="cp-bar-lab r">异党 ' + diffPct + '%</span></div>';
+    out.push(cpPanel('p04',
+      cpNarr('p04', ['第一步　看旺衰'], 20) +
+      cpBub('p04', ['旺不旺，', '看两队人马。']) + bar));
+    // 5 同党队（木牌写同党最重的两组：左印星、右比劫，缺位按得分补）
+    var same = partyGroups(ws, '同党');
+    var yin = null, bijie = null, rest = [];
+    same.forEach(function (g) {
+      if ((g.ss === '正印' || g.ss === '偏印') && !yin) yin = g;
+      else if ((g.ss === '比肩' || g.ss === '劫财') && !bijie) bijie = g;
+      else rest.push(g);
+    });
+    var leftG = yin || rest.shift() || null;
+    var rightG = bijie || rest.shift() || null;
+    function sign(g, cx) {
+      if (!g) return '';
+      var cat = (g.ss === '正印' || g.ss === '偏印') ? '印星' : g.ss;
+      return '<div class="cp-sign" style="left:' + (cx / 1408 * 100) + '%;top:' + (272 / 402 * 100) + '%">' +
+        esc(cat + ' · ' + g.gans.join('') + EL_OF[g.gans[0]]) + '</div>';
+    }
+    out.push(cpPanel('p05',
+      cpNarr('p05', ['同党：生身的、帮身的'], 18) + sign(leftG, 792) + sign(rightG, 1225)));
+    // 6 月令
+    var mz = pan.pillars.month.charAt(1);
+    var mBenqi = ledgerFind(ws, '月支', mz + '本气');
+    out.push(cpPanel('p06',
+      cpBub('p06', [mz + '月出生，', '月令分量翻倍。']) +
+      (mBenqi ? cpChip(24, 352, 'p06', '月令' + mz + '中' + mBenqi['干'] + EL_OF[mBenqi['干']] + ' · ' + fs(mBenqi['得分']) + ' 分') : '')));
+    // 7 坐下（是禄地才落「禄」字与禄台词）
+    var dz = pan.pillars.day.charAt(1);
+    var dBenqi = ledgerFind(ws, '日支', dz + '本气');
+    var isLu = LU_OF[dm] === dz;
+    var sitLines = isLu
+      ? ['坐下是' + dz + '，', '日主的禄地，', '根扎得深。']
+      : ['坐下是' + dz + '，', (dBenqi ? dBenqi['十神'] : '') + '坐镇，', '分量仅次于月令。'];
+    out.push(cpPanel('p07',
+      cpBub('p07', sitLines) +
+      (isLu ? '<div class="cp-lu">禄</div>' : '') +
+      (dBenqi ? cpChip(600, 368, 'p07', '坐下' + dz + '中' + dBenqi['干'] + EL_OF[dBenqi['干']] + ' · ' + fs(dBenqi['得分']) + ' 分') : '')));
+    // 8 异党（账本得分最重的两位，台词按十神定义）
+    var diffTop = [], seenGan = {};
+    ws.ledger.filter(function (e) { return e['党'] === '异党'; })
+      .slice().sort(function (a, b) { return b['得分'] - a['得分']; })
+      .forEach(function (e) {
+        if (diffTop.length < 2 && !seenGan[e['干']]) { seenGan[e['干']] = 1; diffTop.push(e); }
+      });
+    var ACT = { '食神': '泄气', '伤官': '泄气', '正财': '是财', '偏财': '是财', '正官': '压身', '偏官': '压身' };
+    var diffLines = ['对面这队人马：'];
+    diffTop.forEach(function (e, i) {
+      diffLines.push(e['干'] + EL_OF[e['干']] + (ACT[e['十神']] || '') + (i === diffTop.length - 1 ? '。' : '，'));
+    });
+    out.push(cpPanel('p08', cpBub('p08', diffLines)));
+    // 9 秤定格（横幅总账与定档，台词随分档切换）
+    out.push(cpPanel('p09',
+      '<div class="cp-banner"><div class="cp-banner-1">同党 ' + fs(ws.totals['同党']) + ' 分 对 异党 ' + fs(ws.totals['异党']) + ' 分</div>' +
+      '<div class="cp-banner-2">同党占比 ' + pct + '% —— 定档 · ' + esc(ws.band) + '</div></div>'));
+    // 10 看财（第二步日干意向，新母版 p12）
+    var intentLines = ['日主是' + intent.day_gan_yinyang + '，',
+      '意向' + intent.intent + '，',
+      '找的是' + intent.he_partner + '（' + intent.partner_shishen + '），',
+      intent.he_to ? '天干上已经合到了。' : '天干上还没合到。'];
+    out.push(cpPanel('p12',
+      cpNarr('p12', ['第二步　看意向'], 20) + cpBub('p12', intentLines)));
+    // 11 姻缘（规则未补齐，占位明说，不编断语；新母版 p13）
+    out.push(cpPanel('p13',
+      cpNarr('p13', ['姻缘这一章'], 20) +
+      cpBub('p13', ['这一章的规矩，', '我还没学全，', '学全了再断。'])));
+    // 12 大运路线（新母版 p14）
+    var info = pan.dayun.info;
+    var nowYear = new Date().getFullYear(), curStep = null;
+    pan.dayun.steps.forEach(function (s, i, arr) {
+      var end = (i + 1 < arr.length) ? arr[i + 1].start_year - 1 : s.start_year + 9;
+      if (nowYear >= s.start_year && nowYear <= end) curStep = s;
+    });
+    var dyLines = ['大运' + info.direction + '，',
+      info.qiyun_age_years + ' 岁 ' + info.qiyun_age_months + ' 个月起运，',
+      curStep ? '现在走' + curStep.pillar + '运。'
+        : (nowYear < pan.dayun.steps[0].start_year ? '现在还没起运。'
+          : '现在走' + pan.dayun.steps[pan.dayun.steps.length - 1].pillar + '运。')];
+    var routeTxt = '路线：' + pan.dayun.steps.slice(0, 5).map(function (s) { return s.pillar; }).join(' → ') + ' → …';
+    out.push(cpPanel('p14',
+      cpNarr('p14', ['大运路线'], 20) + cpBub('p14', dyLines) +
+      '<div class="cp-chip" style="left:3%;top:88%">' + esc(routeTxt) + '</div>'));
+    // 13 收尾
+    out.push(cpPanel('p10',
+      cpBub('p10', ['先把定档记住：', ws.band + '。', '细账往下翻。']) +
+      '<div class="cp-end">本集完</div><div class="cp-free">测试期间免费</div>'));
+
+    $('comic').innerHTML = out.join('');
+    fitComicText($('comic'));
   }
 
   function mdToHtml(md) {
@@ -314,16 +533,15 @@
       var y, mo, d;
       if (calType() === 'lunar') {
         var ly = parseInt($('f-ly').value, 10), lm = parseInt($('f-lm').value, 10), ld = parseInt($('f-ld').value, 10);
-        if (!ly || !lm || !ld) throw new Error('农历年月日没有填全。');
+        if (!ly || !lm || !ld) throw new Error('农历年月日没有选全。');
         var conv = E.lunarToSolar(ly, lm, ld, $('f-leap').checked && !$('f-leap').disabled);
         y = conv.year; mo = conv.month; d = conv.day;
       } else {
-        var dv = $('f-date').value;
-        if (!dv) throw new Error('出生日期没有填。');
-        var p = dv.split('-'); y = +p[0]; mo = +p[1]; d = +p[2];
+        y = parseInt($('f-sy').value, 10); mo = parseInt($('f-sm').value, 10); d = parseInt($('f-sd').value, 10);
+        if (!y || !mo || !d) throw new Error('出生年月日没有选全。');
       }
-      var tv = $('f-time').value;
-      if (!tv) throw new Error('出生时间没有填。');
+      var tv = timeValue();
+      if (!tv) throw new Error('出生时间没有选全。');
       var tp = tv.split(':'); var hh = +tp[0], mi = +tp[1];
       var gender = document.querySelector('input[name="gender"]:checked').value;
       var lon;
@@ -348,16 +566,16 @@
       var lunar = E.solarToLunar(y, mo, d);
       $('meta-line').innerHTML = '钟表时间 <b>' + esc(pan.input.clock_time) + '</b>（农历 ' + lunar.year + ' 年' +
         (lunar.isLeap ? '闰' : '') + lunar.month + '月' + lunar.day + '日）→ 真太阳时 <b>' + esc(pan.solar_time) +
-        '</b>（校正 ' + (pan.solar_correction_minutes >= 0 ? '+' : '') + pan.solar_correction_minutes + ' 分钟，经度 ' +
-        pan.input.longitude + '）。日主 <b>' + esc(pan.day_master) + '</b>，子时口径：' +
-        (pan.input.zi_rule === 'late_advance' ? '晚子时换日' : '全子时不换日') + '。';
+        '</b>（校正 ' + (pan.solar_correction_minutes >= 0 ? '+' : '') + pan.solar_correction_minutes + ' 分钟）。日主 <b>' + esc(pan.day_master) + '</b>。';
 
+      $('result').hidden = false;
       renderFlags(pan);
+      renderComic(pan, codename);
       renderPillars(pan);
       renderDayun(pan);
       renderWangshai(pan);
       renderReport(pan, codename);
-      $('result').hidden = false;
+      $('detail-fold').open = false;
       $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
       $('result').hidden = false;
@@ -368,6 +586,7 @@
 
   $('btn-print').addEventListener('click', function () {
     if (!currentMd) return;
+    $('detail-fold').open = true;
     document.body.classList.add('printing-book');
     window.print();
     setTimeout(function () { document.body.classList.remove('printing-book'); }, 500);
