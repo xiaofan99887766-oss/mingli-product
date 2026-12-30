@@ -105,6 +105,38 @@
       <div class="scroll-band bottom" aria-hidden="true"><span class="band-diamond"></span></div>
     </section>
 
+    <section class="entry-sec" aria-label="功能入口">
+      <div class="entry-grid">
+        <button type="button" class="entry-tile" data-go="full">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C10 5 7.4 4.4 4 4.4v13.2c3.4 0 6 .6 8 1.8 2-1.2 4.6-1.8 8-1.8V4.4c-3.4 0-6 .6-8 1.8z"/><path d="M12 6.2v13.2"/></svg>
+          <span>综合命书</span>
+        </button>
+        <button type="button" class="entry-tile" data-go="books">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 3.8 7 12 10.5 20.2 7z"/><path d="M4.6 12 12 15.2 19.4 12"/><path d="M4.6 16.8 12 20l7.4-3.2"/></svg>
+          <span>五分册</span>
+        </button>
+        <button type="button" class="entry-tile" data-go="hepan">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5.6"/><circle cx="15" cy="12" r="5.6"/></svg>
+          <span>合盘</span>
+        </button>
+        <button type="button" class="entry-tile" data-go="qa" id="entry-qa">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.8h16V16H9.6L4 19.8z"/><path d="M12 8.2l1.1 2.2 2.2 1.1-2.2 1.1L12 14.8l-1.1-2.2-2.2-1.1 2.2-1.1z"/></svg>
+          <span>问小衡</span>
+        </button>
+        <button type="button" class="entry-tile" data-go="history">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.2V12l3.4 2.1"/></svg>
+          <span>历史档案</span>
+        </button>
+      </div>
+      <div class="scene-strip" aria-label="合盘场景">
+        <span class="scene-lab">合盘场景</span>
+        <button type="button" class="scene-chip" data-scene="感情合婚">感情合婚</button>
+        <button type="button" class="scene-chip" data-scene="事业合伙">事业合伙</button>
+        <button type="button" class="scene-chip" data-scene="亲子">亲子</button>
+        <p class="scene-note" id="scene-note" hidden></p>
+      </div>
+    </section>
+
     <section id="result" hidden>
       <div id="flags-box"></div>
 
@@ -120,6 +152,12 @@
               </svg>
             </div>
             <div class="mv-scenes" id="mv-scenes"></div>
+            <div class="mv-dust" id="mv-dust" aria-hidden="true"></div>
+            <div class="mv-fx" id="mv-fx" aria-hidden="true">
+              <div class="mv-fx-cloud"></div>
+              <div class="mv-fx-gold"></div>
+              <div class="mv-fx-scroll"><i class="l"></i><i class="r"></i></div>
+            </div>
             <div class="mv-title" id="mv-title" aria-hidden="true"></div>
             <div class="mv-guide" id="mv-guide" aria-hidden="true">
               <div class="mv-guide-frame">
@@ -131,7 +169,9 @@
               <div class="mv-guide-name">小 衡</div>
             </div>
             <div class="mv-endcard" id="mv-endcard" hidden>
-              <p class="mv-end-t">本 集 完</p>
+              <div class="seal mv-end-seal" aria-hidden="true">天机</div>
+              <p class="mv-end-t">天 机</p>
+              <p class="mv-end-line" id="mv-end-line"></p>
               <div class="mv-end-btns">
                 <button type="button" class="btn-sub" id="mv-replay2">再看一遍</button>
                 <button type="button" class="btn-sub" id="mv-open-detail">看原盘与完整报告</button>
@@ -210,7 +250,133 @@
               <button type="button" class="book-tab" data-book="career" role="tab" aria-selected="false">事业</button>
               <button type="button" class="book-tab" data-book="wealth" role="tab" aria-selected="false">财运</button>
               <button type="button" class="book-tab" data-book="annual" role="tab" aria-selected="false">流年运势</button>
-              <button type="button" class="book-tab pending" data-book="hepan" role="tab" aria-selected="false">合盘<span class="pending-tag">规则待补</span></button>
+              <button type="button" class="book-tab" data-book="hepan" role="tab" aria-selected="false">合盘</button>
+            </div>
+            <div id="hepan-box" hidden>
+              <p class="hp-scene-line" id="hp-scene-line" hidden></p>
+              <div class="hp-slot" id="slot-a">
+                <div class="hp-slot-head">
+                  <span class="hp-slot-name">甲方</span>
+                  <select id="ha-pick" class="hp-pick" aria-label="甲方选人">
+                    <option value="__new__">新输入</option>
+                  </select>
+                </div>
+                <form id="hepan-form-a" autocomplete="off">
+                  <div class="frow frow-name">
+                    <label class="flab" for="h1-name">称呼</label>
+                    <input id="h1-name" type="text" maxlength="12" placeholder="甲方">
+                    <span class="fnote">可不填，只用在报告抬头</span>
+                  </div>
+                  <div class="frow frow-segs">
+                    <div class="seg" role="radiogroup" aria-label="甲方日期类型">
+                      <label><input type="radio" name="h1-caltype" value="solar" checked> 公历</label>
+                      <label><input type="radio" name="h1-caltype" value="lunar"> 农历</label>
+                    </div>
+                    <div class="seg" role="radiogroup" aria-label="甲方性别">
+                      <label><input type="radio" name="h1-gender" value="M" checked> 男</label>
+                      <label><input type="radio" name="h1-gender" value="F"> 女</label>
+                    </div>
+                  </div>
+                  <div id="h1-solar-fields">
+                    <div class="frow frow-date">
+                      <select id="h1-sy" aria-label="甲方出生年"><option value="">年</option></select>
+                      <select id="h1-sm" aria-label="甲方出生月"><option value="">月</option></select>
+                      <select id="h1-sd" aria-label="甲方出生日"><option value="">日</option></select>
+                    </div>
+                  </div>
+                  <div id="h1-lunar-fields" hidden>
+                    <div class="frow frow-date">
+                      <select id="h1-ly" aria-label="甲方农历年"><option value="">年</option></select>
+                      <select id="h1-lm" aria-label="甲方农历月">
+                        <option value="1">正月</option><option value="2">二月</option><option value="3">三月</option>
+                        <option value="4">四月</option><option value="5">五月</option><option value="6">六月</option>
+                        <option value="7">七月</option><option value="8">八月</option><option value="9">九月</option>
+                        <option value="10">十月</option><option value="11">冬月</option><option value="12">腊月</option>
+                      </select>
+                      <select id="h1-ld" aria-label="甲方农历日"><option value="">日</option></select>
+                    </div>
+                    <div class="frow frow-leap">
+                      <label class="checkline"><input id="h1-leap" type="checkbox"> 闰月（出生在闰月才勾）</label>
+                      <span class="hint" id="h1-leap-hint"></span>
+                    </div>
+                  </div>
+                  <div class="frow frow-time">
+                    <div class="time-selects">
+                      <select id="h1-th" aria-label="甲方出生时"><option value="">时</option></select>
+                      <span class="tsep">:</span>
+                      <select id="h1-tm" aria-label="甲方出生分"><option value="">分</option></select>
+                    </div>
+                    <p class="shichen-now" id="h1-shichen-now">选好时间，这里会标出所属时辰</p>
+                  </div>
+                  <div class="shichen-bar" id="h1-shichen-bar" role="group" aria-label="甲方十二时辰点选"></div>
+                  <div class="frow frow-city">
+                    <label class="flab" for="h1-city">出生地</label>
+                    <select id="h1-city"></select>
+                  </div>
+                </form>
+              </div>
+              <div class="hp-slot" id="slot-b">
+                <div class="hp-slot-head">
+                  <span class="hp-slot-name">乙方</span>
+                  <select id="hb-pick" class="hp-pick" aria-label="乙方选人">
+                    <option value="__new__">新输入</option>
+                  </select>
+                </div>
+                <form id="hepan-form" autocomplete="off">
+                <div class="frow frow-name">
+                  <label class="flab" for="h2-name">对方称呼</label>
+                  <input id="h2-name" type="text" maxlength="12" placeholder="对方">
+                  <span class="fnote">可不填，只用在报告抬头</span>
+                </div>
+                <div class="frow frow-segs">
+                  <div class="seg" role="radiogroup" aria-label="对方日期类型">
+                    <label><input type="radio" name="h2-caltype" value="solar" checked> 公历</label>
+                    <label><input type="radio" name="h2-caltype" value="lunar"> 农历</label>
+                  </div>
+                  <div class="seg" role="radiogroup" aria-label="对方性别">
+                    <label><input type="radio" name="h2-gender" value="M"> 男</label>
+                    <label><input type="radio" name="h2-gender" value="F" checked> 女</label>
+                  </div>
+                </div>
+                <div id="h2-solar-fields">
+                  <div class="frow frow-date">
+                    <select id="h2-sy" aria-label="对方出生年"><option value="">年</option></select>
+                    <select id="h2-sm" aria-label="对方出生月"><option value="">月</option></select>
+                    <select id="h2-sd" aria-label="对方出生日"><option value="">日</option></select>
+                  </div>
+                </div>
+                <div id="h2-lunar-fields" hidden>
+                  <div class="frow frow-date">
+                    <select id="h2-ly" aria-label="对方农历年"><option value="">年</option></select>
+                    <select id="h2-lm" aria-label="对方农历月">
+                      <option value="1">正月</option><option value="2">二月</option><option value="3">三月</option>
+                      <option value="4">四月</option><option value="5">五月</option><option value="6">六月</option>
+                      <option value="7">七月</option><option value="8">八月</option><option value="9">九月</option>
+                      <option value="10">十月</option><option value="11">冬月</option><option value="12">腊月</option>
+                    </select>
+                    <select id="h2-ld" aria-label="对方农历日"><option value="">日</option></select>
+                  </div>
+                  <div class="frow frow-leap">
+                    <label class="checkline"><input id="h2-leap" type="checkbox"> 闰月（出生在闰月才勾）</label>
+                    <span class="hint" id="h2-leap-hint"></span>
+                  </div>
+                </div>
+                <div class="frow frow-time">
+                  <div class="time-selects">
+                    <select id="h2-th" aria-label="对方出生时"><option value="">时</option></select>
+                    <span class="tsep">:</span>
+                    <select id="h2-tm" aria-label="对方出生分"><option value="">分</option></select>
+                  </div>
+                  <p class="shichen-now" id="h2-shichen-now">选好时间，这里会标出所属时辰</p>
+                </div>
+                <div class="shichen-bar" id="h2-shichen-bar" role="group" aria-label="对方十二时辰点选"></div>
+                <div class="frow frow-city">
+                  <label class="flab" for="h2-city">出生地</label>
+                  <select id="h2-city"></select>
+                </div>
+                </form>
+              </div>
+              <button type="button" class="btn-main" id="btn-hepan-go">合</button>
             </div>
             <p class="meta-line" id="report-check"></p>
             <div id="report"></div>
@@ -221,19 +387,36 @@
           </section>
         </div>
       </details>
+
+      <section class="card wenda-sec" id="wenda-sec" aria-label="问小衡">
+        <h2 class="card-title">问小衡</h2>
+        <p class="meta-line">想问什么，点一题，小衡用你这张盘当场算给你听。断语和依据都摆出来，算一条是一条；没学会的题，就明说没学会。免费随便问，问多少次都行。</p>
+        <div class="wenda-groups" id="wenda-groups"></div>
+        <div class="wenda-answer" id="wenda-answer" hidden>
+          <p class="wenda-q" id="wenda-q"></p>
+          <p class="wenda-verdict" id="wenda-verdict"></p>
+          <p class="wenda-basis" id="wenda-basis"></p>
+          <p class="wenda-check meta-line" id="wenda-check"></p>
+        </div>
+      </section>
     </section>
   </main>
 
   <footer class="site-foot">
     <p>测试期间免费 · 本站不设购买入口</p>
-    <p>出生信息只在本机计算，不发送、不保存；健康内容是命理对应说法，不是医学诊断。</p>
+    <p>出生信息只在本机计算；只有你登录并点了保存，才会存进你自己的账号。健康内容是命理对应说法，不是医学诊断。</p>
   </footer>
 </div>
 
 <script src="js/lunar.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/rules.js"></script>
+<script src="js/sections2.js"></script>
 <script src="js/report.js"></script>
 <script src="js/app.js"></script>
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase.min.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/facade.js"></script>
 </body>
 </html>
