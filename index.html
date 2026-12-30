@@ -140,10 +140,51 @@
     <section id="result" hidden>
       <div id="flags-box"></div>
 
+      <section class="movie-sec" id="movie-sec" hidden aria-label="电影模式">
+        <div class="mv-player">
+          <div class="mv-stage" id="mv-stage">
+            <div class="mv-ambient" aria-hidden="true">
+              <div class="mv-cloud a"></div>
+              <div class="mv-cloud b"></div>
+              <div class="mv-stars"></div>
+              <svg class="mv-goldline" viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true">
+                <path id="mv-goldpath" pathLength="100" d="M-10 44 C 90 18, 150 58, 250 40 S 420 14, 520 38 S 700 56, 810 30" fill="none" stroke="#c9a227" stroke-width="1.6"/>
+              </svg>
+            </div>
+            <div class="mv-scenes" id="mv-scenes"></div>
+            <div class="mv-title" id="mv-title" aria-hidden="true"></div>
+            <div class="mv-guide" id="mv-guide" aria-hidden="true">
+              <div class="mv-guide-frame">
+                <img class="mv-guide-img" src="assets/comic/guide_face.png" alt="">
+                <span class="guide-lid l"></span>
+                <span class="guide-lid r"></span>
+                <span class="guide-mouth"></span>
+              </div>
+              <div class="mv-guide-name">小 衡</div>
+            </div>
+            <div class="mv-endcard" id="mv-endcard" hidden>
+              <p class="mv-end-t">本 集 完</p>
+              <div class="mv-end-btns">
+                <button type="button" class="btn-sub" id="mv-replay2">再看一遍</button>
+                <button type="button" class="btn-sub" id="mv-open-detail">看原盘与完整报告</button>
+              </div>
+            </div>
+          </div>
+          <div class="mv-sub" aria-live="off"><span id="mv-sub-text"></span></div>
+          <div class="mv-controls">
+            <button type="button" class="mv-btn" id="mv-play">暂停</button>
+            <div class="mv-progress" id="mv-progress" role="slider" aria-label="播放进度"><div class="mv-progress-fill" id="mv-progress-fill"></div></div>
+            <span class="mv-time" id="mv-time">0:00 / 0:00</span>
+            <button type="button" class="mv-btn" id="mv-replay">重播</button>
+          </div>
+        </div>
+      </section>
+
       <section class="comic-sec" id="comic-sec" aria-label="小衡讲盘">
         <div class="comic-tools" id="comic-tools" hidden>
           <div class="ct-modes" role="group" aria-label="阅读方式">
-            <button type="button" class="ct-btn active" id="mode-step">逐格推进</button>
+            <button type="button" class="ct-btn active" id="mode-movie">电影模式</button>
+            <button type="button" class="ct-btn" id="mode-step">逐格推进</button>
             <button type="button" class="ct-btn" id="mode-strip">看全集长条</button>
           </div>
           <span class="ct-progress" id="comic-progress"></span>
