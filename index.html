@@ -136,13 +136,21 @@
         <p class="meta-line" id="intent-line"></p>
       </section>
 
-      <section class="card" aria-label="命书报告">
+      <section class="card" id="report-card" aria-label="命书报告">
         <h2 class="card-title">命书报告</h2>
+        <div class="book-tabs" role="tablist" aria-label="报告分册">
+          <button type="button" class="book-tab active" data-book="full" role="tab">综合命书</button>
+          <button type="button" class="book-tab" data-book="love" role="tab">恋爱婚姻</button>
+          <button type="button" class="book-tab" data-book="career" role="tab">事业</button>
+          <button type="button" class="book-tab" data-book="wealth" role="tab">财运</button>
+          <button type="button" class="book-tab" data-book="annual" role="tab">流年运势</button>
+          <button type="button" class="book-tab pending" data-book="hepan" role="tab">合盘<span class="pending-tag">规则待补</span></button>
+        </div>
         <p class="meta-line" id="report-check"></p>
         <div id="report"></div>
         <div class="actions">
-          <button type="button" class="btn-sub" id="btn-print">打印 / 保存 PDF</button>
-          <button type="button" class="btn-sub" id="btn-md">下载 Markdown 报告</button>
+          <button type="button" class="btn-sub" id="btn-print">打印 / 保存 PDF（本册）</button>
+          <button type="button" class="btn-sub" id="btn-md">下载 Markdown（本册）</button>
         </div>
       </section>
     </section>
