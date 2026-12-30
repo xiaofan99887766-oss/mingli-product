@@ -282,18 +282,28 @@ table.ledger td.same { color: var(--gold-light); }
 .site-foot p { margin: 4px 0; }
 
 @media (max-width: 640px) {
-  .page-frame { margin: 0; padding: 26px 14px 18px; border-left: none; border-right: none; outline-offset: -7px; }
+  .page-frame { margin: 0; padding: 14px 14px 18px; border-left: none; border-right: none; outline-offset: -7px; }
   .fc-tl { top: 9px; left: 5px; } .fc-tr { top: 9px; right: 5px; }
   .fc-bl { bottom: 9px; left: 5px; } .fc-br { bottom: 9px; right: 5px; }
-  .site-title { font-size: 48px; letter-spacing: 16px; text-indent: 16px; }
+  .site-title { font-size: 40px; letter-spacing: 16px; text-indent: 16px; }
   .head-overline { letter-spacing: 6px; text-indent: 6px; font-size: 12px; }
+  .site-head { padding: 8px 0 4px; }
+  .head-tag { margin-top: 2px; }
+  .orn-divider { margin: 6px auto 4px; }
+  .free-badge { margin: 7px 0; }
   .site-value { font-size: 19px; letter-spacing: 3px; text-indent: 3px; }
   .seal { width: 44px; height: 44px; font-size: 15px; }
-  .card { padding: 16px 14px; }
-  .scroll-card { padding: 18px 14px; outline-offset: -6px; }
-  .shichen-bar { grid-template-columns: repeat(4, 1fr); }
+  .card { padding: 16px 14px; margin: 10px 0; }
+  .scroll-card { padding: 10px 14px; outline-offset: -6px; }
+  .form-card .scroll-band { margin: -2px 0 8px; }
+  .form-card .scroll-band.bottom { margin: 10px 0 -2px; }
+  #pan-form .frow { gap: 8px; margin-bottom: 7px; }
+  #pan-form .fnote { display: none; }
+  #pan-form .shichen-bar { grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 8px; }
+  #pan-form .sc-chip { min-height: 34px; padding: 3px 1px; }
+  #pan-form .sc-chip .sc-name { font-size: 15px; letter-spacing: 1px; }
+  #pan-form .sc-chip .sc-range { display: none; }
   .era-line { font-size: 18px; letter-spacing: 2px; }
-  .grid2, .grid3 { grid-template-columns: 1fr; gap: 0; }
   .pillar .p-gan, .pillar .p-zhi { font-size: 38px; }
   .pillar .p-cg { font-size: 12px; }
   .pillar .p-cg div { white-space: normal; }
@@ -327,6 +337,50 @@ table.ledger td.same { color: var(--gold-light); }
 .adv { margin: 2px 0 16px; border: 1px dashed var(--line); padding: 4px 14px; }
 .adv summary { cursor: pointer; color: var(--gold-light); letter-spacing: 2px; padding: 9px 0; font-size: 15px; }
 .adv .field:last-child { margin-bottom: 10px; }
+
+/* ---------- 紧凑表单：一排能搞定的不许占一屏（第十六节） ---------- */
+.form-card { max-width: 620px; margin-left: auto; margin-right: auto; }
+#pan-form .frow { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+#pan-form .flab {
+  flex: 0 0 auto; color: var(--gold-light); font-size: 14px;
+  letter-spacing: 1px; margin: 0; white-space: nowrap;
+}
+#pan-form input[type="text"], #pan-form select {
+  min-height: 40px; padding: 8px 10px; font-size: 15.5px; min-width: 0;
+}
+#pan-form .frow-name input { flex: 1; }
+#pan-form .fnote { flex: 0 0 auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
+#pan-form .frow-segs .seg { flex: 1; }
+#pan-form .seg { gap: 8px; }
+#pan-form .seg label { padding: 6px 0; font-size: 15px; }
+#pan-form .frow-date select { flex: 1; }
+#pan-form .frow-date select:first-child { flex: 1.4; }
+#pan-form .frow-leap { margin: -2px 0 10px; font-size: 13.5px; }
+#pan-form .frow-leap .checkline {
+  display: flex; gap: 7px; align-items: center;
+  color: var(--text); font-size: 13.5px; margin: 0;
+}
+#pan-form .frow-leap .hint { margin: 0; font-size: 12.5px; }
+#pan-form .frow-time .time-selects { flex: 0 0 46%; }
+#pan-form .shichen-now {
+  flex: 1; min-width: 0; margin: 0;
+  font-size: 12.5px; line-height: 1.45; letter-spacing: 0.5px;
+}
+#pan-form .shichen-now b { font-size: 15px; }
+#pan-form .shichen-bar { gap: 6px; margin-bottom: 10px; }
+#pan-form .sc-chip { min-height: 44px; padding: 4px 2px; }
+#pan-form .sc-chip .sc-name { font-size: 16px; }
+#pan-form .sc-chip .sc-range { font-size: 10px; }
+#pan-form .frow-city select { flex: 1; }
+#pan-form .adv { margin: 0 0 10px; padding: 2px 12px; }
+#pan-form .adv summary { padding: 4px 0; font-size: 13.5px; }
+#pan-form .adv .field { margin-bottom: 10px; }
+#pan-form .adv .field label { font-size: 13.5px; margin-bottom: 4px; }
+#pan-form .btn-main { padding: 10px 0; font-size: 20px; }
+#pan-form .privacy-note { font-size: 12px; margin-top: 8px; }
+.form-card .card-title { margin-bottom: 8px; font-size: 23px; padding-bottom: 6px; }
+.form-card .scroll-band { margin-bottom: 10px; }
+.form-card .scroll-band.bottom { margin-top: 12px; }
 
 /* ---------- 漫画（结果首屏） ---------- */
 .comic-sec { margin: 22px 0 6px; }
