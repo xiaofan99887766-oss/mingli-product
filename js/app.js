@@ -22,6 +22,72 @@
   var currentPan = null, currentCodename = '', currentBook = 'full';
 
   function $(id) { return document.getElementById(id); }
+
+  // ---------- 产品名（一处定版，换名只改 index.html 里 h1 的 data-name） ----------
+  (function applyProductName() {
+    var h1 = $('site-name');
+    if (!h1) return;
+    var name = h1.getAttribute('data-name') || '命书';
+    h1.textContent = name.split('').join(' ');
+    var seal = $('site-seal');
+    if (seal) seal.textContent = name;
+    var foot = $('foot-name');
+    if (foot) foot.textContent = name;
+    document.title = name + ' · 八字排盘与命书生成（测试期间免费）';
+  })();
+
+  // ---------- 十二时辰联动（只管输入区标注与点选，排盘口径仍走引擎） ----------
+  var SHICHEN = [
+    { zhi: '子', range: '23:00–01:00', mid: '00:00' },
+    { zhi: '丑', range: '01:00–03:00', mid: '02:00' },
+    { zhi: '寅', range: '03:00–05:00', mid: '04:00' },
+    { zhi: '卯', range: '05:00–07:00', mid: '06:00' },
+    { zhi: '辰', range: '07:00–09:00', mid: '08:00' },
+    { zhi: '巳', range: '09:00–11:00', mid: '10:00' },
+    { zhi: '午', range: '11:00–13:00', mid: '12:00' },
+    { zhi: '未', range: '13:00–15:00', mid: '14:00' },
+    { zhi: '申', range: '15:00–17:00', mid: '16:00' },
+    { zhi: '酉', range: '17:00–19:00', mid: '18:00' },
+    { zhi: '戌', range: '19:00–21:00', mid: '20:00' },
+    { zhi: '亥', range: '21:00–23:00', mid: '22:00' }
+  ];
+  function shichenIndexOf(hh) { return Math.floor(((hh + 1) % 24) / 2); }
+  var scChips = [];
+  (function buildShichenBar() {
+    var bar = $('shichen-bar');
+    if (!bar) return;
+    SHICHEN.forEach(function (sc, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sc-chip';
+      b.setAttribute('aria-label', sc.zhi + '时 ' + sc.range);
+      b.innerHTML = '<span class="sc-name">' + sc.zhi + '时</span><span class="sc-range">' + sc.range + '</span>';
+      b.addEventListener('click', function () {
+        $('f-time').value = sc.mid;
+        updateShichen();
+      });
+      bar.appendChild(b);
+      scChips.push(b);
+    });
+  })();
+  function updateShichen() {
+    var tv = $('f-time').value;
+    var now = $('shichen-now');
+    if (!tv) {
+      if (now) now.textContent = '选好时间，这里会标出所属时辰';
+      scChips.forEach(function (c) { c.classList.remove('active'); });
+      return;
+    }
+    var hh = parseInt(tv.split(':')[0], 10);
+    if (isNaN(hh)) return;
+    var idx = shichenIndexOf(hh);
+    var sc = SHICHEN[idx];
+    if (now) now.innerHTML = '钟表时属 <b>' + sc.zhi + '时</b> · ' + sc.range;
+    scChips.forEach(function (c, i) { c.classList.toggle('active', i === idx); });
+  }
+  $('f-time').addEventListener('input', updateShichen);
+  $('f-time').addEventListener('change', updateShichen);
+  updateShichen();
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
@@ -268,6 +334,17 @@
       var codename = $('f-name').value.trim() || '命主';
       var pan = E.paipan(y, mo, d, hh, mi, gender, lon, true, $('f-zi').value);
 
+      // 纪年标注：年柱与时柱全用引擎实算结果（含立春界、真太阳时），不自算。
+      var calYearIdx = ((y - 4) % 60 + 60) % 60;
+      var calYearPillar = E.GAN[calYearIdx % 10] + E.ZHI[calYearIdx % 12];
+      var hourZhi = pan.pillars.hour.charAt(1);
+      var eraHtml = '干支纪年 <b>' + esc(pan.pillars.year) + '年</b><span class="era-sep">◆</span>' +
+        '时柱 <b>' + esc(pan.pillars.hour) + '</b> · <b>' + esc(hourZhi) + '时</b>（真太阳时）';
+      if (calYearPillar !== pan.pillars.year) {
+        eraHtml += '<span class="era-note">出生在立春之前，年柱以立春为界，按上一干支年计（公历 ' + y + ' 年年初）</span>';
+      }
+      $('era-line').innerHTML = eraHtml;
+
       var lunar = E.solarToLunar(y, mo, d);
       $('meta-line').innerHTML = '钟表时间 <b>' + esc(pan.input.clock_time) + '</b>（农历 ' + lunar.year + ' 年' +
         (lunar.isLeap ? '闰' : '') + lunar.month + '月' + lunar.day + '日）→ 真太阳时 <b>' + esc(pan.solar_time) +
@@ -300,7 +377,7 @@
     var blob = new Blob([currentMd], { type: 'text/markdown;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = '命书-' + REP.BOOKS[currentBook].title + '.md';
+    a.download = (($('site-name').getAttribute('data-name') || '命书')) + '-' + REP.BOOKS[currentBook].title + '.md';
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
   });
