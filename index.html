@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230d0c14'/%3E%3Cpath d='M32 8 L56 32 L32 56 L8 32 Z' fill='none' stroke='%23c9a227' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23c9a227'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>天机 · 八字命书（测试期间免费）</title>
 <meta name="description" content="填好出生时间，点开始，小衡带你一格一格看完自己的命盘。测试期间免费。">
@@ -139,9 +140,28 @@
     <section id="result" hidden>
       <div id="flags-box"></div>
 
-      <section class="comic-sec" aria-label="小衡讲盘">
+      <section class="comic-sec" id="comic-sec" aria-label="小衡讲盘">
+        <div class="comic-tools" id="comic-tools" hidden>
+          <div class="ct-modes" role="group" aria-label="阅读方式">
+            <button type="button" class="ct-btn active" id="mode-step">逐格推进</button>
+            <button type="button" class="ct-btn" id="mode-strip">看全集长条</button>
+          </div>
+          <span class="ct-progress" id="comic-progress"></span>
+          <label class="ct-reduce"><input type="checkbox" id="opt-reduce"> 减动效</label>
+        </div>
         <div class="comic-strip" id="comic"></div>
       </section>
+
+      <div class="guide" id="guide" hidden aria-hidden="true">
+        <div class="guide-frame">
+          <img class="guide-img" src="assets/comic/guide_face.png" alt="">
+          <span class="guide-lid l"></span>
+          <span class="guide-lid r"></span>
+          <span class="guide-mouth"></span>
+        </div>
+        <div class="guide-name">小 衡</div>
+      </div>
+      <button type="button" class="next-panel" id="btn-next" hidden>下一格<span class="np-count" id="next-count"></span></button>
 
       <details class="detail-fold" id="detail-fold">
         <summary>看原盘与完整报告</summary>
