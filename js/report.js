@@ -272,9 +272,13 @@
     [/(确诊|患有|诊断为|必患|一定会得|注定得)/g, '医学诊断式表述'],
     [/\d+\s*岁\s*(大寿|阳寿)/g, '寿命岁数断语：X岁大寿/阳寿']
   ];
-  var YEAR_RE = /(?<!\d)(1[89]\d{2}|20\d{2})(?!\d)/g;
-  var YEAR_GZ_RE = /(?<!\d)(1[89]\d{2}|20\d{2})\s*年\s*[（(]\s*([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])\s*年?\s*[）)]/g;
-  var YEAR_GZ_RE2 = /(?<!\d)(1[89]\d{2}|20\d{2})\s*年为\s*([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])\s*年/g;
+  // 注：不用 (?<!\d) 后行断言——iOS Safari 16.4 之前不支持 lookbehind，
+  // 整个 report.js 会解析失败（MingliReport 不注册，页签点击与报告生成全灭）。
+  // 改用普通正则＋循环内手动检查前一字符是否为数字，语义与后行断言等价。
+  var YEAR_RE = /(1[89]\d{2}|20\d{2})(?!\d)/g;
+  var YEAR_GZ_RE = /(1[89]\d{2}|20\d{2})\s*年\s*[（(]\s*([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])\s*年?\s*[）)]/g;
+  var YEAR_GZ_RE2 = /(1[89]\d{2}|20\d{2})\s*年为\s*([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])\s*年/g;
+  function precededByDigit(text, idx) { return idx > 0 && /\d/.test(text.charAt(idx - 1)); }
 
   function section(text, title) {
     var re = new RegExp('^##\\s*' + title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$', 'm');
@@ -297,6 +301,7 @@
     var m;
     YEAR_RE.lastIndex = 0;
     while ((m = YEAR_RE.exec(text)) !== null) {
+      if (precededByDigit(text, m.index)) continue;
       var y = parseInt(m[1], 10);
       if (y < birthYear || y > lastEnd) violations.push('(a) 年份越界：' + y + ' 不在 [' + birthYear + ', ' + lastEnd + '] 区间内');
     }
@@ -304,6 +309,7 @@
       rx.lastIndex = 0;
       var mm;
       while ((mm = rx.exec(text)) !== null) {
+        if (precededByDigit(text, mm.index)) continue;
         var yy = parseInt(mm[1], 10), gz = mm[2];
         if (yearGanzhi(yy) !== gz) violations.push('(a) 流年干支错位：' + yy + ' 年应为 ' + yearGanzhi(yy) + ' 年，报告写成 ' + gz);
       }

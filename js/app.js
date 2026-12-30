@@ -182,7 +182,10 @@
   function renderBook(bookId) {
     currentBook = bookId;
     document.querySelectorAll('.book-tab').forEach(function (t) {
-      t.classList.toggle('active', t.getAttribute('data-book') === bookId);
+      var on = t.getAttribute('data-book') === bookId;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
     });
     var book = REP.BOOKS[bookId];
     if (book.pending) {
@@ -211,12 +214,31 @@
     renderBook('full');
   }
 
-  document.querySelectorAll('.book-tab').forEach(function (t) {
-    t.addEventListener('click', function () {
-      if (!currentPan) return;
-      renderBook(t.getAttribute('data-book'));
-      $('report-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+  var bookTabs = Array.prototype.slice.call(document.querySelectorAll('.book-tab'));
+  function activateTab(t, scroll) {
+    if (!currentPan) return;
+    renderBook(t.getAttribute('data-book'));
+    if (scroll) $('report-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  bookTabs.forEach(function (t) {
+    t.setAttribute('aria-selected', t.getAttribute('data-book') === currentBook ? 'true' : 'false');
+    t.tabIndex = t.getAttribute('data-book') === currentBook ? 0 : -1;
+    t.addEventListener('click', function () { activateTab(t, true); });
+  });
+  // 页签键盘模式（role=tablist 应有之义）：方向键移动焦点并激活，Home/End 跳首尾。
+  // 此前只有 click 监听，方向键按了焦点不动——与「方向键无焦点移动」的报告症状一致。
+  document.querySelector('.book-tabs').addEventListener('keydown', function (ev) {
+    var idx = bookTabs.indexOf(document.activeElement);
+    if (idx < 0) return;
+    var next = -1;
+    if (ev.key === 'ArrowRight') next = (idx + 1) % bookTabs.length;
+    else if (ev.key === 'ArrowLeft') next = (idx - 1 + bookTabs.length) % bookTabs.length;
+    else if (ev.key === 'Home') next = 0;
+    else if (ev.key === 'End') next = bookTabs.length - 1;
+    if (next < 0) return;
+    ev.preventDefault();
+    bookTabs[next].focus();
+    activateTab(bookTabs[next], false);
   });
 
   // ---------- 提交 ----------
