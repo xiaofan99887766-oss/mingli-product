@@ -1,0 +1,153 @@
+{
+ "version": 1,
+ "voice": "avocado_v2:vd2_r8_rep1k_0104_v068_28k_g5k",
+ "speed": 120,
+ "charts": {
+  "1990-05-15 10:30|M|明轩": {
+   "label": "虚构测试盘 · 男 1990-05-15 10:30 · 称呼「明轩」",
+   "scenes": {
+    "title": {
+     "src": "assets/voice/d3edca15ec/title.mp3",
+     "dur": 0.75
+    },
+    "p01": {
+     "src": "assets/voice/d3edca15ec/p01.mp3",
+     "dur": 4.82
+    },
+    "p11": {
+     "src": "assets/voice/d3edca15ec/p11.mp3",
+     "dur": 15.28
+    },
+    "p11b": {
+     "src": "assets/voice/d3edca15ec/p11b.mp3",
+     "dur": 11.72
+    },
+    "p02": {
+     "src": "assets/voice/d3edca15ec/p02.mp3",
+     "dur": 2.85
+    },
+    "p04": {
+     "src": "assets/voice/d3edca15ec/p04.mp3",
+     "dur": 3.78
+    },
+    "p05": {
+     "src": "assets/voice/d3edca15ec/p05.mp3",
+     "dur": 2.42
+    },
+    "p06": {
+     "src": "assets/voice/d3edca15ec/p06.mp3",
+     "dur": 2.28
+    },
+    "p07": {
+     "src": "assets/voice/d3edca15ec/p07.mp3",
+     "dur": 3.52
+    },
+    "p08": {
+     "src": "assets/voice/d3edca15ec/p08.mp3",
+     "dur": 3.58
+    },
+    "p09": {
+     "src": "assets/voice/d3edca15ec/p09.mp3",
+     "dur": 6.88
+    },
+    "p12": {
+     "src": "assets/voice/d3edca15ec/p12.mp3",
+     "dur": 14.18
+    },
+    "p13": {
+     "src": "assets/voice/d3edca15ec/p13.mp3",
+     "dur": 15.12
+    },
+    "p15": {
+     "src": "assets/voice/d3edca15ec/p15.mp3",
+     "dur": 16.05
+    },
+    "p16": {
+     "src": "assets/voice/d3edca15ec/p16.mp3",
+     "dur": 15.15
+    },
+    "p14": {
+     "src": "assets/voice/d3edca15ec/p14.mp3",
+     "dur": 4.82
+    },
+    "p10": {
+     "src": "assets/voice/d3edca15ec/p10.mp3",
+     "dur": 6.08
+    }
+   }
+  },
+  "2003-11-02 04:15|F|清岚": {
+   "label": "虚构测试盘 · 女 2003-11-02 04:15 · 称呼「清岚」",
+   "scenes": {
+    "title": {
+     "src": "assets/voice/8a87d5eb00/title.mp3",
+     "dur": 0.65
+    },
+    "p01": {
+     "src": "assets/voice/8a87d5eb00/p01.mp3",
+     "dur": 4.68
+    },
+    "p11": {
+     "src": "assets/voice/8a87d5eb00/p11.mp3",
+     "dur": 13.65
+    },
+    "p11b": {
+     "src": "assets/voice/8a87d5eb00/p11b.mp3",
+     "dur": 11.25
+    },
+    "p02": {
+     "src": "assets/voice/8a87d5eb00/p02.mp3",
+     "dur": 3.35
+    },
+    "p04": {
+     "src": "assets/voice/8a87d5eb00/p04.mp3",
+     "dur": 3.42
+    },
+    "p05": {
+     "src": "assets/voice/8a87d5eb00/p05.mp3",
+     "dur": 2.28
+    },
+    "p06": {
+     "src": "assets/voice/8a87d5eb00/p06.mp3",
+     "dur": 2.48
+    },
+    "p07": {
+     "src": "assets/voice/8a87d5eb00/p07.mp3",
+     "dur": 3.62
+    },
+    "p08": {
+     "src": "assets/voice/8a87d5eb00/p08.mp3",
+     "dur": 3.32
+    },
+    "p09": {
+     "src": "assets/voice/8a87d5eb00/p09.mp3",
+     "dur": 6.88
+    },
+    "p12": {
+     "src": "assets/voice/8a87d5eb00/p12.mp3",
+     "dur": 13.45
+    },
+    "p13": {
+     "src": "assets/voice/8a87d5eb00/p13.mp3",
+     "dur": 16.08
+    },
+    "p15": {
+     "src": "assets/voice/8a87d5eb00/p15.mp3",
+     "dur": 13.88
+    },
+    "p16": {
+     "src": "assets/voice/8a87d5eb00/p16.mp3",
+     "dur": 11.88
+    },
+    "p14": {
+     "src": "assets/voice/8a87d5eb00/p14.mp3",
+     "dur": 4.78
+    },
+    "p10": {
+     "src": "assets/voice/8a87d5eb00/p10.mp3",
+     "dur": 6.98
+    }
+   }
+  }
+ }
+}
