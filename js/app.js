@@ -19,6 +19,7 @@
   ];
   var COLS = [['year', '年柱'], ['month', '月柱'], ['day', '日柱'], ['hour', '时柱']];
   var currentMd = '';
+  var currentPan = null, currentCodename = '', currentBook = 'full';
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -178,15 +179,45 @@
     return html;
   }
 
-  function renderReport(pan, codename) {
-    var md = REP.generate(pan, codename, { sampleTag: '' });
+  function renderBook(bookId) {
+    currentBook = bookId;
+    document.querySelectorAll('.book-tab').forEach(function (t) {
+      t.classList.toggle('active', t.getAttribute('data-book') === bookId);
+    });
+    var book = REP.BOOKS[bookId];
+    if (book.pending) {
+      currentMd = '';
+      $('report-check').innerHTML = '合盘册：规则待补，本期不开放生成。';
+      $('report').innerHTML = '<p class="pending-note">合盘册（规则待补）：合盘要看两个人的盘如何互动，双人合盘规则尚未定版。' +
+        '本期只留入口，不出报告——宁可空着，也不编。</p>';
+      $('btn-print').disabled = true;
+      $('btn-md').disabled = true;
+      return;
+    }
+    $('btn-print').disabled = false;
+    $('btn-md').disabled = false;
+    var md = REP.generateBook(currentPan, currentCodename, bookId, { sampleTag: '' });
     currentMd = md;
-    var v = REP.validateReport(md, pan);
+    var v = REP.validateBook(md, currentPan, bookId);
     $('report-check').innerHTML = v.ok
-      ? '本报告已过自动校验：年份与大运逐字对应、流年干支复算无误、无禁忌表述、健康声明齐全。'
+      ? '本册（' + esc(book.title) + '）已过自动校验：年份与大运逐字对应、流年干支复算无误、无禁忌表述、健康声明齐全。'
       : '校验未过：' + v.violations.map(esc).join('；');
     $('report').innerHTML = mdToHtml(md);
   }
+
+  function renderReport(pan, codename) {
+    currentPan = pan;
+    currentCodename = codename;
+    renderBook('full');
+  }
+
+  document.querySelectorAll('.book-tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      if (!currentPan) return;
+      renderBook(t.getAttribute('data-book'));
+      $('report-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
 
   // ---------- 提交 ----------
   $('pan-form').addEventListener('submit', function (ev) {
@@ -236,13 +267,18 @@
     }
   });
 
-  $('btn-print').addEventListener('click', function () { window.print(); });
+  $('btn-print').addEventListener('click', function () {
+    if (!currentMd) return;
+    document.body.classList.add('printing-book');
+    window.print();
+    setTimeout(function () { document.body.classList.remove('printing-book'); }, 500);
+  });
   $('btn-md').addEventListener('click', function () {
     if (!currentMd) return;
     var blob = new Blob([currentMd], { type: 'text/markdown;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = '命书报告.md';
+    a.download = '命书-' + REP.BOOKS[currentBook].title + '.md';
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
   });

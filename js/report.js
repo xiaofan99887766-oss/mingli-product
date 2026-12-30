@@ -146,6 +146,123 @@
     return L.join('\n');
   }
 
+  // ---------------- 主题分册（报告层重组，引擎与规则零改动） ----------------
+  // 综合册 = generate() 全量 13 章，逐字不变；主题册从综合册抽取章节重组，
+  // 每册加一段只用已实现规则输出与排盘数据写成的开篇总断，不新增任何断语规则。
+  // 合盘册只有入口占位：双人规则未定版，不开放生成（generateBook 调用即抛错）。
+  var BOOKS = {
+    full: { title: '综合命书', chapters: null },
+    love: {
+      title: '恋爱婚姻册',
+      chapters: ['产品信息', '感情使用说明', '家庭关系说明', '关键年份提醒', '人生阶段路线图', '一页纸总结']
+    },
+    career: {
+      title: '事业册',
+      chapters: ['产品信息', '出厂配置', '学业事业使用说明', '人生阶段路线图', '关键年份提醒', '故障预警', '一页纸总结']
+    },
+    wealth: {
+      title: '财运册',
+      chapters: ['产品信息', '出厂配置', '能量补给说明', '财务使用守则', '人生阶段路线图', '关键年份提醒', '一页纸总结']
+    },
+    annual: {
+      title: '流年运势册',
+      chapters: ['产品信息', '人生阶段路线图', '关键年份提醒', '故障预警', '能量补给说明', '一页纸总结']
+    },
+    hepan: { title: '合盘册', pending: true, chapters: [] }
+  };
+  var BOOK_ORDER = ['full', 'love', 'career', 'wealth', 'annual', 'hepan'];
+
+  function splitSections(fullText) {
+    var secs = {}, order = [];
+    var parts = fullText.split(/^## /m);
+    parts.slice(1).forEach(function (p) {
+      var nl = p.indexOf('\n');
+      var title = p.slice(0, nl).trim();
+      secs[title] = p.slice(nl + 1).replace(/^\n+/, '').replace(/\s+$/, '');
+      order.push(title);
+    });
+    return { secs: secs, order: order };
+  }
+
+  function currentStep(pan) {
+    var steps = pan.dayun.steps;
+    var now = new Date().getFullYear();
+    for (var i = 0; i < steps.length; i++) {
+      var end = (i + 1 < steps.length) ? steps[i + 1].start_year - 1 : steps[i].start_year + 9;
+      if (now >= steps[i].start_year && now <= end) return { step: steps[i], end: end };
+    }
+    if (now < steps[0].start_year) return { step: steps[0], end: steps[0].start_year + 9, before: true };
+    var last = steps[steps.length - 1];
+    return { step: last, end: last.start_year + 9, after: true };
+  }
+
+  function openingLines(bookId, pan, intent, ws) {
+    var dm = pan.day_master;
+    var ratio = ws.same_party_ratio, band = ws.band, verdict = ws.verdict;
+    var info = pan.dayun.info;
+    var cur = currentStep(pan);
+    var intentTxt = '日干意向为' + intent.intent + '，合的对象是' + intent.he_partner + '（' + intent.partner_shishen + '），' +
+      (intent.he_to ? ('天干已合到，位置在' + intent.partner_visible_in_stems.join('、')) : '天干未见合到，只在结构上有这个意向') +
+      (intent.contended_by.length ? ('；合的对象同时被' + intent.contended_by.map(function (c) { return c.gan; }).join('、') + '争合') : '') + '。';
+    var baseTxt = '日主' + dm + '，旺衰定档「' + band + '」，同党占比 ' + fmt1(ratio * 100) + '%，判定' + verdict + '。';
+    var stageTxt = '大运' + info.direction + '，目前行至' + cur.step.pillar + '运（' + cur.step.start_year + ' 年至 ' + cur.end + ' 年，' + cur.step.start_age + ' 岁起）。';
+    if (bookId === 'love') {
+      return [
+        '本册只谈感情与婚姻：先看日干意向指向谁，再看感情章与家庭章，最后落到关键年份与阶段。配偶星与婚姻宫的组合细则未定版前，本册只摆已定版规则能支撑的结论，其余标规则待补。',
+        intentTxt,
+        baseTxt + '底盘的强弱先摆在这，感情的细则看后面各章。',
+        stageTxt
+      ];
+    }
+    if (bookId === 'career') {
+      return [
+        '本册只谈学业与事业：先看底盘配置与日干意向，再看学业事业章，最后落到阶段与关键年份。职业细断的规则未定版前，本册只摆结构，不编结论。',
+        baseTxt,
+        intentTxt,
+        stageTxt
+      ];
+    }
+    if (bookId === 'wealth') {
+      return [
+        '本册只谈财务：先看日干对财的取向与旺衰能不能任财，再看补给与守则，最后落到阶段与关键年份。财务细则未定版的部分，本册标规则待补，不硬下结论。',
+        intentTxt,
+        baseTxt,
+        stageTxt
+      ];
+    }
+    // annual
+    return [
+      '本册只谈阶段与年份：先把大运路线与当前所行阶段摆准，再看换运关口与排盘层的存疑提示。年份只报结构，吉凶断语待规则定版，标规则待补处不作断语。',
+      baseTxt,
+      stageTxt,
+      '大运' + info.direction + '，' + info.qiyun_age_years + ' 岁 ' + info.qiyun_age_months + ' 个月起运，起运后每十年一步，起止年份以人生阶段路线图为准。'
+    ];
+  }
+
+  function generateBook(pan, codename, bookId, opts) {
+    var book = BOOKS[bookId];
+    if (!book) throw new Error('未知分册：' + bookId);
+    if (book.pending) throw new Error('合盘册规则待补：双人规则尚未定版，本期不开放生成。');
+    if (bookId === 'full') return generate(pan, codename, opts);
+    opts = opts || {};
+    var full = generate(pan, codename, opts);
+    var secs = splitSections(full).secs;
+    var steps = R.runSteps(pan.pillars);
+    var L = [];
+    L.push('# ' + book.title + ' · ' + codename);
+    L.push('');
+    L.push('## 开篇总断');
+    L.push('');
+    openingLines(bookId, pan, steps[1].result, steps[0].result).forEach(function (line) { L.push(line); L.push(''); });
+    book.chapters.forEach(function (ch) {
+      L.push('## ' + ch);
+      L.push('');
+      L.push(secs[ch]);
+      L.push('');
+    });
+    return L.join('\n');
+  }
+
   // ---------------- 硬约束校验（validate.py 移植） ----------------
   var BANNED_PATTERNS = [
     [/活到\s*\d+\s*岁/g, '寿命岁数断语：活到X岁'],
@@ -167,12 +284,14 @@
     var m2 = /^##\s/m.exec(rest);
     return m2 ? rest.slice(0, m2.index) : rest;
   }
-  function validateReport(text, pan) {
+  // healthMode: 'strict' = 健康章必须存在且声明齐全（综合册，与 Python 版口径一致）；
+  // 'ifPresent' = 健康章出现时才核验声明（主题册不含健康章，无健康断语可核）。
+  function validateCore(text, pan, requiredChapters, healthMode) {
     var violations = [];
     var birthYear = parseInt(pan.input.clock_time.slice(0, 4), 10);
     var steps = pan.dayun.steps;
     var lastEnd = steps[steps.length - 1].start_year + 9;
-    CHAPTERS.forEach(function (ch) {
+    requiredChapters.forEach(function (ch) {
       if (section(text, ch) === null) violations.push('(d) 缺章：' + ch);
     });
     var m;
@@ -203,8 +322,9 @@
       }
     });
     var health = section(text, '身体保养手册');
-    if (health === null) violations.push('(c) 健康章缺失，声明无从核验');
-    else {
+    if (health === null) {
+      if (healthMode === 'strict') violations.push('(c) 健康章缺失，声明无从核验');
+    } else {
       if (health.indexOf('不是医学诊断') < 0) violations.push('(c) 健康章缺「不是医学诊断」声明');
       if (health.indexOf('正规医疗机构') < 0) violations.push('(c) 健康章缺「正规医疗机构」字样');
     }
@@ -217,8 +337,22 @@
     return { ok: violations.length === 0, violations: violations };
   }
 
+  function validateReport(text, pan) {
+    return validateCore(text, pan, CHAPTERS, 'strict');
+  }
+
+  function validateBook(text, pan, bookId) {
+    var book = BOOKS[bookId];
+    if (!book) throw new Error('未知分册：' + bookId);
+    if (book.pending) throw new Error('合盘册规则待补：双人规则尚未定版，本期不开放生成，无可校验文本。');
+    if (bookId === 'full') return validateReport(text, pan);
+    return validateCore(text, pan, ['开篇总断'].concat(book.chapters), 'ifPresent');
+  }
+
   return {
     CHAPTERS: CHAPTERS, HEALTH_DISCLAIMER: HEALTH_DISCLAIMER, PENDING: PENDING,
-    generate: generate, validateReport: validateReport, yearGanzhi: yearGanzhi
+    BOOKS: BOOKS, BOOK_ORDER: BOOK_ORDER,
+    generate: generate, generateBook: generateBook,
+    validateReport: validateReport, validateBook: validateBook, yearGanzhi: yearGanzhi
   };
 });
