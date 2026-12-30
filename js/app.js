@@ -275,10 +275,17 @@
   };
   // 打字机文本登记表：cpBub/cpNarr 每登记一段，renderComic 末尾按序号回填
   var CP_TEXTS = [];
+  // 格记录表：strip 与电影模式共用同一批格内 HTML，各自包一层 figure
+  var CP_PANELS = [];
   function fs(x) { var s = (Math.round(x * 100) / 100).toFixed(2); return s.slice(-1) === '0' ? s.slice(0, -1) : s; }
-  function cpPanel(id, inner) {
-    return '<figure class="cp" data-pid="' + id + '" style="aspect-ratio:1408/' + CP_H[id] + '">' +
+  function cpFigure(id, inner, attrs, extraCls) {
+    return '<figure class="cp' + (extraCls ? ' ' + extraCls : '') + '" data-pid="' + id + '"' + (attrs ? ' ' + attrs : '') +
+      ' style="aspect-ratio:1408/' + CP_H[id] + '">' +
       '<img class="base" src="assets/comic/' + id + '.png" alt="" loading="lazy">' + inner + '</figure>';
+  }
+  function cpPanel(id, inner, attrs) {
+    CP_PANELS.push({ pid: id, inner: inner, attrs: attrs || '' });
+    return cpFigure(id, inner, attrs, '');
   }
   function cpBub(id, lines) {
     var b = CP_BUB[id], H = CP_H[id], t = CP_TEXTS.length;
@@ -354,7 +361,9 @@
   }
 
   function renderComic(pan, codename) {
+    mvStopClock();
     CP_TEXTS = [];
+    CP_PANELS = [];
     var steps = R.runSteps(pan.pillars);
     var ws = steps[0].result, intent = steps[1].result;
     var ds = R.runDuanshi(pan);
@@ -452,10 +461,10 @@
       '<img class="cp-fx cp-fx-pan cp-fx-panl" src="assets/comic/p09.png" alt="" aria-hidden="true" style="--dy:' + beamDy.toFixed(2) + '%">' +
       '<img class="cp-fx cp-fx-pan cp-fx-panr" src="assets/comic/p09.png" alt="" aria-hidden="true" style="--dy:' + (-beamDy).toFixed(2) + '%">' +
       '<img class="cp-fx cp-fx-beam" src="assets/comic/p09.png" alt="" aria-hidden="true" style="--ang:' + beamAng.toFixed(2) + 'deg">';
-    var p09 = cpPanel('p09', beamFx +
+    out.push(cpPanel('p09', beamFx +
       '<div class="cp-banner"><div class="cp-banner-1">同党 ' + fs(ws.totals['同党']) + ' 分 对 异党 ' + fs(ws.totals['异党']) + ' 分</div>' +
-      '<div class="cp-banner-2">同党占比 ' + pct + '% —— 定档 · ' + esc(ws.band) + '</div></div>');
-    out.push(p09.replace('<figure ', '<figure data-beam-deg="' + beamAng.toFixed(2) + '" data-beam-ratio="' + ratio + '" '));
+      '<div class="cp-banner-2">同党占比 ' + pct + '% —— 定档 · ' + esc(ws.band) + '</div></div>',
+      'data-beam-deg="' + beamAng.toFixed(2) + '" data-beam-ratio="' + ratio + '"'));
     // 10 看财（p12）：台词取断事·看财大白话（整句取舍），第二步意向降为数据牌
     out.push(cpPanel('p12',
       cpNarr('p12', ['看财'], 20) +
@@ -500,12 +509,15 @@
 
     $('comic').innerHTML = out.join('');
     fitComicText($('comic'));
+    buildMovieScenes();
     initComicReader();
+    initMoviePlayer();
+    applyMode();
   }
 
   // ---------- 动态漫画阅读器：逐格推进 / 全集长条 / 减动效 ----------
   var comicAnim = {
-    mode: 'step', reduced: false, panels: [], active: -1,
+    mode: 'movie', reduced: false, panels: [], active: -1,
     typing: false, typeTimer: null, typeTarget: null, observer: null
   };
   function guideEl() { return $('guide'); }
@@ -529,6 +541,11 @@
   function updateProgress() {
     var n = comicAnim.panels.length, a = comicAnim.active;
     var txt, btn = $('btn-next');
+    if (comicAnim.mode === 'movie') {
+      $('comic-progress').textContent = '电影模式 · 全长约 ' + Math.round(MV.total) + ' 秒';
+      if (btn) btn.hidden = true;
+      return;
+    }
     if (comicAnim.mode === 'strip' || comicAnim.reduced) {
       txt = '全集 · 共 ' + n + ' 格';
     } else {
@@ -629,36 +646,30 @@
     comicAnim.panels = Array.prototype.slice.call(document.querySelectorAll('#comic .cp'));
     comicAnim.active = -1;
     $('comic-tools').hidden = false;
-    guideEl().hidden = false;
     guideEl().classList.remove('talking');
     comicAnim.panels.forEach(function (p, i) {
       p.addEventListener('click', function () {
         if (comicAnim.typing && comicAnim.typeTarget === p) finishTyping();
       });
     });
-    applyReaderMode();
+    // 具体进哪种阅读模式由 applyMode 按 comicAnim.mode 分发（默认电影模式）
   }
   // 工具栏与悬浮件（一次性绑定，作用于最近一次渲染）
   (function bindComicTools() {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       comicAnim.reduced = true;
       $('opt-reduce').checked = true;
+      comicAnim.mode = 'step'; // 减动效用户默认自己看，不自动播电影
     }
-    $('mode-step').addEventListener('click', function () {
-      comicAnim.mode = 'step';
-      $('mode-step').classList.add('active');
-      $('mode-strip').classList.remove('active');
-      if (comicAnim.panels.length) applyReaderMode();
-    });
-    $('mode-strip').addEventListener('click', function () {
-      comicAnim.mode = 'strip';
-      $('mode-strip').classList.add('active');
-      $('mode-step').classList.remove('active');
-      if (comicAnim.panels.length) applyReaderMode();
-    });
+    $('mode-movie').disabled = comicAnim.reduced;
+    $('mode-movie').addEventListener('click', function () { setMode('movie'); });
+    $('mode-step').addEventListener('click', function () { setMode('step'); });
+    $('mode-strip').addEventListener('click', function () { setMode('strip'); });
     $('opt-reduce').addEventListener('change', function () {
       comicAnim.reduced = this.checked;
-      if (comicAnim.panels.length) applyReaderMode();
+      $('mode-movie').disabled = comicAnim.reduced;
+      if (comicAnim.reduced && comicAnim.mode === 'movie') { setMode('step'); return; }
+      if (comicAnim.panels.length && comicAnim.mode !== 'movie') applyReaderMode();
       else if (comicAnim.reduced) guideEl().classList.add('still');
       else guideEl().classList.remove('still');
     });
@@ -673,18 +684,362 @@
       scrollTick = true;
       requestAnimationFrame(function () { scrollTick = false; maybeAutoAdvance(); });
     }, { passive: true });
-    // 小衡眨眼：间隔随机 2.6–4.8 秒，闭眼 150 毫秒（减动效时停）
+    // 小衡眨眼：间隔随机 2.6–4.8 秒，闭眼 150 毫秒（减动效时停）；电影徽章与逐格徽章共用
     (function blinkLoop() {
       setTimeout(function () {
-        var g = guideEl();
-        if (g && !g.hidden && !g.classList.contains('still')) {
-          g.classList.add('blink');
-          setTimeout(function () { g.classList.remove('blink'); }, 150);
-        }
+        [guideEl(), $('mv-guide')].forEach(function (g) {
+          if (g && !g.hidden && !g.classList.contains('still')) {
+            g.classList.add('blink');
+            setTimeout(function () { g.classList.remove('blink'); }, 150);
+          }
+        });
         blinkLoop();
       }, 2600 + Math.random() * 2200);
     })();
   })();
+
+  // ---------- 电影模式（第十五节）：点开始自动播放，全程在动 ----------
+  // 单一时钟驱动：场景/镜头/台词/秤/路线全部是影片时间 t 的函数，
+  // 暂停、拖进度、重播都只是改 t，不依赖观察器、不依赖 hover，
+  // 由「开始」按钮的手势启动（移动端自动播放策略只管媒体元素，DOM 动画不受限）。
+  var MV = {
+    scenes: [], total: 0, t: 0, playing: false, ended: false,
+    raf: 0, lastTs: 0, cur: -1, subShown: null, built: false
+  };
+  var MV_NAMES = {
+    p01: '迎客', p02: '四柱摆开', p11: '日主定性', p03: '甲木象', p04: '看旺衰',
+    p05: '同党', p06: '月令', p07: '坐下', p08: '异党', p09: '秤定格',
+    p12: '看财', p13: '姻缘', p14: '大运路线', p10: '收尾'
+  };
+  // 她本人在画里的场次，陪读徽章收小；其余场次她是主讲，徽章放大
+  var MV_GUIDE_MIN = { p01: 1, p11: 1, p12: 1, p13: 1 };
+  // 镜头预设：from -> to（scale / x% / y%），全程缓推拉＋横移。
+  // 幅度经实测截图校准：旁白框贴左缘（left 1.85%），缩放过头会把首字推出画外，
+  // 故旁白场次缩放封顶 1.12 并配合 CSS 里电影旁白右移 4.6%，横移方向避开贴边文本。
+  var MV_CAM = {
+    p01: [1.05, 1.12, 0.8, -0.8, 0.2, -1.0],
+    p02: [1.07, 1.14, 1.8, -1.6, 0, -0.5],
+    p11: [1.05, 1.12, 1.2, -0.8, -0.3, -1.2],
+    p03: [1.05, 1.12, 1.0, -0.4, 0, -0.8],
+    p04: [1.04, 1.11, 0.8, -0.8, 0.4, -0.8],
+    p05: [1.06, 1.13, 1.6, -1.2, 0, -0.4],
+    p06: [1.05, 1.12, 1.2, -0.2, 0, -1.0],
+    p07: [1.05, 1.12, 1.2, -0.4, 0, -0.8],
+    p08: [1.06, 1.13, -1.6, 0.4, 0, -0.5],
+    p09: [1.04, 1.12, 0.4, -1.2, 0.5, -0.7],
+    p12: [1.05, 1.12, 0.6, -1.0, 0, -1.0],
+    p13: [1.05, 1.12, 1.4, 0.0, 0, -1.0],
+    p14: [1.05, 1.12, 1.2, -1.0, 0, -0.6],
+    p10: [1.05, 1.12, -0.8, 0.8, 0, -0.8]
+  };
+  function mvCamFor(pid, idx) {
+    if (MV_CAM[pid]) return MV_CAM[pid];
+    return idx % 2 ? [1.05, 1.12, 1.4, -1.0, 0, -0.8] : [1.05, 1.12, -1.0, 1.0, 0, -0.8];
+  }
+  function mvClamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function mvSmooth(p) { return p * p * (3 - 2 * p); }
+  // 回摆缓动：冲过头再回稳，p=1 时精确等于 1（秤的终点必须是引擎现算值）
+  function mvBackOut(p) {
+    var c = 1.35, q = p - 1;
+    return 1 + (c + 1) * q * q * q + c * q * q;
+  }
+  function mvFmt(sec) {
+    sec = Math.max(0, Math.round(sec));
+    return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+  }
+
+  function buildMovieScenes() {
+    var wrap = $('mv-scenes');
+    wrap.innerHTML = CP_PANELS.map(function (rec) {
+      return '<div class="mv-scene" data-pid="' + rec.pid + '">' +
+        cpFigure(rec.pid, rec.inner, rec.attrs, 'mv-fig') + '</div>';
+    }).join('');
+    // 路线格加一颗沿线旅行的光点（只长在电影树上，不动长条版）
+    var route = wrap.querySelector('[data-pid="p14"] .cp-route');
+    if (route) {
+      var l = document.createElement('span');
+      l.className = 'cp-route-light';
+      route.appendChild(l);
+    }
+    // 卷轴格加左右两扇揭盖（开场横向揭开，只长在电影树上）
+    var fig2 = wrap.querySelector('[data-pid="p02"] .mv-fig');
+    if (fig2) fig2.insertAdjacentHTML('beforeend', '<div class="mv-wipe l"></div><div class="mv-wipe r"></div>');
+    fitComicText(wrap);
+    buildMovieTimeline();
+  }
+
+  function buildMovieTimeline() {
+    MV.scenes = []; MV.total = 0; MV.t = 0; MV.ended = false; MV.cur = -1; MV.subShown = null;
+    document.querySelectorAll('#mv-scenes .mv-scene').forEach(function (sc) {
+      var pid = sc.getAttribute('data-pid');
+      var fig = sc.querySelector('.mv-fig');
+      var cues = [];
+      fig.querySelectorAll('[data-t]').forEach(function (el) {
+        var txt = CP_TEXTS[+el.getAttribute('data-t')].lines.join('');
+        cues.push({ text: txt, target: el.closest('.cp-bub, .cp-narr') || el, start: 0, dur: 0 });
+      });
+      if (!cues.length) { // 秤格没有气泡登记，台词取横幅原文
+        var b = fig.querySelector('.cp-banner') || fig.querySelector('.cp-end');
+        if (b) cues.push({ text: b.textContent.replace(/\s+/g, ' ').trim(), target: b, start: 0, dur: 0, banner: true });
+      }
+      var sum = 0;
+      cues.forEach(function (c) {
+        c.dur = mvClamp(1.1 + c.text.length * 0.14, 1.9, 6.5);
+        sum += c.dur;
+      });
+      var dur = mvClamp(sum + 1.2, 5.6, 10.5); // 每场至少 5.6 秒，帧差取样 1/3/5 秒都落在场内
+      var acc = 0.35;
+      cues.forEach(function (c) { c.start = acc; acc += c.dur + 0.15; });
+      var beam = null;
+      if (pid === 'p09') {
+        var ang = parseFloat(fig.getAttribute('data-beam-deg') || '0');
+        beam = {
+          ang: ang,
+          dy: -Math.sin(ang * Math.PI / 180) * 68.0, // 与长条版同公式：左盘竖移 %格高，右盘取反
+          beamEl: fig.querySelector('.cp-fx-beam'),
+          panL: fig.querySelector('.cp-fx-panl'),
+          panR: fig.querySelector('.cp-fx-panr')
+        };
+      }
+      MV.scenes.push({
+        pid: pid, el: sc, fig: fig, start: MV.total, dur: dur, cues: cues,
+        cam: mvCamFor(pid, MV.scenes.length), beam: beam,
+        barFills: Array.prototype.slice.call(fig.querySelectorAll('.cp-bar-fill')),
+        tiles: Array.prototype.slice.call(fig.querySelectorAll('.cp-tile')),
+        plabs: Array.prototype.slice.call(fig.querySelectorAll('.cp-plab')),
+        chips: Array.prototype.slice.call(fig.querySelectorAll('.cp-chip')),
+        signs: Array.prototype.slice.call(fig.querySelectorAll('.cp-sign, .cp-lu')),
+        banner: fig.querySelector('.cp-banner'),
+        ends: Array.prototype.slice.call(fig.querySelectorAll('.cp-end, .cp-free')),
+        stations: Array.prototype.slice.call(fig.querySelectorAll('.cp-station')),
+        routeLight: fig.querySelector('.cp-route-light'),
+        wipes: Array.prototype.slice.call(fig.querySelectorAll('.mv-wipe'))
+      });
+      MV.total += dur;
+    });
+    MV.built = true;
+    $('mv-time').textContent = '0:00 / ' + mvFmt(MV.total);
+  }
+
+  // 单场内部动效：全部由场内本地时间 lt 决定（无状态，暂停/拖进度都准）
+  function mvSceneFx(s, lt) {
+    s.cues.forEach(function (c) {
+      if (c.banner) return;
+      c.target.classList.toggle('pop', lt >= c.start);
+    });
+    if (s.banner) s.banner.classList.toggle('on', lt >= 0.5);
+    s.tiles.forEach(function (el, i) { el.classList.toggle('on', lt >= 0.3 + i * 0.35); });
+    s.plabs.forEach(function (el, i) { el.classList.toggle('on', lt >= 0.55 + i * 0.35); });
+    s.chips.forEach(function (el) { el.classList.toggle('on', lt >= 0.6); });
+    s.signs.forEach(function (el) { el.classList.toggle('on', lt >= 0.6); });
+    s.ends.forEach(function (el) { el.classList.toggle('on', lt >= 0.9); });
+    if (s.barFills.length) {
+      var bp = mvSmooth(mvClamp((lt - 0.4) / 1.7, 0, 1));
+      s.barFills.forEach(function (f) { f.style.transform = 'scaleX(' + bp.toFixed(4) + ')'; });
+    }
+    if (s.beam) {
+      var p = mvClamp((lt - 0.5) / 2.3, 0, 1);
+      var k = mvBackOut(p); // p=1 时 k 恒为 1：终点角度/竖移与引擎现算值分毫不差
+      if (s.beam.beamEl) s.beam.beamEl.style.transform = 'rotate(' + (s.beam.ang * k).toFixed(3) + 'deg)';
+      if (s.beam.panL) s.beam.panL.style.transform = 'translateY(' + (s.beam.dy * k).toFixed(3) + '%)';
+      if (s.beam.panR) s.beam.panR.style.transform = 'translateY(' + (-s.beam.dy * k).toFixed(3) + '%)';
+    }
+    if (s.stations.length) {
+      s.stations.forEach(function (st, i) { st.classList.toggle('on', lt >= 0.5 + i * 0.55); });
+      if (s.routeLight) {
+        var rp = mvClamp((lt - 0.5) / 2.9, 0, 1);
+        s.routeLight.style.left = (7 + 86 * rp).toFixed(2) + '%';
+        s.routeLight.style.opacity = rp > 0 && rp < 1 ? '1' : '0';
+      }
+    }
+    if (s.wipes.length) {
+      var w = mvClamp(lt / 0.95, 0, 1), we = 1 - Math.pow(1 - w, 3);
+      s.wipes[0].style.transform = 'translateX(' + (-we * 106).toFixed(2) + '%)';
+      if (s.wipes[1]) s.wipes[1].style.transform = 'translateX(' + (we * 106).toFixed(2) + '%)';
+    }
+  }
+
+  function mvRender(t) {
+    if (!MV.scenes.length) return;
+    var i = MV.scenes.length - 1;
+    while (i > 0 && MV.scenes[i].start > t) i--;
+    MV.scenes.forEach(function (s, k) {
+      var lt = t - s.start;
+      var fadeIn = (k > 0 && lt > -0.55 && lt < 0) ? (lt + 0.55) / 0.55 : 0;
+      var active = lt >= 0 && lt <= s.dur;
+      var vis = active || fadeIn > 0;
+      s.el.style.display = vis ? 'flex' : 'none';
+      if (!vis) return;
+      s.el.style.opacity = active ? '1' : fadeIn.toFixed(3);
+      s.el.style.zIndex = k + 1;
+      var p = mvClamp(lt / s.dur, 0, 1), e = mvSmooth(p), c = s.cam;
+      var sx = c[2] + (c[3] - c[2]) * e + Math.sin(t * 0.6 + k * 1.3) * 0.28;
+      var sy = c[4] + (c[5] - c[4]) * e + Math.cos(t * 0.5 + k * 1.7) * 0.22;
+      var ss = c[0] + (c[1] - c[0]) * e;
+      s.fig.style.transform = 'translate(' + sx.toFixed(2) + '%, ' + sy.toFixed(2) + '%) scale(' + ss.toFixed(3) + ')';
+      if (lt >= -0.55) mvSceneFx(s, Math.max(0, lt));
+    });
+    // 场名牌
+    if (i !== MV.cur) {
+      MV.cur = i;
+      var curPid = MV.scenes[i].pid;
+      $('mv-title').textContent = '第 ' + (i + 1) + ' 场 · ' + (MV_NAMES[curPid] || '');
+      var gEl = $('mv-guide');
+      gEl.classList.toggle('min', !!MV_GUIDE_MIN[curPid] || curPid === 'p09');
+      // 秤格横幅横贯右半幅，陪读徽章在该场半透明让位，横幅原文另有字幕条全量给出
+      gEl.style.opacity = curPid === 'p09' ? '0.45' : '';
+    }
+    // 字幕：当前场当前句，逐字上屏；说话时小衡嘴动
+    var s = MV.scenes[i], lt = t - s.start, cue = null;
+    s.cues.forEach(function (c) { if (lt >= c.start && lt < c.start + c.dur) cue = c; });
+    var talking = false, txt = '';
+    if (cue) {
+      var typeDur = Math.min(cue.dur * 0.62, 0.3 + cue.text.length * 0.05);
+      var n = Math.floor(cue.text.length * mvClamp((lt - cue.start) / typeDur, 0, 1));
+      txt = cue.text.slice(0, n);
+      talking = n < cue.text.length;
+    }
+    if (txt !== MV.subShown) {
+      MV.subShown = txt;
+      $('mv-sub-text').textContent = txt;
+    }
+    $('mv-guide').classList.toggle('talking', talking);
+    // 进度与金线生长（金线总长随全片进度描完）
+    $('mv-progress-fill').style.width = (MV.total ? (t / MV.total * 100) : 0).toFixed(2) + '%';
+    $('mv-time').textContent = mvFmt(t) + ' / ' + mvFmt(MV.total);
+    var gp = $('mv-goldpath');
+    if (gp) gp.style.strokeDashoffset = (100 * (1 - (MV.total ? t / MV.total : 0))).toFixed(2);
+  }
+
+  function mvLoop(ts) {
+    if (!MV.playing) return;
+    var dt = Math.min(0.1, (ts - MV.lastTs) / 1000);
+    MV.lastTs = ts;
+    MV.t += dt;
+    if (MV.t >= MV.total) {
+      MV.t = MV.total;
+      mvRender(MV.t);
+      mvFinish();
+      return;
+    }
+    mvRender(MV.t);
+    MV.raf = requestAnimationFrame(mvLoop);
+  }
+  function mvPlay() {
+    if (!MV.built) return;
+    if (MV.ended || MV.t >= MV.total) {
+      MV.t = 0; MV.ended = false;
+      $('mv-endcard').hidden = true;
+    }
+    MV.playing = true;
+    $('mv-stage').classList.remove('mv-paused');
+    $('mv-play').textContent = '暂停';
+    var g = $('mv-guide');
+    g.classList.remove('enter');
+    if (MV.t === 0) { void g.offsetWidth; g.classList.add('enter'); } // 开场入场走位
+    MV.lastTs = performance.now();
+    cancelAnimationFrame(MV.raf);
+    MV.raf = requestAnimationFrame(mvLoop);
+  }
+  function mvPause() {
+    MV.playing = false;
+    cancelAnimationFrame(MV.raf);
+    $('mv-stage').classList.add('mv-paused');
+    $('mv-guide').classList.remove('talking');
+    if (!MV.ended) $('mv-play').textContent = '继续';
+  }
+  function mvFinish() {
+    MV.playing = false;
+    MV.ended = true;
+    cancelAnimationFrame(MV.raf);
+    $('mv-guide').classList.remove('talking');
+    $('mv-endcard').hidden = false;
+    $('mv-play').textContent = '重播';
+  }
+  function mvStopClock() {
+    MV.playing = false;
+    cancelAnimationFrame(MV.raf);
+  }
+  function mvSeek(t) {
+    MV.t = mvClamp(t, 0, MV.total);
+    if (MV.t < MV.total) {
+      MV.ended = false;
+      $('mv-endcard').hidden = true;
+      if (!MV.playing) $('mv-play').textContent = '继续';
+    }
+    mvRender(MV.t);
+  }
+  function initMoviePlayer() {
+    mvRender(0);
+    $('mv-play').textContent = '暂停';
+    $('mv-endcard').hidden = true;
+  }
+  (function bindMovieControls() {
+    $('mv-play').addEventListener('click', function () {
+      if (MV.playing) mvPause(); else mvPlay();
+    });
+    $('mv-replay').addEventListener('click', function () {
+      MV.t = 0; MV.ended = false;
+      $('mv-endcard').hidden = true;
+      mvPlay();
+    });
+    $('mv-replay2').addEventListener('click', function () {
+      MV.t = 0; MV.ended = false;
+      $('mv-endcard').hidden = true;
+      mvPlay();
+    });
+    $('mv-open-detail').addEventListener('click', function () {
+      $('detail-fold').open = true;
+      $('detail-fold').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('mv-progress').addEventListener('click', function (ev) {
+      var r = this.getBoundingClientRect();
+      if (r.width > 0) mvSeek((ev.clientX - r.left) / r.width * MV.total);
+    });
+  })();
+  // 测试钩子：供 tools/test_movie.py 定位每场与逐帧取样（对用户不可见，无行为影响）
+  window.__movie = {
+    get t() { return MV.t; },
+    get total() { return MV.total; },
+    get playing() { return MV.playing; },
+    get ended() { return MV.ended; },
+    scenes: function () { return MV.scenes.map(function (s) { return { pid: s.pid, start: s.start, dur: s.dur }; }); },
+    seek: function (t) { mvSeek(t); },
+    play: function () { mvPlay(); },
+    pause: function () { mvPause(); }
+  };
+
+  // 阅读模式分发：电影（默认自动播） / 逐格 / 长条
+  function setMode(m) {
+    if (m === 'movie' && comicAnim.reduced) m = 'step';
+    comicAnim.mode = m;
+    ['movie', 'step', 'strip'].forEach(function (k) {
+      $('mode-' + k).classList.toggle('active', k === m);
+    });
+    var movie = m === 'movie';
+    $('movie-sec').hidden = !movie || !CP_PANELS.length;
+    $('comic').style.display = movie ? 'none' : '';
+    guideEl().hidden = movie || !comicAnim.panels.length;
+    if (movie) {
+      mvStopClock();
+      MV.t = 0; MV.ended = false;
+      $('mv-endcard').hidden = true;
+      fitComicText($('mv-scenes'));
+      mvRender(0);
+      if (!comicAnim.reduced) mvPlay();
+      else $('mv-play').textContent = '播放';
+      $('comic-progress').textContent = '电影模式 · 全长约 ' + Math.round(MV.total) + ' 秒';
+    } else {
+      mvPause();
+      guideEl().hidden = !comicAnim.panels.length;
+      if (comicAnim.panels.length) applyReaderMode();
+    }
+    updateProgress();
+  }
+  function applyMode() {
+    if (!CP_PANELS.length) return;
+    setMode(comicAnim.mode);
+  }
 
   function mdToHtml(md) {
     var lines = md.split('\n'), html = '', inList = false;
