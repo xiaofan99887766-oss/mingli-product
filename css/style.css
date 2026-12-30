@@ -620,8 +620,202 @@ table.ledger td.same { color: var(--gold-light); }
 .detail-body { padding: 0 14px 4px; }
 .detail-body .card:first-child { margin-top: 4px; }
 
+/* ---------- 电影模式（第十五节）：自动播放的播放器 ---------- */
+.movie-sec { margin: 22px 0 6px; }
+.mv-player { max-width: 760px; margin: 0 auto; }
+.mv-stage {
+  position: relative; aspect-ratio: 8 / 5; overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #181527 0%, #0d0c14 55%, #08070e 100%);
+  border: 1.5px solid rgba(201, 162, 39, 0.65);
+  outline: 1px solid rgba(201, 162, 39, 0.3); outline-offset: 3px;
+}
+/* 环境层：云漂移＋星闪烁（全程不停）；金线生长由 JS 按影片进度描 */
+.mv-ambient { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.mv-cloud {
+  position: absolute; width: 72%; height: 46%; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(216, 178, 106, 0.13) 0%, rgba(216, 178, 106, 0.05) 45%, transparent 70%);
+  filter: blur(14px);
+}
+.mv-cloud.a { left: -18%; bottom: -14%; animation: mvDriftA 23s ease-in-out infinite alternate; }
+.mv-cloud.b { right: -14%; top: -12%; animation: mvDriftB 31s ease-in-out infinite alternate; }
+@keyframes mvDriftA { from { transform: translateX(0) translateY(0); } to { transform: translateX(16%) translateY(-7%); } }
+@keyframes mvDriftB { from { transform: translateX(0) translateY(0); } to { transform: translateX(-13%) translateY(8%); } }
+.mv-stars {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 22%, rgba(255, 233, 168, 0.95) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 27% 64%, rgba(255, 233, 168, 0.8) 50%, transparent 51%),
+    radial-gradient(1.8px 1.8px at 43% 14%, rgba(255, 233, 168, 0.9) 50%, transparent 51%),
+    radial-gradient(1.1px 1.1px at 58% 78%, rgba(255, 233, 168, 0.75) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 71% 30%, rgba(255, 233, 168, 0.95) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 84% 58%, rgba(255, 233, 168, 0.8) 50%, transparent 51%),
+    radial-gradient(1.7px 1.7px at 93% 16%, rgba(255, 233, 168, 0.9) 50%, transparent 51%),
+    radial-gradient(1.1px 1.1px at 6% 82%, rgba(255, 233, 168, 0.7) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 36% 88%, rgba(255, 233, 168, 0.8) 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 64% 8%, rgba(255, 233, 168, 0.85) 50%, transparent 51%);
+  animation: mvTwinkle 2.8s ease-in-out infinite alternate;
+}
+@keyframes mvTwinkle { from { opacity: 0.3; } to { opacity: 0.85; } }
+.mv-goldline { position: absolute; left: 0; right: 0; bottom: 1.5%; width: 100%; height: 9%; opacity: 0.55; }
+.mv-goldline path { stroke-dasharray: 100; stroke-dashoffset: 100; }
+/* 暂停即全场冻结（含 CSS 环境动画） */
+.mv-stage.mv-paused .mv-ambient *, .mv-stage.mv-paused .mv-guide-frame,
+.mv-stage.mv-paused .mv-guide-img { animation-play-state: paused !important; }
+/* 场景层：绝对叠放，当前场由 JS 时钟控制显隐/透明度/镜头 */
+.mv-scenes { position: absolute; inset: 0; z-index: 1; }
+.mv-scene {
+  position: absolute; inset: 0; display: none;
+  align-items: center; justify-content: center;
+}
+.mv-fig { transition: none !important; flex: none; }
+/* 电影旁白右移：旁白框原本贴左缘（1.85%），镜头推近时首字会被推出画外，电影里右移让位 */
+.mv-fig .cp-narr { left: 4.6%; }
+/* 电影格内元素：未到点先藏，JS 打 .pop/.on 才出（长条版规则不受影响） */
+.mv-fig .cp-bub, .mv-fig .cp-narr {
+  opacity: 0; transform: scale(0.62) translateY(8px);
+}
+.mv-fig .cp-bub.pop, .mv-fig .cp-narr.pop {
+  opacity: 1; transform: scale(1) translateY(0);
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.2, 1.45, 0.4, 1);
+}
+.mv-fig .cp-tile { opacity: 0; transform: rotate(-16deg) scale(0.3); }
+.mv-fig .cp-tile.on {
+  opacity: 1; transform: rotate(-16deg) scale(1);
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.mv-fig .cp-plab, .mv-fig .cp-chip, .mv-fig .cp-sign, .mv-fig .cp-lu,
+.mv-fig .cp-banner, .mv-fig .cp-end, .mv-fig .cp-free { opacity: 0; }
+.mv-fig .cp-plab.on, .mv-fig .cp-chip.on, .mv-fig .cp-sign.on, .mv-fig .cp-lu.on,
+.mv-fig .cp-banner.on, .mv-fig .cp-end.on, .mv-fig .cp-free.on {
+  opacity: 1; transition: opacity 0.45s ease;
+}
+.mv-fig .cp-bar-fill { transition: none !important; }
+.mv-fig .cp-fx-beam, .mv-fig .cp-fx-pan { transition: none !important; }
+.mv-fig .cp-station .dot::after { transition: none; }
+.mv-fig .cp-station.on .dot::after { opacity: 1; }
+.cp-route-light {
+  position: absolute; z-index: 2; top: 2.55cqw; width: 3.4cqw; height: 3.4cqw;
+  min-width: 12px; min-height: 12px; border-radius: 50%;
+  transform: translate(-50%, -38%);
+  background: radial-gradient(circle, #fff3c4 0%, #ffd968 45%, rgba(255, 217, 104, 0) 72%);
+  opacity: 0; pointer-events: none;
+}
+/* 卷轴揭盖：两扇墨盖开场横向揭开（JS 按场内时间驱动 transform） */
+.mv-wipe {
+  position: absolute; top: 0; bottom: 0; width: 52%; z-index: 4; pointer-events: none;
+  background: linear-gradient(105deg, #12101d 0%, #1a1728 55%, #12101d 100%);
+}
+.mv-wipe.l { left: 0; border-right: 2px solid rgba(201, 162, 39, 0.8); }
+.mv-wipe.r { right: 0; border-left: 2px solid rgba(201, 162, 39, 0.8); }
+/* 场名牌 */
+.mv-title {
+  position: absolute; left: 10px; top: 10px; z-index: 6;
+  padding: 4px 10px; border: 1.5px solid rgba(201, 162, 39, 0.75); border-radius: 6px;
+  background: rgba(14, 13, 22, 0.85); color: #e8c97a;
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  font-size: 15px; letter-spacing: 2px;
+}
+/* 小衡陪读：电影里是主讲——大幅在场，入场走位＋持续呼吸摆动＋说话嘴动＋眨眼 */
+.mv-guide {
+  position: absolute; right: 2.2%; bottom: 3%; z-index: 5;
+  width: 30%; text-align: center; pointer-events: none;
+  transition: width 0.5s ease, opacity 0.5s ease;
+}
+.mv-guide.min { width: 16.5%; opacity: 0.94; }
+.mv-guide.enter { animation: mvGuideIn 0.95s cubic-bezier(0.2, 1.25, 0.4, 1) both; }
+@keyframes mvGuideIn {
+  from { transform: translateX(72%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.mv-guide-frame {
+  position: relative; aspect-ratio: 355 / 444; overflow: hidden;
+  border: 2px solid #c9a227; border-radius: 10px;
+  outline: 1px solid rgba(201, 162, 39, 0.45); outline-offset: 3px;
+  background: #0d0c14;
+  animation: mvGuideSway 3.8s ease-in-out infinite; transform-origin: 50% 100%;
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.6), 0 0 22px rgba(201, 162, 39, 0.14);
+}
+@keyframes mvGuideSway { 0%, 100% { transform: rotate(-1.7deg) translateY(0); } 50% { transform: rotate(1.7deg) translateY(-1.4%); } }
+.mv-guide-img {
+  width: 100%; height: 100%; display: block; object-fit: cover;
+  animation: mvGuideBreathe 3.1s ease-in-out infinite;
+}
+@keyframes mvGuideBreathe { 0%, 100% { transform: scale(1.04) translateY(0); } 50% { transform: scale(1.1) translateY(-2.2%); } }
+.mv-guide .guide-lid {
+  position: absolute; width: 13.5%; height: 6.4%;
+  background: url(../assets/comic/guide_lid.png) center / 100% 100% no-repeat;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  transform: scaleY(0); transform-origin: 50% 0; transition: transform 0.09s ease-in;
+}
+.mv-guide .guide-lid.l { left: 26.3%; top: 43.8%; }
+.mv-guide .guide-lid.r { left: 50.1%; top: 43.3%; }
+.mv-guide.blink .guide-lid { transform: scaleY(1); }
+.mv-guide .guide-mouth {
+  position: absolute; left: 44.4%; top: 55.2%; width: 8.6%; height: 3.6%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, #a05a48 0%, #6e3527 62%, rgba(110, 53, 39, 0) 80%);
+  opacity: 0; transform: scaleY(0.3);
+}
+.mv-guide.talking .guide-mouth { opacity: 0.92; animation: mouthTalk 0.3s ease-in-out infinite alternate; }
+.mv-guide-name {
+  margin-top: 6px; color: #e8c97a; letter-spacing: 4px; font-size: 14px;
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+/* 结尾帧 */
+.mv-endcard {
+  position: absolute; inset: 0; z-index: 8;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  background: rgba(9, 8, 15, 0.84);
+}
+.mv-endcard[hidden] { display: none; }
+.mv-end-t {
+  margin: 0; color: #e8c97a; font-size: 30px; letter-spacing: 10px;
+  font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
+}
+.mv-end-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+/* 字幕条：电影字幕式，逐字上屏 */
+.mv-sub {
+  min-height: 52px; margin-top: 10px; padding: 8px 14px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(14, 13, 22, 0.92);
+  border: 1px solid rgba(201, 162, 39, 0.4); border-left: 3px solid #c9a227;
+  color: #f5eedc; text-align: center;
+  font-size: 16.5px; line-height: 1.5; letter-spacing: 0.5px;
+  font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+/* 播放器控制条 */
+.mv-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.mv-btn {
+  cursor: pointer; flex: none; padding: 8px 16px;
+  background: rgba(14, 13, 22, 0.85); color: #e8c97a;
+  border: 1.5px solid rgba(201, 162, 39, 0.65); border-radius: 6px;
+  font-size: 14.5px; letter-spacing: 2px;
+  font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.mv-btn:active { background: #c9a227; color: #14121a; }
+.mv-progress {
+  flex: 1; height: 12px; border-radius: 6px; cursor: pointer;
+  background: #221f16; border: 1px solid rgba(201, 162, 39, 0.35);
+  overflow: hidden;
+}
+.mv-progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #8a6d14, #c9a227 60%, #ffd968);
+  box-shadow: 2px 0 8px rgba(255, 217, 104, 0.55);
+}
+.mv-time { flex: none; color: #a99f8a; font-size: 13px; letter-spacing: 1px; min-width: 86px; text-align: center; }
+@media (max-width: 480px) {
+  .mv-guide { width: 31%; }
+  .mv-guide.min { width: 17%; }
+  .mv-sub { font-size: 15.5px; min-height: 48px; }
+  .mv-time { min-width: 74px; font-size: 12px; }
+  .mv-btn { padding: 8px 12px; }
+}
+
 @media print {
-  .comic-sec, .detail-fold > summary, .adv, .guide, .next-panel { display: none !important; }
+  .comic-sec, .movie-sec, .detail-fold > summary, .adv, .guide, .next-panel { display: none !important; }
   .detail-fold { border: none; background: #fff; margin: 0; }
   .detail-body { padding: 0; }
 }
