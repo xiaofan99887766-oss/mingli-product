@@ -5,10 +5,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230d0c14'/%3E%3Cpath d='M32 8 L56 32 L32 56 L8 32 Z' fill='none' stroke='%23c9a227' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23c9a227'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>天机 · 八字命书（测试期间免费）</title>
-<meta name="description" content="填好出生时间，点开始，小衡带你一格一格看完自己的命盘。测试期间免费。">
+<meta name="description" content="天机 · 一人一盘，讲透一生。填好出生时间，点开始，星衡带你一格一格看完自己的命盘。测试期间免费。">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<script src="js/gate.js"></script>
 <div class="page-frame">
   <span class="fc fc-tl" aria-hidden="true"></span>
   <span class="fc fc-tr" aria-hidden="true"></span>
@@ -23,6 +24,61 @@
   </header>
 
   <main>
+    <section class="gate-sec" id="gate-sec" hidden aria-label="注册与登录">
+      <div class="gate-card">
+        <div class="inv-seal" aria-hidden="true">天机</div>
+        <h2 class="gate-title">一人一盘，讲透一生</h2>
+        <p class="gate-intro">填好出生时间，星衡陪你看一场自己的命：排盘电影一格一格讲，
+          综合命书加五分册，事业、婚姻、财运、六亲、子女、健康、学历，件件有断、有据、有年份。
+          断语不套模板，一人一盘，讲透一生。</p>
+        <div class="gate-poster">
+          <img src="assets/comic/xiaoheng-face-bright.webp" alt="星衡" width="72" height="90">
+          <p>星衡讲盘 · 注册后开启你的命盘</p>
+        </div>
+
+        <div id="gate-checking" hidden>
+          <p class="gate-note">正在确认登录状态…</p>
+        </div>
+
+        <div id="gate-soon" hidden>
+          <p class="gate-note">注册通道准备中</p>
+          <label class="gate-lab" for="gate-email-soon">邮箱</label>
+          <input id="gate-email-soon" type="email" placeholder="you@example.com" disabled>
+          <button type="button" class="btn-main gate-go" disabled>注册 / 登录</button>
+          <p class="gate-fine">注册服务正在开通，稍后再来。开通后用邮箱链接登录，不用记密码；
+            第一次注册要填邀请码，没有邀请码，找已经注册的朋友要一个。</p>
+        </div>
+
+        <div id="gate-auth" hidden>
+          <label class="gate-lab" for="gate-email">邮箱（注册 / 登录）</label>
+          <input id="gate-email" type="email" autocomplete="email" placeholder="you@example.com">
+          <label class="gate-lab" for="gate-reg-code">邀请码（第一次注册必填，已注册的留空）</label>
+          <input id="gate-reg-code" type="text" maxlength="16" autocomplete="off" placeholder="如 AB3D5FGH">
+          <button type="button" class="btn-main gate-go" id="gate-send">发送登录邮件</button>
+          <p class="gate-fine">点发送后，邮箱会收到一封登录邮件，点邮件里的链接回到本站，
+            登录和注册一起完成。邀请码在发邮件之前先验：无码、错码，邮件发不出去。</p>
+        </div>
+
+        <div id="gate-sent" hidden>
+          <p class="gate-note">登录邮件已发出</p>
+          <p class="gate-fine">邮件发到 <b id="gate-sent-to"></b>。去邮箱点里面的链接，
+            回到本站就登录好了，注册自动完成。没收到先看垃圾箱，链接 1 小时内有效。</p>
+          <button type="button" class="auth-link" id="gate-resend">换个邮箱 / 重新发送</button>
+        </div>
+
+        <div id="gate-invite" hidden>
+          <p class="gate-note">就差一步：填邀请码，凭码完成注册</p>
+          <label class="gate-lab" for="gate-inv">邀请码</label>
+          <input id="gate-inv" type="text" maxlength="16" autocomplete="off" placeholder="如 AB3D5FGH">
+          <button type="button" class="btn-main gate-go" id="gate-redeem">凭码完成注册</button>
+          <p class="gate-fine">邀请码来自已经注册的朋友（每人都有自己的码），
+            或天机首批发放的种子码。填错了不会注册成功，核对后再点。</p>
+        </div>
+
+        <p class="gate-msg" id="gate-msg" hidden></p>
+      </div>
+    </section>
+
     <section class="card form-card scroll-card" aria-label="排盘输入">
       <div class="scroll-band" aria-hidden="true"><span class="band-diamond"></span></div>
       <h2 class="card-title">填出生信息</h2>
@@ -121,7 +177,7 @@
         </button>
         <button type="button" class="entry-tile" data-go="qa" id="entry-qa">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.8h16V16H9.6L4 19.8z"/><path d="M12 8.2l1.1 2.2 2.2 1.1-2.2 1.1L12 14.8l-1.1-2.2-2.2-1.1 2.2-1.1z"/></svg>
-          <span>问小衡</span>
+          <span>问星衡</span>
         </button>
         <button type="button" class="entry-tile" data-go="history">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.2V12l3.4 2.1"/></svg>
@@ -159,15 +215,6 @@
               <div class="mv-fx-scroll"><i class="l"></i><i class="r"></i></div>
             </div>
             <div class="mv-title" id="mv-title" aria-hidden="true"></div>
-            <div class="mv-guide" id="mv-guide" aria-hidden="true">
-              <div class="mv-guide-frame">
-                <img class="mv-guide-img" src="assets/comic/guide_face.png" alt="">
-                <span class="guide-lid l"></span>
-                <span class="guide-lid r"></span>
-                <span class="guide-mouth"></span>
-              </div>
-              <div class="mv-guide-name">小 衡</div>
-            </div>
             <div class="mv-endcard" id="mv-endcard" hidden>
               <div class="seal mv-end-seal" aria-hidden="true">天机</div>
               <p class="mv-end-t">天 机</p>
@@ -184,11 +231,12 @@
             <div class="mv-progress" id="mv-progress" role="slider" aria-label="播放进度"><div class="mv-progress-fill" id="mv-progress-fill"></div></div>
             <span class="mv-time" id="mv-time">0:00 / 0:00</span>
             <button type="button" class="mv-btn" id="mv-replay">重播</button>
+            <button type="button" class="mv-btn" id="mv-mute" aria-pressed="false">静音</button>
           </div>
         </div>
       </section>
 
-      <section class="comic-sec" id="comic-sec" aria-label="小衡讲盘">
+      <section class="comic-sec" id="comic-sec" aria-label="星衡讲盘">
         <div class="comic-tools" id="comic-tools" hidden>
           <div class="ct-modes" role="group" aria-label="阅读方式">
             <button type="button" class="ct-btn active" id="mode-movie">电影模式</button>
@@ -208,7 +256,7 @@
           <span class="guide-lid r"></span>
           <span class="guide-mouth"></span>
         </div>
-        <div class="guide-name">小 衡</div>
+        <div class="guide-name">星 衡</div>
       </div>
       <button type="button" class="next-panel" id="btn-next" hidden>下一格<span class="np-count" id="next-count"></span></button>
 
@@ -388,9 +436,14 @@
         </div>
       </details>
 
-      <section class="card wenda-sec" id="wenda-sec" aria-label="问小衡">
-        <h2 class="card-title">问小衡</h2>
-        <p class="meta-line">想问什么，点一题，小衡用你这张盘当场算给你听。断语和依据都摆出来，算一条是一条；没学会的题，就明说没学会。免费随便问，问多少次都行。</p>
+      <section class="card wenda-sec" id="wenda-sec" aria-label="问星衡">
+        <div class="wenda-head">
+          <img class="wenda-face" src="assets/comic/guide_face.png" alt="星衡">
+          <div class="wenda-head-t">
+            <h2 class="card-title">问星衡</h2>
+            <p class="meta-line">想问什么，点一题，星衡用你这张盘当场算给你听。断语和依据都摆出来，算一条是一条；没学会的题，就明说没学会。免费随便问，问多少次都行。</p>
+          </div>
+        </div>
         <div class="wenda-groups" id="wenda-groups"></div>
         <div class="wenda-answer" id="wenda-answer" hidden>
           <p class="wenda-q" id="wenda-q"></p>
@@ -403,6 +456,7 @@
   </main>
 
   <footer class="site-foot">
+    <p class="foot-brand">天机 · 一人一盘，讲透一生</p>
     <p>测试期间免费 · 本站不设购买入口</p>
     <p>出生信息只在本机计算；只有你登录并点了保存，才会存进你自己的账号。健康内容是命理对应说法，不是医学诊断。</p>
   </footer>
@@ -417,6 +471,8 @@
 <script src="js/config.js"></script>
 <script src="js/vendor/supabase.min.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/invite.js"></script>
 <script src="js/facade.js"></script>
 </body>
 </html>
