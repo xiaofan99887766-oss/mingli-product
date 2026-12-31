@@ -290,9 +290,17 @@
     return L;
   }
 
+  // 出处张号与实现口径只存后台 meta，不进给客户看的正文（2026-12-31 用户定：直接说答案、说依据）
+  function scrubOut(text) {
+    return text
+      .replace(/（[^）]*第[0-9、，,·・\-–—~～\s]+张[^）]*）/g, '')
+      .replace(/（实现口径：[^）]*）/g, '')
+      .replace(/（实现口径）/g, '');
+  }
+
   function generate(pan, codename, opts) {
     var L = ['# 人生说明书 · ' + codename, ''];
-    return L.concat(renderSections(buildSections(pan, codename, opts))).join('\n');
+    return scrubOut(L.concat(renderSections(buildSections(pan, codename, opts))).join('\n'));
   }
 
   function generateWithMeta(pan, codename, opts) {
@@ -480,7 +488,7 @@
     var pillars = pan.pillars, dm = pan.day_master;
     var ds = R.runDuanshi(pan);
     var tech = [
-      '- 本册：' + book.title + '（代号 ' + codename + '）',
+      '- 本册：' + book.title,
       '- 八字：' + pillars.year + ' ' + pillars.month + ' ' + pillars.day + ' ' + pillars.hour + '，日主' + dm + '。'
     ];
     var plain = [], basis = [];
@@ -544,10 +552,17 @@
       FULL_SLIM_CHAPTERS.slice(2).forEach(function (ch) {
         LF.push('## ' + ch); LF.push(''); LF.push(secsF[ch]); LF.push('');
       });
-      return LF.join('\n');
+      return scrubOut(LF.join('\n'));
     }
     var secs = splitSections(generate(pan, codename, opts)).secs;
-    var L = ['# ' + book.title + ' · ' + codename, ''];
+    // 分册不再重复客户名字（2026-12-31 用户定：名字只在最开始出现）：标题、开篇、产品信息里都去掉
+    if (secs['产品信息']) {
+      secs['产品信息'] = secs['产品信息'].split('\n')
+        .filter(function (ln) { return ln.indexOf('- 代号：') !== 0; })
+        .join('\n')
+        .split(codename).join('你');
+    }
+    var L = ['# ' + book.title, ''];
     var op = openingSection(bookId, pan, codename);
     L.push('## ' + op.title);
     L.push('');
@@ -564,7 +579,7 @@
       L.push(secs[ch]);
       L.push('');
     });
-    return L.join('\n');
+    return scrubOut(L.join('\n'));
   }
 
   function generateBookWithMeta(pan, codename, bookId, opts) {
@@ -740,7 +755,7 @@
     });
     var meta = { codename_a: codeA, codename_b: codeB, hits: hits,
       summary: { score: hp.verdict.score, band: hp.verdict.band } };
-    return { text: L.join('\n'), meta: meta };
+    return { text: scrubOut(L.join('\n')), meta: meta };
   }
 
   function generateHepan(panA, codeA, panB, codeB) {
