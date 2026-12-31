@@ -719,8 +719,8 @@ table.ledger td.same { color: var(--gold-light); }
   background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.5) 0%, rgba(244, 230, 196, 0.22) 45%, transparent 70%);
   filter: blur(14px);
 }
-.mv-cloud.a { left: -18%; bottom: -14%; animation: mvDriftA 23s ease-in-out infinite alternate; }
-.mv-cloud.b { right: -14%; top: -12%; animation: mvDriftB 31s ease-in-out infinite alternate; }
+.mv-cloud.a { left: -18%; bottom: -14%; }
+.mv-cloud.b { right: -14%; top: -12%; }
 @keyframes mvDriftA { from { transform: translateX(0) translateY(0); } to { transform: translateX(16%) translateY(-7%); } }
 @keyframes mvDriftB { from { transform: translateX(0) translateY(0); } to { transform: translateX(-13%) translateY(8%); } }
 .mv-stars {
@@ -736,7 +736,7 @@ table.ledger td.same { color: var(--gold-light); }
     radial-gradient(1.1px 1.1px at 6% 82%, rgba(255, 233, 168, 0.7) 50%, transparent 51%),
     radial-gradient(1.3px 1.3px at 36% 88%, rgba(255, 233, 168, 0.8) 50%, transparent 51%),
     radial-gradient(1.4px 1.4px at 64% 8%, rgba(255, 233, 168, 0.85) 50%, transparent 51%);
-  animation: mvTwinkle 2.8s ease-in-out infinite alternate;
+  opacity: 0.2;
 }
 @keyframes mvTwinkle { from { opacity: 0.1; } to { opacity: 0.32; } }
 .mv-goldline { position: absolute; left: 0; right: 0; bottom: 1.5%; width: 100%; height: 9%; opacity: 0.55; }
@@ -973,14 +973,14 @@ table.ledger td.same { color: var(--gold-light); }
 .mv-bigchart {
   position: absolute; inset: 0; z-index: 5; pointer-events: none;
   display: flex; align-items: stretch; justify-content: center;
-  gap: 2.2cqw; padding: 1.9cqw 4cqw;
+  gap: 2.2cqw; padding: 1.4cqw 4cqw;
   background:
     radial-gradient(120% 95% at 50% 0%, #fdfaf1 0%, #f7f1de 58%, #f0e7cb 100%);
 }
 .mv-bigchart .bc-col {
   flex: 1 1 0; max-width: 21cqw;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 1.4cqw 0.6cqw 1cqw; overflow: hidden;
+  padding: 1.0cqw 0.6cqw 0.7cqw; overflow: hidden;
   border: 1px solid rgba(166, 132, 44, 0.35); border-radius: 8px;
   background: rgba(255, 255, 255, 0.55);
 }
@@ -991,7 +991,7 @@ table.ledger td.same { color: var(--gold-light); }
 }
 .mv-bigchart .bc-name {
   font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
-  font-size: 3.8cqw; letter-spacing: 0.6cqw; color: #4a3a10; line-height: 1.1;
+  font-size: 3.4cqw; letter-spacing: 0.6cqw; color: #4a3a10; line-height: 1.1;
   display: flex; align-items: center; gap: 1cqw; white-space: nowrap;
 }
 .mv-bigchart .bc-daymark {
@@ -999,21 +999,21 @@ table.ledger td.same { color: var(--gold-light); }
   background: var(--vermillion); border-radius: 4px; padding: 0.3cqw 0.7cqw;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
 }
-.mv-bigchart .bc-ss { margin-top: 0.5cqw; font-size: 2.3cqw; color: #8a7a52; letter-spacing: 0.3cqw; }
+.mv-bigchart .bc-ss { margin-top: 0.4cqw; font-size: 2.15cqw; color: #8a7a52; letter-spacing: 0.3cqw; }
 .mv-bigchart .bc-gan, .mv-bigchart .bc-zhi {
   font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
-  font-size: 8.4cqw; line-height: 1.12;
+  font-size: 7.7cqw; line-height: 1.1;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
 }
-.mv-bigchart .bc-gan { margin-top: 0.4cqw; }
+.mv-bigchart .bc-gan { margin-top: 0.3cqw; }
 .mv-bigchart .bc-cg {
-  margin-top: 0.7cqw; padding-top: 0.7cqw; width: 100%;
+  margin-top: 0.55cqw; padding-top: 0.55cqw; width: 100%;
   border-top: 1px dashed rgba(166, 132, 44, 0.4);
   display: flex; flex-direction: column; gap: 0.25cqw; align-items: center;
 }
 .mv-bigchart .bc-cg-row {
   font-family: 'MaShanZheng', "Kaiti SC", "STKaiti", KaiTi, serif;
-  font-size: 2.8cqw; line-height: 1.12; white-space: nowrap;
+  font-size: 2.6cqw; line-height: 1.1; white-space: nowrap;
 }
 .mv-bigchart .bc-cg-ss { margin-left: 0.7cqw; font-size: 2.1cqw; color: #8a7a52; font-family: "Noto Sans CJK SC", "PingFang SC", sans-serif; }
 /* 问星衡区小像（第三十一节）：全站除迎客/送客外唯一露脸处，小幅点睛、不做主角 */
