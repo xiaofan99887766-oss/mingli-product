@@ -127,16 +127,46 @@
   $('f-sy').addEventListener('change', rebuildSolarDays);
   $('f-sm').addEventListener('change', rebuildSolarDays);
 
+  function lonLabel(lon) { return (lon < 0 ? '西经 ' : '东经 ') + Math.abs(lon).toFixed(2); }
+  // 出生地选项：有全国＋全球数据（cities.js）时按组建，没有时退回内置 41 城。
+  // 选项值 = 「经度|标准时区中央经线」，parseFloat 取经度仍兼容旧存档。
+  function buildCityOptions(sel, withManual) {
+    var groups = window.TIANJI_CITIES;
+    if (groups && groups.length) {
+      groups.forEach(function (g) {
+        var og = document.createElement('optgroup');
+        og.label = g[0];
+        g[1].forEach(function (c) {
+          var o = document.createElement('option');
+          o.value = c[1] + '|' + c[2];
+          o.textContent = c[0] + '（' + lonLabel(c[1]) + '）';
+          if (g[0] === '常用城市' && c[0] === '北京') o.selected = true;
+          og.appendChild(o);
+        });
+        sel.appendChild(og);
+      });
+    } else {
+      CITIES.forEach(function (c) {
+        var o = document.createElement('option');
+        o.value = c[1] + '|120'; o.textContent = c[0] + '（' + lonLabel(c[1]) + '）';
+        if (c[0] === '北京') o.selected = true;
+        sel.appendChild(o);
+      });
+    }
+    if (withManual) {
+      var om = document.createElement('option');
+      om.value = 'manual'; om.textContent = '手动输入经度';
+      sel.appendChild(om);
+    }
+  }
+  function meridianOf(sel) {
+    var p = String(sel && sel.value || '').split('|');
+    var mer = p.length > 1 ? parseFloat(p[1]) : NaN;
+    return isNaN(mer) ? 120 : mer;
+  }
+
   var citySel = $('f-city');
-  CITIES.forEach(function (c) {
-    var o = document.createElement('option');
-    o.value = c[1]; o.textContent = c[0] + '（东经 ' + c[1].toFixed(2) + '）';
-    if (c[0] === '北京') o.selected = true;
-    citySel.appendChild(o);
-  });
-  var om = document.createElement('option');
-  om.value = 'manual'; om.textContent = '手动输入经度';
-  citySel.appendChild(om);
+  buildCityOptions(citySel, true);
   citySel.addEventListener('change', function () {
     var manual = citySel.value === 'manual';
     $('lon-field').hidden = !manual;
@@ -1796,12 +1826,7 @@
   rebuildH2SolarDays();
   $('h2-sy').addEventListener('change', rebuildH2SolarDays);
   $('h2-sm').addEventListener('change', rebuildH2SolarDays);
-  CITIES.forEach(function (c) {
-    var o = document.createElement('option');
-    o.value = c[1]; o.textContent = c[0] + '（东经 ' + c[1].toFixed(2) + '）';
-    if (c[0] === '北京') o.selected = true;
-    $('h2-city').appendChild(o);
-  });
+  buildCityOptions($('h2-city'), false);
   var h2ScChips = [];
   SHICHEN.forEach(function (sc, i) {
     var b = document.createElement('button');
@@ -1880,12 +1905,7 @@
   rebuildH1SolarDays();
   $('h1-sy').addEventListener('change', rebuildH1SolarDays);
   $('h1-sm').addEventListener('change', rebuildH1SolarDays);
-  CITIES.forEach(function (c) {
-    var o = document.createElement('option');
-    o.value = c[1]; o.textContent = c[0] + '（东经 ' + c[1].toFixed(2) + '）';
-    if (c[0] === '北京') o.selected = true;
-    $('h1-city').appendChild(o);
-  });
+  buildCityOptions($('h1-city'), false);
   var h1ScChips = [];
   SHICHEN.forEach(function (sc, i) {
     var b = document.createElement('button');
@@ -2085,7 +2105,8 @@
     var gender = document.querySelector('input[name="' + prefix + 'gender"]:checked').value;
     var lon = parseFloat($(prefix + 'city').value);
     var code = $(prefix + 'name').value.trim() || who;
-    var pan = E.paipan(y, mo, d, parseInt(h, 10), parseInt(m, 10), gender, lon, true, $('f-zi').value);
+    var pan = E.paipan(y, mo, d, parseInt(h, 10), parseInt(m, 10), gender, lon, true, $('f-zi').value,
+      meridianOf($(prefix + 'city')));
     return { pan: pan, code: code };
   }
   function runHepanDual() {
@@ -2132,7 +2153,7 @@
         if (isNaN(lon)) throw new Error('选了手动经度但没填数值。');
       } else { lon = parseFloat(citySel.value); }
       var codename = $('f-name').value.trim() || '命主';
-      var pan = E.paipan(y, mo, d, hh, mi, gender, lon, true, $('f-zi').value);
+      var pan = E.paipan(y, mo, d, hh, mi, gender, lon, true, $('f-zi').value, meridianOf(citySel));
 
       // 纪年标注：年柱与时柱全用引擎实算结果（含立春界、真太阳时），不自算。
       var calYearIdx = ((y - 4) % 60 + 60) % 60;
