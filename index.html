@@ -45,7 +45,7 @@
           <label class="gate-lab" for="gate-email-soon">邮箱</label>
           <input id="gate-email-soon" type="email" placeholder="you@example.com" disabled>
           <button type="button" class="btn-main gate-go" disabled>注册 / 登录</button>
-          <p class="gate-fine">注册服务正在开通，稍后再来。开通后用邮箱链接登录，不用记密码；
+          <p class="gate-fine">注册服务正在开通，稍后再来。开通后用邮箱验证码登录，不用记密码；
             第一次注册要填邀请码，没有邀请码，找已经注册的朋友要一个。</p>
         </div>
 
@@ -54,16 +54,20 @@
           <input id="gate-email" type="email" autocomplete="email" placeholder="you@example.com">
           <label class="gate-lab" for="gate-reg-code">邀请码（第一次注册必填，已注册的留空）</label>
           <input id="gate-reg-code" type="text" maxlength="16" autocomplete="off" placeholder="如 AB3D5FGH">
-          <button type="button" class="btn-main gate-go" id="gate-send">发送登录邮件</button>
-          <p class="gate-fine">点发送后，邮箱会收到一封登录邮件，点邮件里的链接回到本站，
-            登录和注册一起完成。邀请码在发邮件之前先验：无码、错码，邮件发不出去。</p>
+          <button type="button" class="btn-main gate-go" id="gate-send">发送验证码</button>
+          <p class="gate-fine">点发送后，邮箱会收到一个 6 位验证码，回来把码输进来，
+            登录和注册一起完成。邀请码在发码之前先验：无码、错码，验证码发不出去。</p>
         </div>
 
-        <div id="gate-sent" hidden>
-          <p class="gate-note">登录邮件已发出</p>
-          <p class="gate-fine">邮件发到 <b id="gate-sent-to"></b>。去邮箱点里面的链接，
-            回到本站就登录好了，注册自动完成。没收到先看垃圾箱，链接 1 小时内有效。</p>
-          <button type="button" class="auth-link" id="gate-resend">换个邮箱 / 重新发送</button>
+        <div id="gate-code" hidden>
+          <p class="gate-note">验证码已发出</p>
+          <p class="gate-fine">验证码发到 <b id="gate-sent-to"></b>，10 分钟内有效。
+            把邮件里的 6 位数字输进来，就进站了。</p>
+          <label class="gate-lab" for="gate-code-inp">6 位验证码</label>
+          <input id="gate-code-inp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······">
+          <button type="button" class="btn-main gate-go" id="gate-verify">输入验证码进站</button>
+          <button type="button" class="auth-link" id="gate-resend">换个邮箱</button>
+          <button type="button" class="auth-link" id="gate-resend-code">没收到？重新发送</button>
         </div>
 
         <div id="gate-invite" hidden>
