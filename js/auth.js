@@ -13,8 +13,8 @@
   'use strict';
   var cfg = window.TIANJI_BACKEND || {};
   var LS_KEY = 'tianji_pending_charts';
-  var sb = null;
-  if (cfg.url && cfg.anonKey && window.supabase) {
+  var sb = window.tianjiSb ? window.tianjiSb() : null;
+  if (!sb && cfg.url && cfg.anonKey && window.supabase) {
     try { sb = window.supabase.createClient(cfg.url, cfg.anonKey); } catch (e) { sb = null; }
   }
   var $ = function (id) { return document.getElementById(id); };
