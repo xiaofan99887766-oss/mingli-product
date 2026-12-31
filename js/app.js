@@ -1595,6 +1595,18 @@
       $('detail-fold').open = true;
       $('detail-fold').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+    // 点页头「天机」直接回首页（2026-12-31 用户定）：停电影、收起结果、回到顶部
+    var siteHead = document.querySelector('.site-head');
+    if (siteHead) {
+      siteHead.style.cursor = 'pointer';
+      siteHead.title = '回首页';
+      siteHead.addEventListener('click', function () {
+        if (MV.playing) mvPause();
+        var r = $('result'); if (r) r.hidden = true;
+        var df = $('detail-fold'); if (df) df.open = false;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
     $('mv-progress').addEventListener('click', function (ev) {
       var r = this.getBoundingClientRect();
       if (r.width > 0) mvSeek((ev.clientX - r.left) / r.width * MV.total);
@@ -1865,9 +1877,7 @@
         if (currentHepan) cards = REP.coreCardHepan(currentHepan.panA, currentHepan.codeA, currentHepan.panB, currentHepan.codeB);
       } else if (currentPan) cards = REP.coreCards(currentPan);
     } catch (e) { cards = null; }
-    var codeLabel = currentBook === 'hepan'
-      ? (currentHepan ? currentHepan.codeA + ' × ' + currentHepan.codeB : '')
-      : (currentCodename ? '代号 · ' + currentCodename : '');
+    var codeLabel = ''; // 核心图不写客户名字（2026-12-31 用户定：名字只在最开始排盘出现一次）
     rep.querySelectorAll('h3').forEach(function (h3) {
       var sibs = [], n = h3.nextSibling;
       while (n && !(n.nodeType === 1 && n.tagName === 'H3')) { var nx = n.nextSibling; sibs.push(n); n = nx; }
