@@ -220,6 +220,15 @@ input:focus, select:focus { outline: 1px solid var(--gold); box-shadow: 0 0 0 3p
   display: inline-block; border: 1px solid var(--vermillion); color: var(--vermillion-light);
   font-size: 12px; padding: 0 6px; border-radius: 2px; margin-top: 4px;
 }
+.pillar .p-sha { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
+.pillar .p-sha-title { color: var(--muted); font-size: 12px; letter-spacing: 3px; margin-bottom: 4px; }
+.pillar .sha-item { color: var(--vermillion); font-size: 14.5px; line-height: 1.55; letter-spacing: 1px; white-space: nowrap; }
+.pillar .sha-none { color: var(--muted); font-size: 13px; }
+.pillars.sha-off .p-sha { display: none; }
+.sha-toggle {
+  border: 1px solid var(--vermillion); color: var(--vermillion-light); background: transparent;
+  font-size: 13px; letter-spacing: 2px; padding: 4px 16px; margin-top: 10px; cursor: pointer; border-radius: 2px;
+}
 
 .dayun-scroll, .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .dayun { display: flex; gap: 10px; min-width: min-content; padding-bottom: 6px; }
@@ -1545,3 +1554,49 @@ body.gate-on .autosave-hint { display: none !important; }
 /* 记录页页头下的返回入口 */
 .records-nav { margin: 4px 0 0; }
 .records-back { color: var(--gold-dim); text-decoration: none; font-size: 15px; font-weight: 600; letter-spacing: 1px; }
+
+/* ---------- 出生地下钻选择器（省 → 市 → 县，原生 select 隐藏作数据层） ---------- */
+.city-native { display: none !important; }
+.city-picker { position: relative; flex: 1; min-width: 0; }
+.city-btn {
+  width: 100%; min-height: 40px; padding: 8px 10px;
+  background: #0a1220; color: var(--text);
+  border: 1px solid var(--line); border-radius: 2px;
+  font: inherit; font-size: 15.5px; text-align: left; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.city-btn-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.city-btn-arrow { color: var(--gold); flex: 0 0 auto; }
+.city-panel {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 90;
+  background: var(--panel); border: 1px solid var(--gold-dim); border-radius: 4px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55); padding: 10px;
+}
+.city-p-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.city-crumb {
+  flex: 1; min-width: 0; color: var(--gold-light); font-size: 14px;
+  letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.city-back, .city-x {
+  background: none; border: 1px solid var(--line); color: var(--text);
+  border-radius: 2px; font: inherit; font-size: 13px; padding: 3px 9px; cursor: pointer;
+  flex: 0 0 auto;
+}
+.city-panel .city-search { min-height: 38px; padding: 7px 10px; font-size: 15px; margin-bottom: 6px; }
+.city-list { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; }
+.city-sec { color: var(--muted); font-size: 12.5px; letter-spacing: 2px; padding: 8px 4px 4px; }
+.city-row {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  background: none; border: none; border-bottom: 1px solid rgba(201, 162, 39, 0.14);
+  color: var(--text); font: inherit; font-size: 15.5px;
+  padding: 10px 6px; cursor: pointer; text-align: left;
+}
+.city-row:active { background: rgba(201, 162, 39, 0.12); }
+.city-row .cr-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.city-row .cr-sub { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.city-row .cr-go { color: var(--gold); flex: 0 0 auto; }
+.city-tag {
+  color: var(--gold-light); border: 1px solid var(--line); border-radius: 2px;
+  font-size: 11.5px; padding: 0 5px; line-height: 1.7; white-space: nowrap; flex: 0 0 auto;
+}
+.city-empty { color: var(--muted); font-size: 14px; padding: 14px 6px; }
