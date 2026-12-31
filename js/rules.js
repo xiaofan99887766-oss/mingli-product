@@ -961,7 +961,7 @@ function wealthDeep(pillars, dayunSteps, fv, counts, scores, ctx) {
   return { tech: tech, plain: plain, basis: basis, meta: meta, summary: deep, uncovered: uncovered };
 }
 
-var TIER = { year: 3, month: 2, day: 1, hour: 0 };
+var TIER = { year: 3, month: 3, day: 2, hour: 1 };
 var TIER_ORDER = ['year', 'month', 'day', 'hour'];
 
 // ---- 七档阶梯（2026-12-30 用户定版）：负债 → 工薪级 → 金领级 → 百万级财富
@@ -1103,7 +1103,7 @@ function moduleWealth(pillars, dayunSteps, gender) {
   else if (fv.strong) yunOk = marks0.some(function (m) { return m.tags.indexOf('财运高点') >= 0; });
   else yunOk = marks0.some(function (m) { return m.tags.indexOf('补身蓄力') >= 0; });
   var LV_TXT = LV7_BASE;
-  var LV_OF_COL = { year: 3, month: 2, day: 1, hour: 0 };
+  var LV_OF_COL = { year: 3, month: 3, day: 2, hour: 1 }; // 2026-12-31 对齐课件《君臣命理·财富门》根位量级表：时支根封顶百万级、坐下根封顶千万级、月令根与年支根封顶亿级
   var starScore = starGods.reduce(function (s, g) { return s + scores[g]; }, 0);
   var deling = Object.keys(starGan).map(function (k) { return starGan[k]; }).indexOf(pillars.month[0]) >= 0 ||
     Object.keys(starGan).some(function (k) { return dsZhiHasGan(pillars.month[1], starGan[k]); });
@@ -2373,12 +2373,14 @@ function moduleFamily(pillars, gender) {
   var fa = pick(['偏财', '正财'], ['year', 'month']), faG = fa[0], faP = fa[1];
   var mo = pick(['正印', '偏印'], ['year', 'month']), moG = mo[0], moP = mo[1];
   var spMain = gender === 'M' ? '正财' : '正官';
-  var sp = pick([spMain, gender === 'M' ? '偏财' : '偏官'], ['day', 'hour']), spG = sp[0], spP = sp[1];
+  var sp = pick([spMain, gender === 'M' ? '偏财' : '偏官', gender === 'M' ? '正官' : '正财', gender === 'M' ? '偏官' : '偏财'], ['day', 'hour']), spG = sp[0], spP = sp[1];
+  var spTurn = !!spG && (gender === 'M' ? (spG === '正官' || spG === '偏官') : (spG === '正财' || spG === '偏财'));
+  var spNote = spTurn ? '（本命' + (gender === 'M' ? '财' : '官') + '星不现，按课件互补定位转看' + (gender === 'M' ? '官' : '财') + '星）' : '';
   var bj = pos.filter(function (p) { return p.shishen === '比肩'; });
   var jf = pos.filter(function (p) { return p.shishen === '劫财'; });
-  tech.push('六亲定位：父亲看' + fmtP(faG, faP) + '；母亲看' + fmtP(moG, moP) + '；配偶看' + fmtP(spG, spP) + '；兄弟姐妹看比肩劫财（比肩 ' + bj.length + ' 处、劫财 ' + jf.length + ' 处）。（第115–117、119张）');
-  plain.push('六亲先定位：看父亲——' + fmtP(faG, faP) + '；看母亲——' + fmtP(moG, moP) + '；看配偶——' + fmtP(spG, spP) + '；兄弟姐妹看比肩（同性）和劫财（异性），你盘里比肩 ' + bj.length + ' 处、劫财 ' + jf.length + ' 处。星落在哪一柱，就先从哪一柱读起。');
-  var bLoc = '因为六亲各有定位：父亲先看偏财、没有看正财，你盘里定在' + fmtP(faG, faP) + '；母亲先看正印、没有看偏印，定在' + fmtP(moG, moP) + '；配偶看' + spMain + '，定在' + fmtP(spG, spP) + '；兄弟姐妹看比肩劫财。所以六亲这一章的读法照这个定位下';
+  tech.push('六亲定位：父亲看' + fmtP(faG, faP) + '；母亲看' + fmtP(moG, moP) + '；配偶看' + fmtP(spG, spP) + spNote + '；兄弟姐妹看比肩劫财（比肩 ' + bj.length + ' 处、劫财 ' + jf.length + ' 处）。（第115–117、119张）');
+  plain.push('六亲先定位：看父亲——' + fmtP(faG, faP) + '；看母亲——' + fmtP(moG, moP) + '；看配偶——' + fmtP(spG, spP) + spNote + '；兄弟姐妹看比肩（同性）和劫财（异性），你盘里比肩 ' + bj.length + ' 处、劫财 ' + jf.length + ' 处。星落在哪一柱，就先从哪一柱读起。');
+  var bLoc = '因为六亲各有定位：父亲先看偏财、没有看正财，你盘里定在' + fmtP(faG, faP) + '；母亲先看正印、没有看偏印，定在' + fmtP(moG, moP) + '；配偶看' + spMain + (spTurn ? '，本命' + (gender === 'M' ? '财' : '官') + '星不现、按互补定位转看' + (gender === 'M' ? '官' : '财') + '星' : '') + '，定在' + fmtP(spG, spP) + '；兄弟姐妹看比肩劫财。所以六亲这一章的读法照这个定位下';
   basis.push(bLoc);
   meta.push({ module: '六亲', rule: '六亲定位', source: '第115–117、119张', basis: bLoc, rings: 2 });
 
@@ -2391,18 +2393,23 @@ function moduleFamily(pillars, gender) {
   }
   var ymCaiZhi = ['year', 'month'].filter(function (c) { return ['正财', '偏财'].indexOf(dsBenqiShishen(dm, pillars[c][1])) >= 0; }).length;
   var ymCaiGan = pos.some(function (p) { return ['正财', '偏财'].indexOf(p.shishen) >= 0 && (p.where === 'year' || p.where === 'month') && p.kind === '天干'; });
-  if (ymCaiZhi >= 2 || (ymCaiZhi >= 1 && ymCaiGan)) {
+  if (ymCaiZhi >= 2 && ymCaiGan) {
     var caiTxt = ['year', 'month'].filter(function (c) { return ['正财', '偏财'].indexOf(dsBenqiShishen(dm, pillars[c][1])) >= 0; }).map(function (c) {
       return POS_CN[c] + pillars[c] + '本气' + dsBenqiShishen(dm, pillars[c][1]);
     }).join('、');
-    ke.push(['克母', '母亲这一位有克：年月财星多见——' + caiTxt + '。课上口诀：地支见财者主克母、财星透干者也克母。这一条占上了，母亲的身体要上心。']);
+    ke.push(['克母', '母亲这一位有克：年月财星支里多藏——' + caiTxt + '，天干上又透出财星。课上口诀：年月财星支中藏，母不离异定早亡。支多、透干两件齐了才下这一断，你两件全占上了，母亲的身体要上心。']);
     meta.push({ module: '六亲', rule: '克母', source: '第118张', basis: '年月财星落点：' + caiTxt + '；年月干透财=' + (ymCaiGan ? 'True' : 'False'), rings: 2 });
   }
-  var renCols = ['year', 'month', 'hour'].filter(function (c) { return dsZhiHasGan(pillars[c][1], REN[dm]); });
-  if (dsZhiHasGan(pillars.day[1], REN[dm]) && renCols.length) {
+  var renAll = COLS.filter(function (c) { return pillars[c][1] === REN[dm]; });
+  var renCols = renAll.filter(function (c) { return c !== 'day'; });
+  if (renAll.indexOf('day') >= 0 && renCols.length) {
     var renTxt = renCols.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、');
     ke.push(['克配偶', '配偶这一位有克：你日坐羊刃（日柱' + pillars.day + '就是刃' + REN[dm] + '），地支里' + renTxt + '还再见刃——课上口诀：日坐羊刃者主克配偶，配偶身体不好。这一条占上了。']);
     meta.push({ module: '六亲', rule: '克配偶', source: '第118张', basis: '日支' + pillars.day[1] + '为刃，他支再见刃：' + renTxt, rings: 2 });
+  } else if (renAll.length >= 2) {
+    var renTxt2 = renAll.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、');
+    ke.push(['克配偶', '配偶这一位有克：地支双刃同现——' + renTxt2 + '，两处地支都是你的羊刃' + REN[dm] + '。课上口诀：不坐刃、双刃同现一样主克配偶，配偶身体不好。这一条占上了。']);
+    meta.push({ module: '六亲', rule: '克配偶', source: '第118张', basis: '双刃同现（日支不在刃位）：' + renTxt2, rings: 2 });
   }
   var ymShaCang = pos.some(function (p) { return p.shishen === '偏官' && (p.where === 'year' || p.where === 'month') && p.kind === '藏干'; });
   var shaTou = counts['偏官'].stem > 0;
@@ -2427,8 +2434,8 @@ function moduleFamily(pillars, gender) {
   } else {
     tech.push('六亲五克（克父、克母、克配偶、克兄弟姐妹、克子女）逐条检测：无命中。（第118张）');
     var ymGods = ['year', 'month'].map(function (c) { return POS_CN[c] + pillars[c] + '是' + shishen(dm, pillars[c][0]); }).join('、');
-    plain.push('六亲五克逐条检测：克父、克母、克配偶、克兄弟姐妹、克子女——一条没占上。摆明了看：年月两柱是' + ymGods + '，克父要年月见劫财、没有；克母要年月财星成数、没到。六亲这一块，你盘里是干净的。');
-    basis.push('因为五克逐条对过：年月是' + ymGods + '，不见劫财（克父不占）、财星没到克母的数、没日坐羊刃再见刃（克配偶不占）、年月藏杀三件不齐（克兄弟姐妹不占）、时柱偏印没到克子女的数，所以六亲五克下「全干净」这一断');
+    plain.push('六亲五克逐条检测：克父、克母、克配偶、克兄弟姐妹、克子女——一条没占上。摆明了看：年月两柱是' + ymGods + '，克父要年月见劫财、没有；克母要年月支里多藏财、天干又透财，两件没齐。六亲这一块，你盘里是干净的。');
+    basis.push('因为五克逐条对过：年月是' + ymGods + '，不见劫财（克父不占）、财星没到克母的数（支多、透干两件没齐）、没日坐羊刃再见刃、也没双刃同现（克配偶不占）、年月藏杀三件不齐（克兄弟姐妹不占）、时柱偏印没到克子女的数，所以六亲五克下「全干净」这一断');
   }
   return { tech: tech, plain: plain, basis: basis, meta: meta, ke: ke.map(function (k) { return k[0]; }) };
 }
@@ -4273,7 +4280,7 @@ function runDuanshi(pan) {
       return POS_CN[p.where] + (p.kind === '天干' ? p.gan : p.zhi + '藏') + (p.kind === '藏干' ? p.gan : '');
     }).join('、');
   }
-  function domZhiHasRen(pillars, col, dm) { return E.CANGGAN[pillars[col].charAt(1)].some(function (cg) { return cg[0] === REN[dm]; }); }
+  function domZhiHasRen(pillars, col, dm) { return pillars[col].charAt(1) === REN[dm]; }
   function domElementShares(pillars) {
     var ws = scoreWangshai(pillars);
     var totals = { '木': 0, '火': 0, '土': 0, '金': 0, '水': 0 };

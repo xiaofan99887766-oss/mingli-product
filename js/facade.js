@@ -102,13 +102,7 @@
     }
   }
   function goHistory() {
-    var rec = $('records-sec');
-    if (rec && !rec.hidden) { scrollToEl(rec); return; } // 本地保存模式：去「我的记录」
-    var chartsBtn = $('btn-my-charts'), myBar = $('my-bar');
-    if (chartsBtn && myBar && !myBar.hidden) { chartsBtn.click(); return; }
-    var entry = $('auth-entry');
-    if (entry) { entry.click(); return; } /* 未登录先走登录入口；后端未配置时该按钮不存在 */
-    gotoForm();
+    location.href = 'records.html'; /* 「我的记录」独立页（2026-12-31 定版：点开才显示） */
   }
   document.querySelectorAll('.entry-tile').forEach(function (tile) {
     tile.addEventListener('click', function () {

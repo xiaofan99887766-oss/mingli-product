@@ -1,9 +1,9 @@
-/* 天机 · 我的记录（2026-12-31 用户定版：本地保存）
- * 学用户录屏里的样子：排过的盘自动存本机，进站就是一份名单——
- * 按姓氏首字母分组、能搜姓名，每行是姓名性别、公历生日、四柱（五行色）
- * 和生肖，点一行就把那一盘调出来重排。不注册、不登录、不上云，
+/* 天机 · 我的记录（2026-12-31 用户定版：本地保存＋独立页）
+ * 排过的盘自动存本机，名单单独成页（records.html），主页只留入口、点开才显示。
+ * 名单按姓氏首字母分组、能搜姓名，每行是姓名性别、公历生日、四柱（五行色）
+ * 和生肖，点一行跳回主页把那一盘调出来重排。不注册、不登录、不上云，
  * 数据只在 localStorage 的 tianji_pending_charts 队列里（auth.js 写入），
- * 本模块只读它呈现，删除时回写队列。
+ * 本模块只读它呈现，删除时回写队列。主页加载本模块只为接 ?open= 回填。
  */
 (function () {
   'use strict';
@@ -148,8 +148,9 @@
     var q = ($('records-q').value || '').trim();
     if (q) people = people.filter(function (p) { return (p.st.name || '').indexOf(q) >= 0; });
     if (!people.length) {
-      if (q) { list.innerHTML = '<p class="records-empty">没找到这个名字。</p>'; sec.hidden = false; }
-      else sec.hidden = true;
+      if (q) { list.innerHTML = '<p class="records-empty">没找到这个名字。</p>'; }
+      else { list.innerHTML = '<p class="records-empty">还没有排过盘。回主页排一盘，记录会自动存到这儿。</p>'; }
+      sec.hidden = false;
       $('records-count').textContent = '';
       return;
     }
@@ -191,6 +192,9 @@
             window.TianjiHistory.applyState(st);
             window.TianjiHistory.rerun();
             window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            /* 独立记录页上没有表单：跳回主页，靠 ?open= 回填并直接重排 */
+            location.href = 'index.html?open=' + encodeURIComponent(JSON.stringify(st));
           }
         });
         row.querySelector('.rec-del').addEventListener('click', function () {
