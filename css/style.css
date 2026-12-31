@@ -1474,3 +1474,44 @@ body.gate-on .autosave-hint { display: none !important; }
 @media print {
   .gate-sec { display: none !important; }
 }
+
+/* ---------- 我的记录（本地保存，2026-12-31 定版） ---------- */
+.records-card { padding-bottom: 10px; }
+.records-head { display: flex; align-items: baseline; gap: 10px; }
+.records-count { color: var(--gold-dim); font-size: 13px; }
+.records-note { color: #6b7280; font-size: 13px; margin: 2px 0 10px; }
+.records-search input {
+  width: 100%; box-sizing: border-box; padding: 9px 12px;
+  border: 1px solid #e3ddcf; border-radius: 10px; background: #faf8f2;
+  font-size: 15px; color: #222;
+}
+.rec-group {
+  margin: 14px 0 4px; padding: 3px 10px; font-size: 13px; font-weight: 700;
+  color: var(--gold-dim); background: #f4efe2; border-radius: 6px;
+}
+.rec-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 2px; border-bottom: 1px solid #f0ead9;
+}
+.rec-main {
+  flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0;
+  padding: 0; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+}
+.rec-name { font-size: 17px; font-weight: 700; color: #1c2333; }
+.rec-gender { font-size: 12px; font-weight: 400; color: #9aa0aa; margin-left: 6px; }
+.rec-date { font-size: 12.5px; color: #8a8f98; }
+.rec-pillars { display: flex; gap: 7px; flex: 0 0 auto; }
+.rec-pcol { display: flex; flex-direction: column; align-items: center; font-size: 15.5px; font-weight: 700; line-height: 1.25; }
+.rec-zodiac {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 8px;
+  background: #b3372e; color: #fff; font-size: 15px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.rec-del {
+  flex: 0 0 auto; background: none; border: 0; color: #c0b99f; font-size: 13px;
+  padding: 6px 2px; cursor: pointer;
+}
+.records-empty { color: #8a8f98; font-size: 14px; padding: 8px 2px; }
+@media print {
+  .records-card { display: none !important; }
+}
