@@ -83,9 +83,11 @@
       var sol = solarOf(st);
       if (!sol || !window.MingliEngine) return null;
       var lon = st.cityValue === 'manual' ? (parseFloat(st.lon) || 120) : (parseFloat(st.cityValue) || 120);
+      var merParts = String(st.cityValue || '').split('|');
+      var mer = merParts.length > 1 ? parseFloat(merParts[1]) : 120;
       var pan = window.MingliEngine.paipan(sol.y, sol.m, sol.d,
         parseInt(st.hour, 10) || 0, parseInt(st.minute, 10) || 0,
-        st.gender || 'M', lon, true, st.zi || 'late_advance');
+        st.gender || 'M', lon, true, st.zi || 'late_advance', isNaN(mer) ? 120 : mer);
       return pan && pan.pillars ? pan.pillars : null;
     } catch (e) { return null; }
   }
