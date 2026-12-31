@@ -37,6 +37,23 @@
     var idx = ((y - 4) % 60 + 60) % 60;
     return GAN[idx % 10] + ZHI[idx % 12];
   }
+  // ---- 财富呈现口径（用户 2026-12-31 晚定版）：档位只改呈现、不改计算 ----
+  // 百万级及以上（百万/千万/亿/十亿）才把档位醒目标记出来；
+  // 工薪级、金领级、负债不把档位名当标题/首句贴出来，改走财运形态叙述。
+  function wealthTierHigh(tier) {
+    if (!tier) return false;
+    return tier.indexOf('百万') >= 0 || tier.indexOf('千万') >= 0 || tier.indexOf('亿') >= 0;
+  }
+  // 低档盘的财运短叙述：按财星形态与喜忌组一句话，盘盘不同。
+  function wealthFormPhrase(wsm) {
+    if (!wsm) return '财运看形态与运年说话';
+    if (wsm.cai_is_ji) return '财官是忌神，钱来得费劲、留不住，先守后攻';
+    var f = wsm.form || '';
+    if (f === '正财') return '财走正财的路，靠工夫和本事一分分挣，胜在稳';
+    if (f === '偏财') return '财走偏财的路，来得猛、去得快，守得住才是真本事';
+    if (f === '正偏财两现') return '正偏财两条路都占，抓钱的口子多，漏钱的口子也多';
+    return '原局财星不现，钱这一块全看大运流年往里送';
+  }
   // 存疑提示原文层净化：去掉排盘口径/配置字样，只留对用户有意义的事实
   function sanitizeFlagDetail(d) {
     return d.replace(/（当前 zi_rule=[^）]*）/g, '')
@@ -258,16 +275,28 @@
     var wsum = ds.wealth.summary, msum = ds.marriage.summary;
     var wealthLine;
     if (wsum.cai_is_ji) wealthLine = '财这一块：财官是忌神，钱来得费劲、留不住，先守后攻';
-    else if (wsum['case'] === '身强财旺') wealthLine = '财这一块：身财两停，量级定档' + (wsum.tier || '工薪级');
-    else if (wsum['case']) wealthLine = '财这一块：对上「' + wsum['case'] + '」，量级定档' + (wsum.tier || '工薪级');
-    else wealthLine = '财这一块：量级定档' + (wsum.tier || '工薪级') + '，三得道占 ' + wsum.dedao.length + ' 条';
+    else if (wsum['case'] === '身强财旺') {
+      wealthLine = wealthTierHigh(wsum.tier)
+        ? '财这一块：身财两停，量级定档' + (wsum.tier || '工薪级')
+        : '财这一块：身财两停，' + wealthFormPhrase(wsum) + '，三得道占 ' + wsum.dedao.length + ' 条';
+    }
+    else if (wsum['case']) {
+      wealthLine = wealthTierHigh(wsum.tier)
+        ? '财这一块：对上「' + wsum['case'] + '」，量级定档' + (wsum.tier || '工薪级')
+        : '财这一块：对上「' + wsum['case'] + '」，' + wealthFormPhrase(wsum) + '，三得道占 ' + wsum.dedao.length + ' 条';
+    }
+    else {
+      wealthLine = wealthTierHigh(wsum.tier)
+        ? '财这一块：量级定档' + (wsum.tier || '工薪级') + '，三得道占 ' + wsum.dedao.length + ' 条'
+        : '财这一块：' + wealthFormPhrase(wsum) + '，三得道占 ' + wsum.dedao.length + ' 条';
+    }
     var career1 = ds.career.hits.length ? ds.career.hits[0][0] : '课上速断未给方向';
     var nail = fv.strong
       ? '记住一句：身够硬，往外打。财官都用得上，就怕比劫来分、就怕贪多嚼不烂。'
       : '记住一句：先补身，再担财。身没起来之前，财官全是压力，不是机会。';
     p.push(dm + E.GAN_WUXING[E.GAN.indexOf(dm)] + '日主，「' + ds.rizhu['称号'] + '」的底子。旺衰定档' + band + '。' +
       wealthLine + '。感情这一块：' + msum.case5 + '，缘分定' + msum.zaowan + '。事业走' + career1 + '的路。' + nail);
-    b.push('因为一页纸只汇总前面钉死的结论：四柱' + pillars.year + ' ' + pillars.month + ' ' + pillars.day + ' ' + pillars.hour + '、日主' + dm + '定档' + band + '，财的量级定档' + (wsum.tier || '工薪级') + '，姻缘五种情况是' + msum.case5 + '、早晚定' + msum.zaowan + '，事业首选是' + career1 + '——每条在各章都有盘面依据摆着，所以总结照这个下');
+    b.push('因为一页纸只汇总前面钉死的结论：四柱' + pillars.year + ' ' + pillars.month + ' ' + pillars.day + ' ' + pillars.hour + '、日主' + dm + '定档' + band + '，' + (wealthTierHigh(wsum.tier) ? '财的量级定档' + (wsum.tier || '工薪级') : '财的形态是' + (wsum.form || '未现') + (wsum.cai_is_ji ? '、财官归忌神' : '') + '、三得道占' + wsum.dedao.length + '条') + '，姻缘五种情况是' + msum.case5 + '、早晚定' + msum.zaowan + '，事业首选是' + career1 + '——每条在各章都有盘面依据摆着，所以总结照这个下');
     sec('一页纸总结', t, p, b);
 
     return secs;
@@ -324,15 +353,17 @@
   }
 
   // ---------------- 主题分册 ----------------
+  var WANZI_CHAPTERS = ['总论', '性格底色', '学业学历', '事业职业', '财运', '婚姻', '子女', '六亲', '健康对应', '神煞点睛', '大运逐运', '流年关键年', '人生收束'];
   var BOOKS = {
     full: { title: '综合命书', chapters: null },
+    wanzi: { title: '万字', chapters: WANZI_CHAPTERS },
     love: { title: '恋爱婚姻册', chapters: ['产品信息', '感情使用说明', '桃花说明', '家庭关系说明', '六亲说明', '关键年份提醒', '人生阶段路线图', '一页纸总结'] },
     career: { title: '事业册', chapters: ['产品信息', '出厂配置', '学业事业使用说明', '人生阶段路线图', '关键年份提醒', '故障预警', '一页纸总结'] },
     wealth: { title: '财运册', chapters: ['产品信息', '出厂配置', '能量补给说明', '财务使用守则', '人生阶段路线图', '关键年份提醒', '一页纸总结'] },
     annual: { title: '流年运势册', chapters: ['产品信息', '人生阶段路线图', '关键年份提醒', '故障预警', '能量补给说明', '一页纸总结'] },
     hepan: { title: '合盘册', dual: true, chapters: HEPAN_CHAPTERS }
   };
-  var BOOK_ORDER = ['full', 'love', 'career', 'wealth', 'annual', 'hepan'];
+  var BOOK_ORDER = ['full', 'wanzi', 'love', 'career', 'wealth', 'annual', 'hepan'];
 
   function splitSections(fullText) {
     var secs = {}, order = [];
@@ -422,10 +453,16 @@
       if (cpk) { seg2.push(cpk.text); b2.push(cpk.basis.split('；')[0]); }
     }
     var wsm = ds.wealth.summary;
-    seg2.push('钱这一块：' + (wsm['case'] ? '对上「' + wsm['case'] + '」，' : '三种典型情况都不完全对上，看根和得道说话，') +
-      '量级定档「' + (wsm.tier || '工薪级') + '」，三得道占 ' + wsm.dedao.length + ' 条。');
-    b2.push('财的总结看三样：三情况定在' + (wsm['case'] || '未命中') + '、量级定档' +
-      (wsm.tier || '工薪级') + '、得道占 ' + wsm.dedao.length + ' 条');
+    if (wealthTierHigh(wsm.tier)) {
+      seg2.push('钱这一块：' + (wsm['case'] ? '对上「' + wsm['case'] + '」，' : '三种典型情况都不完全对上，看根和得道说话，') +
+        '量级定档「' + (wsm.tier || '工薪级') + '」，三得道占 ' + wsm.dedao.length + ' 条。');
+    } else {
+      seg2.push('钱这一块：' + (wsm['case'] ? '对上「' + wsm['case'] + '」，' : '三种典型情况都不完全对上，看根和得道说话，') +
+        wealthFormPhrase(wsm) + '；三得道占 ' + wsm.dedao.length + ' 条。');
+    }
+    b2.push('财的总结看三样：三情况定在' + (wsm['case'] || '未命中') + '、' +
+      (wealthTierHigh(wsm.tier) ? '量级定档' + (wsm.tier || '工薪级') : '财的形态是' + wsm.form + '、财官归' + (wsm.cai_is_ji ? '忌' : '喜') + '神') +
+      '、得道占 ' + wsm.dedao.length + ' 条');
     plain.push(seg2.join(''));
     basis.push(b2.join('；'));
     // 三、感情
@@ -483,6 +520,351 @@
     return { title: '总览', tech: tech, plain: plain, basis: basis };
   }
 
+  // ---------------- 万字（2026-12-31 晚新增分册，用户定版） ----------------
+  // 独立成册的长文：不分科摆细账，按人盘面信号织成一册完整长文，正文目标 5,000–8,000 字。
+  // 数据只许用现有引擎/规则已算出的 summary 与断语，不新造断事口径；
+  // 财富呈现走新口径：百万级及以上才把档位醒目标记，低档只叙述形态，不贴档位标签。
+  var WX_ORGANS = { '木': '肝胆', '火': '心与小肠', '土': '脾胃', '金': '肺与大肠', '水': '肾与膀胱' };
+  function wanziSections(pan, codename) {
+    var pillars = pan.pillars, dm = pan.day_master;
+    var steps = R.runSteps(pillars);
+    var ws = steps[0].result, intent = steps[1].result;
+    var ds = R.runDuanshi(pan);
+    var s2 = S2.runSections2(pan);
+    var dom = R.runDomains(pan, ds, s2);
+    var fv = R.favorDuanshi(pillars);
+    var gender = pan.input.gender;
+    var birthYear = parseInt(pan.input.clock_time.slice(0, 4), 10);
+    var quad = pillars.year + ' ' + pillars.month + ' ' + pillars.day + ' ' + pillars.hour;
+    var dmWx = E.GAN_WUXING[E.GAN.indexOf(dm)];
+    var xiNames = TEN_GODS.filter(function (g) { return fv.xi[g]; }).join('、');
+    var jiNames = TEN_GODS.filter(function (g) { return fv.ji[g]; }).join('、');
+    var info = pan.dayun.info;
+    var dsteps = pan.dayun.steps;
+    var cur = currentStep(pan);
+    var wsm = ds.wealth.summary;
+    var ms = ds.marriage.summary;
+    var ce = (dom.career_extra && dom.career_extra.summary) || {};
+    var chSum = (dom.children_extra && dom.children_extra.summary) || {};
+    var riskSum = (ds.risk && ds.risk.summary) || {};
+    var secs = [];
+    function sec(title, tech, plain, basis) { secs.push({ title: title, tech: tech, plain: plain, basis: basis || [] }); }
+    function gzY(y) { return y + '年（' + yearGanzhi(y) + '年）'; }
+    function yearList(ys, cap) { return (ys || []).slice(0, cap).map(gzY).join('、'); }
+    function stepEnd(i) { return (i + 1 < dsteps.length) ? dsteps[i + 1].start_year - 1 : dsteps[i].start_year + 9; }
+    var curIdx = -1;
+    dsteps.forEach(function (s, i) { if (s.pillar === cur.step.pillar && s.start_year === cur.step.start_year) curIdx = i; });
+    var nextStep = (curIdx >= 0 && curIdx + 1 < dsteps.length) ? dsteps[curIdx + 1] : null;
+    var curMk = curIdx >= 0 ? (ds.dayun_marks[curIdx] || { stem_god: '', branch_god: '', tags: [] }) : { stem_god: '', branch_god: '', tags: [] };
+    // ---------- 1 总论 ----------
+    var heavy = [];
+    if (wealthTierHigh(wsm.tier)) heavy.push('财运是这个盘的重头，量级已经判到「' + wsm.tier + '」，钱这一章要细看');
+    else if (wsm.cai_is_ji) heavy.push('财运是这个盘的重头，财官归忌神，钱这一章要细看');
+    if (ms.divorce === '有高危') heavy.push('婚姻有高危的年份点着名，婚姻这一章要细看');
+    else if (ms.divorce === '有风险') heavy.push('婚姻有风险信号，婚姻这一章要细看');
+    if (riskSum.level === '有此险') heavy.push('本人安危有强信号，流年关键年那一章要细看');
+    if ((chSum.child_risk || '') === '有风险') heavy.push('子女安危有风险信号，子女这一章要细看');
+    sec('总论',
+      ['- 八字：' + quad + '，日主' + dm + '，' + dmWx + '行。',
+       '- 旺衰定档「' + ws.band + '」，同党占比 ' + fmt1(ws.same_party_ratio * 100) + '%。',
+       '- 喜用神：' + xiNames + '；忌神：' + jiNames + '。',
+       '- 大运' + info.direction + '，' + info.qiyun_age_years + ' 岁起运；当前行 ' + cur.step.pillar + ' 运（' + cur.step.start_year + ' 年至 ' + cur.end + ' 年）。'],
+      ['这一册不分科，一口气把你这一生讲透。先把人钉住：' + dm + dmWx + '日主，「' + ds.rizhu['称号'] + '」的底子——' + ds.rizhu['核心'] +
+       '。旺衰这笔账也摆明：帮身的占 ' + fmt1(ws.same_party_ratio * 100) + '%、耗身的占 ' + fmt1((1 - ws.same_party_ratio) * 100) + '%，定档「' + ws.band + '」。' +
+       (fv.strong ? '身站得住，财、官、食伤都使得上，你的打法是往外打。' : '身在弱的一边，补身是第一位的事，财官再好也要等身子接得住。') +
+       '喜用神是' + xiNames + '，往这几位上靠就是顺；忌神是' + jiNames + '，这几位再热闹也是耗。',
+       '往下走的顺序先说清：先看人（性格底色），再看读书与干活（学业学历、事业职业），再看钱（财运），然后是婚姻、子女、六亲、健康、神煞，最后把大运逐运摆开、流年关键年逐个点名，收在人生的关口上。你眼下走的是' + cur.step.pillar + '运（' + cur.step.start_year + '年至' + cur.end + '年），这一册里每一句断语，年份、落点、依据都摆在明处，对着盘一条一条查得到。',
+       '先给你交个底，这一册里最重的几块先点出来：' + (heavy.length ? heavy.join('；') + '。' : '各块分量平均，没有哪一块单点爆出强信号——这个盘的题在结构，不在单点。') + '其余的按顺序看下去，每一章的结论都钉了年份和落点，对不上盘的地方，你拿着盘一条一条查。'],
+      ['因为这一册的总论只钉三样已经算死的：四柱' + quad + '、日主' + dm + '定档' + ws.band + '（帮身' + fmt1(ws.totals['同党']) + '分、耗身' + fmt1(ws.totals['异党']) + '分），喜用神按旺衰推出是' + xiNames + '，所以总论照这个底子开篇',
+       '因为大运' + info.direction + '、' + info.start_date + '起运，现在的年份落在' + cur.step.pillar + '运的区间（' + cur.step.start_year + '年至' + cur.end + '年），全册的章节顺序按人、业、财、婚、亲、健、运排，所以导读照这个顺序下',
+       '因为最重的几块是按信号强度挑的：财官归' + (wsm.cai_is_ji ? '忌' : '喜') + '神、离婚定在「' + (ms.divorce || '未定') + '」、本人安危定在「' + (riskSum.level || '未定') + '」、子女安危定在「' + (chSum.child_risk || '未定') + '」，强信号占上的先点名，所以交底照这个挑']);
+    // ---------- 2 性格底色 ----------
+    var topGods = (ds.xingge.top_gods || []).slice(0, 2);
+    sec('性格底色',
+      ['- 日主定性：「' + ds.rizhu['称号'] + '」。',
+       '- 十神力量前两位：' + (topGods.length ? topGods.join('、') : '无') + '。',
+       '- 日干意向：' + intent.intent + '，合' + intent.he_partner + '（' + intent.partner_shishen + '）' + (intent.he_to ? '，天干已合到。' : '，天干未合到。')],
+      ['你的性子，底色是「' + ds.rizhu['称号'] + '」：' + ds.rizhu['核心'] + '。长处不藏着：' + ds.rizhu['优势'] +
+       (topGods.length ? '。盘里力量最重的两颗星是' + topGods.join('和') + '，性子往这两颗星上偏——做事的劲头和软肋都从这儿来，后面每一章都绕不开它们。' : '。'),
+       '短板也摆明，不绕：' + ds.rizhu['劣势'] + '。再看你心里那根弦：日干意向是' + intent.intent + '，一辈子想合的是' + intent.he_partner + '（' + intent.partner_shishen + '）' +
+       (intent.he_to ? '，这个字已经在天干里现了形、合到了，想的东西落了地。' : '，这个字没在天干里现形，想的东西还悬着，要等运年把它送到面前。') +
+       (intent.contended_by && intent.contended_by.length ? '只是这个字同时被' + intent.contended_by.join('、') + '争合，到手的东西有人抢，留不留得住看你自己的手腕。' : ''),
+       ds.qisha.controlled === true
+        ? '再补一颗星：七杀在你盘里有制。压力到了你这儿，不变成灾，变成权柄和执行力——扛事、拍板、带人冲，这类活你比别人顶得住。这一条跟你的性子是一套的：外头看着冲，里头有章法。'
+        : ds.qisha.controlled === false
+        ? '再补一颗星：七杀在你盘里无制。这股冲劲没人管，性子里就带一股顶牛的劲——遇事容易先上头再收场。这一条要自己管：火上头的时候，决定往后推一天，盘里这股劲就伤不到你。'
+        : '再补一颗星：七杀在你盘里不现。你的性子里没有那股横冲直撞的劲，行事靠的是盘里其他几颗星的合力——稳是你的底色，冲的事轮不到你打头。'],
+      ['因为性格看两头：日主' + dm + '的定性是「' + ds.rizhu['称号'] + '」，十神力量排在前头的是' + (topGods.join('、') || '无') + '，所以底色照这个下',
+       '因为日干的意向按' + dm + '的合神推：想合的是' + intent.he_partner + '（' + intent.partner_shishen + '），天干' + (intent.he_to ? '已经现形合到' : '未现形') + '，所以心里那根弦照这个断',
+       '因为七杀在盘里' + (ds.qisha.controlled === null || ds.qisha.controlled === undefined ? '不现' : ds.qisha.controlled ? '有制、化成了权柄' : '无制') + '，所以性子里这一股冲劲照这个断']);
+    // ---------- 3 学业学历 ----------
+    var starNames = (s2.shensha.stars || []).map(function (s) { return s.name; });
+    var wenStars = ['文昌', '学堂', '词馆'].filter(function (n) { return starNames.indexOf(n) >= 0; });
+    var yinScore = 0, guanScore = 0;
+    (ws.ledger || []).forEach(function (e) {
+      if (e['十神'] === '正印' || e['十神'] === '偏印') yinScore += e['得分'] || 0;
+      if (e['十神'] === '正官' || e['十神'] === '偏官') guanScore += e['得分'] || 0;
+    });
+    sec('学业学历',
+      ['- 学历定档：' + (ce.edu_tier || '未定档') + '。',
+       '- 求学顺逆：' + (ce.edu_smooth || '未定') + '。',
+       '- 文星：' + (wenStars.length ? wenStars.join('、') + '命中' : '文昌、学堂、词馆均不占') + '。',
+       '- 升学关口窗：' + (birthYear + 17) + ' 年至 ' + (birthYear + 19) + ' 年（十七至十九岁）。'],
+      ['学历这一块给你定到「' + (ce.edu_tier || '未定档') + '」这一档。' +
+       (wenStars.length ? '文星占上了' + wenStars.join('、') + '，读书有星照着，理解和考试的手感比一般人顺。' : '文昌、学堂、词馆这三颗文星你一颗没占上，读书不靠星照，靠的是印星托底和自己下死功夫。') +
+       '这一档不是随口给的：印星的账、文星的占位、官印的链条三面都对过了，落点就在这一档。',
+       '求学这条路定在「' + (ce.edu_smooth || '未定') + '」：' +
+       (ce.edu_smooth === '顺' ? '一路读上去阻力小，该升的学基本能升上去，卡点不在学业本身。' : '中间有波折，升学的关口要多用一分心，状态起伏比成绩本身更要紧。') +
+       '关口就压在' + gzY(birthYear + 17) + '到' + gzY(birthYear + 19) + '这三年，十七到十九岁，升学考试全挤在这个窗里——这三年的状态，直接定你学历的落点。'],
+      ['因为学历定档看三面：印星在旺衰账上合计 ' + fmt1(yinScore) + ' 分、文星占位是' + (wenStars.length ? wenStars.join('、') : '零颗') + '、官星账 ' + fmt1(guanScore) + ' 分，三面合起来定在「' + (ce.edu_tier || '未定档') + '」，所以学历照这个下',
+       '因为升学关口按年龄窗取：出生年加十七到十九岁就是' + (birthYear + 17) + '年至' + (birthYear + 19) + '年，求学顺逆定在「' + (ce.edu_smooth || '未定') + '」，所以关口照这个窗断']);
+    // ---------- 4 事业职业 ----------
+    var hits = ds.career.hits || [];
+    var jobs = ce.jobs || [];
+    var mb = pan.columns.month.canggan[0];
+    sec('事业职业',
+      ['- 速断命中：' + (hits.length ? hits.map(function (h) { return h[0]; }).join('、') : '无') + '。',
+       '- 职业点名：' + (jobs.length ? jobs.join('、') : '未点名') + '。',
+       '- 学历定档：' + (ce.edu_tier || '未定档') + '（与事业互相印证）。'],
+      [hits.length
+        ? '干活的路，盘里钉死 ' + hits.length + ' 条：' + hits.map(function (h) { return h[0]; }).join('；') + '。这几条不是菜单，是按你盘里十神做功的路一条一条对出来的——哪条最顺，看排在前头的：' + hits[0][0] + '是你做功最成链的一条，劲往这条上使，事半功倍。'
+        : '课上速断逐条对过，你的盘一条没对上——事业方向这一块不硬编。路要靠学历、平台和运程三样往上托，往下看点名的行当，那些是从十神账上推出来的实数。',
+       jobs.length
+        ? '落到具体行当，点名给你：' + jobs.join('、') + '。排在第一位的是' + jobs[0] + '——这是按做功强弱排的序，越靠前，你的盘在这行里越占便宜。选行先看这个序，再看你自己的兴趣，兴趣改的是心情，改不了盘里的顺逆。'
+        : '具体行当这一块，十神账上没有哪条链成势到能点名——先把平台站稳，本事练硬，行当随运程再定，这比硬塞一个行当给你强。',
+       '干活这一块最后钉一句：你的事业不靠单点爆发，靠的是路子对、平台稳、运程接得上——路子在这一章，平台看你自己的选择，运程在大运逐运那一章一步一步摆着。三样对上了，事业就是往上走的；有一样脱节，先补那一样。'],
+      ['因为事业看做功：月令' + pillars.month + '本气' + mb.gan + '是' + R.shishen(dm, mb.gan) + '，速断命中的是' + (hits.length ? hits.map(function (h) { return h[0]; }).join('、') : '零条') + '，所以路子照这个下',
+       '因为职业点名按十神做功的强弱排序：排在前头的是' + (jobs.length ? jobs.join('、') : '无') + '，学历定档' + (ce.edu_tier || '未定档') + '跟这个序互相印证，所以行当照这个点名',
+       '因为事业的总账看三样：速断路子、职业点名、学历定档，三样都在这一章对过了，运程在大运里逐运摆着，所以收尾照这个下']);
+    // ---------- 5 财运 ----------
+    var high = wealthTierHigh(wsm.tier);
+    var formP1;
+    if (wsm.form === '正财') formP1 = '先说你挣钱的路子：正财当道。你的钱是工夫钱、本事钱——靠稳定的输出、靠日积月累，一笔一笔挣进来。量不在爆发，在持续；路不在偏门，在正行。赌博、股票、期货那类靠运气的钱，跟你的盘不合拍，沾上了就是送钱。';
+    else if (wsm.form === '偏财') formP1 = '先说你挣钱的路子：偏财当道。你的钱在机会里、在人脉里、在敢下手的那一下里——来得猛，量也大。这一路的象是起伏大、花钱也大手，钱在你手里过手快。挣钱的本事你不缺，缺的是把钱留住的那道闸。';
+    else if (wsm.form === '正偏财两现') formP1 = '先说你挣钱的路子：正财偏财两现，两条路都占着。正财的稳和偏财的猛你都想要——好处是口子多，坏处是心容易散。两条路都抓的人，最后赢的往往是先把一条走通、再用第二条放大的人。';
+    else formP1 = '先说你挣钱的路子：原局里正财偏财都不露头，财这一块先天是空的。你的钱不靠原局，靠大运流年往里送——运送财来的年份就是你的年份，运不送的时候，守住本职比四处找钱更划算。';
+    if (wsm['case'] === '身弱财旺') formP1 += '再叠上三情况：你对上「身弱财旺」——财在那儿摆着，身担不动。钱对你先是压力后是机会，身子没养起来之前，越大的钱越容易把你压垮。';
+    else if (wsm['case'] === '身强财旺') formP1 += '再叠上三情况：你对上「身强财旺」，身财两停——身够硬，财够旺，这是盘里最占便宜的一种财格。';
+    else if (wsm['case'] === '身强财弱') formP1 += '再叠上三情况：你对上「身强财弱」——一身劲没处使，财星单薄。你的题不是担不起，是财太少喂不饱这身劲，得自己去把财路开出来。';
+    if (wsm.cai_is_ji && wsm['case'] !== '身弱财旺') formP1 += '财官在你盘里归忌神：钱进门先变成压力，来得费劲、留得更难。这一块的基调就一个字，守。';
+    if (high) formP1 += '量级给你钉死：' + wsm.tier + '。这是四环逐环判完的实数，根、令、担、运都对过了，不是往高里捧你。';
+    var keepP = '再说守财。财要算你的，得被你得到——课上三条道：' +
+      (wsm.dedao.length
+        ? '你占上了 ' + wsm.dedao.length + ' 条（' + wsm.dedao.join('、') + '）' +
+          (wsm.dedao.length >= 3 ? '，满格。钱到了你手里，落袋的把握是盘里最稳的那一档。'
+            : wsm.dedao.length === 2 ? '，占了大半。钱能落袋，漏的那一条道就是你的漏点，防着它。'
+            : '，只占一条。抓得不全，钱到手还要防漏，借贷、合伙、担保这三件事上尤其要留手。')
+        : '你一条没占上。盘里的财摆在那儿，先天不是你的——要变你的，得靠后天的规矩硬抢：到手的钱先分账留底，剩下的才许动。');
+    if (wsm.deep) keepP += '财库这一块，深解析定在「' + wsm.deep.ku.txt + '」；格局定在「' + wsm.deep.geju.txt + '」，生财链定在「' + wsm.deep.chain.txt + '」——库、格、链这三样，定的是你钱的进出节奏和挣钱的天花板，细账在财运册里摆着，这儿只钉结论。';
+    var hiSteps = [], pressSteps = [], stealSteps = [];
+    dsteps.forEach(function (s, i) {
+      var t = (ds.dayun_marks[i] || { tags: [] }).tags;
+      if (t.indexOf('财运高点') >= 0) hiSteps.push(s.pillar);
+      if (t.indexOf('财来压身') >= 0) pressSteps.push(s.pillar);
+      if (t.indexOf('防比劫分财') >= 0) stealSteps.push(s.pillar);
+    });
+    var caiPlain = [formP1, keepP];
+    caiPlain.push((ds.wealth.rich_years && ds.wealth.rich_years.length
+      ? '发财的年份给你点出来：' + yearList(ds.wealth.rich_years, 6) + '。这些年财星到、身又担得起，钱是往你兜里走的——年份提前摆明，到点把劲使足。'
+      : '发财的年份逐年扫过，没有一年同时占齐「财星到、身担得起」——你的钱不靠流年硬撞，靠大运的底和原局的路子，细水长流。') +
+      (ds.wealth.poor_years && ds.wealth.poor_years.length
+        ? '破财的年份反着记：' + yearList(ds.wealth.poor_years, 6) + '。这些年提前把钱包看住：不借钱、不担保、不冲动投资——破财年破的从来不是行情，是人情和冲动。'
+        : '破财的年份逐年扫过，没有单点爆发的年份——你的钱出问题不在某一年爆雷，在日常的漏，守法在平时。') +
+      (ds.wealth.guanfei ? '官非这一条也占上了信号：破财常跟官非连在一起，合同、担保、合伙的字，签之前先把丑话说尽。' : ''));
+    caiPlain.push('钱跟运的关系也摆明：' +
+      (hiSteps.length ? '财运高点的运有 ' + hiSteps.length + ' 步（' + hiSteps.join('、') + '），这几步是钱往你这边走的运；' : '十步运里没有一步标上财运高点，钱不靠运推，靠原局的路子慢慢攒；') +
+      (pressSteps.length ? '财来压身的运有 ' + pressSteps.length + ' 步（' + pressSteps.join('、') + '），这几步钱来先压人，守字当头；' : '') +
+      (stealSteps.length ? '防分财的运有 ' + stealSteps.length + ' 步（' + stealSteps.join('、') + '），合伙借贷在这几步里先把账算清。' : '防分财的运一步没标上，钱被分走的风险不在运上。'));
+    var caiTech = ['- 财星形态：' + wsm.form + '；三情况：' + (wsm['case'] || '未命中典型') + '；三得道占 ' + wsm.dedao.length + ' 条' + (wsm.dedao.length ? '（' + wsm.dedao.join('、') + '）' : '') + '。',
+      '- 财的量级：' + (high ? '定档「' + wsm.tier + '」' : '不贴档位标签，看形态、根气与得道说话') + '。',
+      '- 发财年：' + ((ds.wealth.rich_years || []).length ? ds.wealth.rich_years.slice(0, 8).join('、') : '无') + '；破财年：' + ((ds.wealth.poor_years || []).length ? ds.wealth.poor_years.slice(0, 8).join('、') : '无') + '。'];
+    if (wsm.deep) caiTech.push('- 深解析：格局「' + wsm.deep.geju.txt + '」，财库「' + wsm.deep.ku.txt + '」，生财链「' + wsm.deep.chain.txt + '」。');
+    sec('财运', caiTech, caiPlain,
+      ['因为财的路子看财星形态：你盘里财星定在' + wsm.form + (wsm['case'] ? '，三情况对上「' + wsm['case'] + '」' : '，三情况未命中典型') + '，喜忌上财官归' + (wsm.cai_is_ji ? '忌' : '喜') + '神' + (high ? '，量级四环判到「' + wsm.tier + '」' : '') + '，所以挣钱的路子照这个形态下',
+       '因为守财看三得道：占上的是' + (wsm.dedao.length ? wsm.dedao.join('、') : '零条') + '，财库与格局的深解析定在' + (wsm.deep ? '「' + wsm.deep.ku.txt + '」「' + wsm.deep.geju.txt + '」' : '未出深解析') + '，所以守财的断法照这个下',
+       '因为发财年与破财年是逐年扫的：财星到且身担得起的年份是' + ((ds.wealth.rich_years || []).slice(0, 3).join('、') || '无') + '，财星被冲被劫的年份是' + ((ds.wealth.poor_years || []).slice(0, 3).join('、') || '无') + '，所以年份照这个点名',
+       '因为钱跟运的关系是逐运对标记数出来的：财运高点 ' + hiSteps.length + ' 步、财来压身 ' + pressSteps.length + ' 步、防比劫分财 ' + stealSteps.length + ' 步，所以运这一头照这个摆']);
+    // ---------- 6 婚姻 ----------
+    var marP1 = '婚姻先定形态：你的婚姻是「' + (ms.quality || '未定型') + '」这一型。五种情况对在「' + ms.case5 + '」，缘分定' + ms.zaowan + '——' +
+      (ms.zaowan === '早' ? '缘分来得早，年轻时就容易定下来，早定有早定的稳，也要防的是没看清就上车。'
+        : ms.zaowan === '晚' ? '缘分来得晚，年轻时谈的多是过路的，真正定下来的在后头——晚定不是坏事，是你的缘分要等盘里的星到位。'
+        : '缘分不早不晚，卡在中间——该来的年纪它就来，早催晚拖都改不了这个点。') +
+      ((ms.palace_bad || ms.star_bad)
+        ? '婚姻宫和配偶星这两头，' + (ms.palace_bad ? '婚姻宫带伤，' : '') + (ms.star_bad ? '配偶星带伤，' : '') + '日子要过得顺，靠的是事后修补的功夫，吵完能和、裂了能补，才是你的过法。'
+        : '婚姻宫和配偶星这两头都不带伤，底子是干净的，婚姻的题不在结构，在日常的相处。');
+    var marP2 = '段数定在「' + ms.segments + '」。' +
+      (ms.divorce === '有高危'
+        ? '离婚这一条给你钉死：有高危。高危的年份点名：' + yearList(ms.divorce_years, 5) + '。这几年夫妻宫被冲、配偶星被引动，是婚姻最容易散架的窗口——窗口不是判决，提前知道，吵架都避开这几年做大决定。'
+        : ms.divorce === '有风险'
+        ? '离婚这一条：有风险，没到高危。信号占上了一部分，差的那一环在婚姻册里摆着——婚姻要稳，靠的是把占上的那几条信号一条一条拆掉。'
+        : '离婚这一条给你钉死：没有离婚之忧。夫妻宫不见冲穿刑绝，配偶星不被合走，触发的星不成势——信号逐条查过，一条没占上。这一格你放心。');
+    var marP3 = (ms.taohua
+        ? '桃花这一块占上了：异性缘不缺，缺的是定下来。桃花多的人，婚姻的题不在有没有人，在选谁和定不定得住。'
+        : '桃花这一块不泛滥：缘分的口子不多，来一个是一个，省了挑花的功夫，也少了烂桃花的麻烦。') +
+      ((ds.marriage.chugui_years && ds.marriage.chugui_years.length)
+        ? '出轨的年份信号在' + yearList(ds.marriage.chugui_years, 4) + '——这几年外头的引动最强，防不防得住看你自己，盘只负责把年份摆明。'
+        : '出轨这一条逐年扫过，没有单点引动的年份——你的婚姻要防的是日常磨耗，不是外头的引动。') +
+      ((ms.taboos && ms.taboos.length) ? '忌讳这一条摆明：' + ms.taboos.join('、') + '。这几样是盘里点出来的忌讳，碰上了就是给婚姻添堵，选人定事时先避开。' : '');
+    sec('婚姻',
+      ['- 五种情况：' + ms.case5 + '；缘分定' + ms.zaowan + '婚；段数：' + ms.segments + '。',
+       '- 婚姻形态：' + (ms.quality || '见正文') + '；离婚定断：' + (ms.divorce || '见正文') + ((ms.divorce_years && ms.divorce_years.length) ? '，高危年 ' + ms.divorce_years.join('、') : '') + '。',
+       '- 桃花：' + (ms.taohua ? '占上了' : '不泛滥') + '；忌讳：' + ((ms.taboos && ms.taboos.length) ? ms.taboos.join('、') : '无') + '。'],
+      [marP1, marP2, marP3],
+      ['因为婚姻看婚姻宫（日柱' + pillars.day + '）和配偶星两头：五种情况定在「' + ms.case5 + '」、形态定在「' + (ms.quality || '未定型') + '」，宫' + (ms.palace_bad ? '带伤' : '不带伤') + '、星' + (ms.star_bad ? '带伤' : '不带伤') + '，所以形态照这个下',
+       '因为段数与离婚是分开判的：段数定在「' + ms.segments + '」，离婚信号定在「' + (ms.divorce || '未定') + '」' + ((ms.divorce_years && ms.divorce_years.length) ? '，高危年从十八岁起逐年扫出' + ms.divorce_years.slice(0, 3).join('、') : '') + '，所以这一条照这个钉死']);
+    // ---------- 7 子女 ----------
+    var childGods = gender === 'M' ? '正官、偏官' : '食神、伤官';
+    var childRisk = chSum.child_risk || '未定';
+    sec('子女',
+      ['- 子女星：' + childGods + '，共现 ' + s2.children.star_total + ' 处' + (s2.children.toutai ? '，' + s2.children.toutai + '透干' : '，不透干') + '。',
+       '- 子女安危定断：' + childRisk + '。'],
+      ['子女这一块先看缘分厚薄。子女星在你盘里一共现了 ' + s2.children.star_total + ' 处' +
+       (s2.children.toutai ? '，其中' + s2.children.toutai + '透出天干——缘分摆在明处，孩子跟你的牵连是明面上的深。' : '，都不透干——缘分藏在暗处，孩子的事不张扬，牵连在日常里慢慢显。') +
+       (s2.children.star_total >= 3 ? '星现得实，子女缘分厚，不止一个的象很明显。'
+         : s2.children.star_total >= 1 ? '星有落点，缘分是实打实的有，就是厚薄还要看运年往不往这个方向送。'
+         : '子女星一位不现，缘分这一块先天薄——这一格不硬断，靠后天和运年补，细账在子女册里。'),
+       childRisk === '有风险'
+        ? '安危这一条正面说：风险信号占上了。这一格不吓你，也不瞒你——信号占上的是命里的提醒，落到现实里就是看护：水边、高处、车马、利器，这四样在孩子小时候多上心。信号是纸上的字，看护做到位，字就只是字。'
+        : childRisk === '有提示'
+        ? '安危这一条：有提示，没到风险那一步。信号只占上一条，第二条没占上——日常看护照常做，不用自己吓自己，盘里摆明的就是这一条提示，防着它就够了。'
+        : '安危这一条给你钉死：子女平安，无夭折意外之忧。子女星不逢冲克、子女宫不逢冲刑、时柱不带劫煞亡神、偏印不压星——四条信号逐条查过，全空。依据就是这四条。',
+       '子女的事，最后落一句总的：缘分厚薄看星，' +
+       (s2.children.star_total >= 3 ? '你的星现得实，这一头是你晚年的靠山，年轻时多陪、多教，老了享的是这份福。' : s2.children.star_total >= 1 ? '你的星有落点，这一头要靠经营，陪伴和规矩给足了，缘分就一年比一年厚。' : '你的星先天不现，这一头不强求，缘分来了珍惜，没来的时候把自己的日子过好。')],
+      ['因为子女看子女星（' + childGods + '）和子女宫（时柱' + pillars.hour + '）：星共现 ' + s2.children.star_total + ' 处' + (s2.children.toutai ? '、' + s2.children.toutai + '透干' : '、不透干') + '，安危四条信号定在「' + childRisk + '」，所以子女这一章照这个下',
+       '因为子女的总账只看子女星的落点：共现 ' + s2.children.star_total + ' 处，子女宫是时柱' + pillars.hour + '，所以晚年这一头照这个分量下']);
+    // ---------- 8 六亲 ----------
+    var bijieScore = 0;
+    (ws.ledger || []).forEach(function (e) {
+      if (e['十神'] === '比肩' || e['十神'] === '劫财') bijieScore += e['得分'] || 0;
+    });
+    sec('六亲',
+      ['- 父星：' + (s2.parents.father || '不现') + '；母星：' + (s2.parents.mother || '不现') + '。',
+       '- 六亲定位：父看偏财、无偏财看正财；母看正印、无正印看偏印，年月为先。'],
+      ['六亲先看父母。' +
+       (s2.parents.father ? '父星是' + s2.parents.father + '，在盘里现了形——父亲这一头是摆得上台面的缘分，帮不帮得上看落点，缘分本身不缺。' : '父星在盘里不现形——父亲这一头的缘分藏得深，相处上容易是聚少离多、各忙各的，情分不在日常的热闹上。') +
+       (s2.parents.mother ? '母星是' + s2.parents.mother + '，也现了形——母亲这一头牵连明，家里的大事小事绕不开她。' : '母星在盘里不现形——母亲这一头的缘分淡一层，不是情分薄，是各自的轨道离得远，亲近要靠主动走动。'),
+       '六亲的总账往下走：配偶的账在婚姻那一章钉死了，子女的账在子女那一章钉死了，这一章只提醒一句总的——六亲缘分看星现不现、落不落根：现形又落根的，帮得上也靠得住；不现形的，不是没这个人，是缘分要靠后天走动养。年月两柱是六亲的根，你的年月是' + pillars.year + '、' + pillars.month + '，早年的家境和六亲的底子都从这两柱上出，细账在六亲册里逐亲摆着。',
+       bijieScore > 0
+        ? '父母之外再点一句兄弟姐妹：这一头看比劫。你盘里比劫在旺衰账上合计 ' + fmt1(bijieScore) + ' 分，同辈在你命里是有分量的——帮你的时候是真帮，分你钱的时候也是真分。亲兄弟明算账这六个字，你要记一辈子。'
+        : '父母之外再点一句兄弟姐妹：这一头看比劫。你盘里比劫在旺衰账上一分没有，同辈这一头先天淡——兄弟姐妹的缘分靠走动，逢年过节的那份心意，比平时的一百句都顶用。'],
+      ['因为六亲定位逐亲查过：父星定在' + (s2.parents.father || '不现') + '、母星定在' + (s2.parents.mother || '不现') + '，年月柱是' + pillars.year + '、' + pillars.month + '，所以六亲总账照这个下',
+       '因为兄弟姐妹看比劫的账：比肩、劫财在旺衰账上合计 ' + fmt1(bijieScore) + ' 分，所以同辈这一头的分量照这个下']);
+    // ---------- 9 健康对应 ----------
+    var extremes = s2.health.extremes || [];
+    var shares = s2.health.shares || {};
+    var weakEx = extremes.filter(function (e) { return e[1] === '极弱'; });
+    var strongEx = extremes.filter(function (e) { return e[1] === '极旺'; });
+    var healthP2 = '再往细说：' +
+      (weakEx.length ? weakEx.map(function (e) { return e[0] + '行弱，对应' + WX_ORGANS[e[0]] + '这一系是你的短板，平时多上心'; }).join('；') + '。' : '') +
+      (strongEx.length ? strongEx.map(function (e) { return e[0] + '行旺，对应' + WX_ORGANS[e[0]] + '这一系火力足，也最容易先出问题，过犹不及'; }).join('；') + '。' : '') +
+      (!extremes.length ? '五行账面平，没有哪一系被单点出来——底子平的人，毛病出在熬和累上，不出在先天上。' : '') +
+      '健康的细账——哪几年是关口、哪步运要当心——在故障预警和身体保养那两册里逐条摆着。' + HEALTH_DISCLAIMER;
+    sec('健康对应',
+      ['- 五行占比：' + ['木', '火', '土', '金', '水'].map(function (w) { return w + ' ' + fmt1((shares[w] || 0) * 100) + '%'; }).join('、') + '。',
+       '- 极端位：' + (extremes.length ? extremes.map(function (e) { return e[0] + '行' + e[1]; }).join('、') : '无') + '。'],
+      [extremes.length
+        ? '身体这一块，先点五行里走到极端的：' + extremes.map(function (e) { return e[0] + '行' + e[1] + '，对应' + WX_ORGANS[e[0]] + '这一系'; }).join('；') + '。极旺的那一系容易过载，极弱的那一系容易亏空——保养的方向就从这两个极端上定：旺的要泄、弱的要养。'
+        : '身体这一块，五行占比没有走到极端的：哪一行都没过旺、哪一行都没过弱。你的身体底子是平的，保养不靠偏补，靠的是作息和习惯的稳。',
+       healthP2],
+      ['因为健康看五行占比的极端位：占比是' + ['木', '火', '土', '金', '水'].map(function (w) { return w + fmt1((shares[w] || 0) * 100) + '%'; }).join('、') + '，极端位定在' + (extremes.length ? extremes.map(function (e) { return e[0] + '行' + e[1]; }).join('、') : '无') + '，按课上五行对应取脏腑，所以保养的方向照这个下']);
+    // ---------- 10 神煞点睛 ----------
+    var shaHits = s2.shensha.hits || [];
+    var shaByCol = s2.shensha.by_col || {};
+    var notable = (s2.shensha.stars || []).filter(function (s) { return s.notable; });
+    var hasTongzi = shaHits.indexOf('童子煞') >= 0;
+    sec('神煞点睛',
+      ['- 神煞命中：' + shaHits.length + ' 项。',
+       '- 带动静的：' + (notable.length ? notable.map(function (s) { return s.name + '（' + COL_CN[s.col] + '）'; }).join('、') : '无') + '。'],
+      [notable.length
+        ? '神煞里要单点的就这几颗：' + notable.slice(0, 4).map(function (s) { return s.name + '在' + COL_CN[s.col] + (s.tags && s.tags.length ? '，' + s.tags.join('、') : ''); }).join('；') + '。这几颗带动了静——两处同现、冲、合、空亡占上一样，分量就比单现的重，断事的时候要把它们算进去。'
+        : '神煞逐项查过，命中的都只是单现一位，没叠加、没冲合——这个盘不靠神煞加分，断事回到十神和格局本身。',
+       '逐柱摆明，你对着盘查：' + ['year', 'month', 'day', 'hour'].map(function (c) { return COL_CN[c] + '：' + ((shaByCol[c] || []).length ? shaByCol[c].join('、') : '无'); }).join('；') + '。' +
+       (hasTongzi ? '童子煞只点名，不断语——这一颗在单子上，只作登记。' : '神煞是点睛的东西，锦上添花可以，当不了主断，主断永远在格局和十神上。')],
+      ['因为神煞按日干、年干、年支、日支四个起例逐项查表：命中 ' + shaHits.length + ' 项，带动静的是' + (notable.length ? notable.map(function (s) { return s.name; }).join('、') : '零项') + '，所以点睛照这个单子下']);
+    // ---------- 11 大运逐运 ----------
+    var TAG_SENT = {
+      '财运高点': '这步运带上了财运高点的标记——财星进运、身又担得起，是十年里最该往钱上使劲的一步。',
+      '财来压身': '这步运带上了财来压身的标记——财是来了，身担不动，这十年守比攻重要，钱越大越要稳着接。',
+      '防比劫分财': '这步运带上了防比劫分财的标记——比劫进运，钱容易被分、被借、被合伙人拿走，这十年合伙先小人后君子，账目当面算清。',
+      '补身蓄力': '这步运带上了补身蓄力的标记——印比进运，先补身、先蓄力，这十年是打地基的运，把本事和底子垫厚，后面的运才接得住。'
+    };
+    var GOD_CAT = { '正财': '财', '偏财': '财', '正官': '官', '偏官': '官', '正印': '印', '偏印': '印', '食神': '食伤', '伤官': '食伤', '比肩': '比劫', '劫财': '比劫' };
+    var CAT_SENT = {
+      '财': '这步运的主线是财——钱的事是这十年的正题，进账的机会比别的运多。',
+      '官': '这步运的主线是官——名分、职位、规矩是这十年的正题，往上走的台阶在这儿。',
+      '印': '这步运的主线是印——学习、贵人、托底是这十年的正题，适合充电和攒资历。',
+      '食伤': '这步运的主线是食伤——才华和输出是这十年的正题，靠本事和表达吃饭的劲最足。',
+      '比劫': '这步运的主线是比劫——同辈、合伙、竞争是这十年的正题，人和钱都要防分。'
+    };
+    var dyTech = ['- 大运' + info.direction + '，' + info.qiyun_age_years + ' 岁 ' + info.qiyun_age_months + ' 个月起运（' + info.start_date + ' 起）。'];
+    var tagCount = { '财运高点': 0, '财来压身': 0, '防比劫分财': 0, '补身蓄力': 0 };
+    ds.dayun_marks.forEach(function (mk) { (mk.tags || []).forEach(function (t) { if (t in tagCount) tagCount[t] += 1; }); });
+    var dyPlain = ['十步大运先给个总账：' + info.direction + '，' + info.qiyun_age_years + '岁起运，一步十年。财运高点 ' + tagCount['财运高点'] + ' 步、财来压身 ' + tagCount['财来压身'] + ' 步、防比劫分财 ' + tagCount['防比劫分财'] + ' 步、补身蓄力 ' + tagCount['补身蓄力'] + ' 步——哪步发力、哪步收手，总账先摆这儿，逐运的细账在下面一步一步拆。你现在走的' + cur.step.pillar + '运是第' + (curIdx + 1) + '步，站在这一步往前后看，劲该往哪使，心里先有个数。'];
+    var dyBasis = ['因为大运的标记是逐运对出来的：十步里财运高点 ' + tagCount['财运高点'] + ' 步、财来压身 ' + tagCount['财来压身'] + ' 步、防比劫分财 ' + tagCount['防比劫分财'] + ' 步、补身蓄力 ' + tagCount['补身蓄力'] + ' 步，当前年份落在' + cur.step.pillar + '运，所以总账照这个摆'];
+    dsteps.forEach(function (s, i) {
+      var mk = ds.dayun_marks[i] || { stem_god: '', branch_god: '', tags: [] };
+      var end = stepEnd(i);
+      dyTech.push('- ' + s.pillar + '运 ' + s.start_year + '–' + end + ' 年：干' + mk.stem_god + '、支本气' + mk.branch_god + (mk.tags.length ? '，标记' + mk.tags.join('、') : '') + '。');
+      var para = s.pillar + '运（' + s.start_year + '年至' + end + '年），你' + (s.start_year - birthYear) + '岁到' + (end - birthYear) + '岁这十年。运干' + s.pillar.charAt(0) + '是你的' + mk.stem_god + '，运支' + s.pillar.charAt(1) + '本气是' + mk.branch_god + '。';
+      if (mk.tags.length) para += mk.tags.map(function (t) { return TAG_SENT[t] || ''; }).join('');
+      else para += CAT_SENT[GOD_CAT[mk.stem_god]] || '';
+      dyPlain.push(para);
+      dyBasis.push('因为' + s.pillar + '运的干支对你的十神是' + mk.stem_god + '与' + mk.branch_god + (mk.tags.length ? '，财运标记对出「' + mk.tags.join('、') + '」' : '，财运标记一条没对上') + '，所以这步运照这个断');
+    });
+    sec('大运逐运', dyTech, dyPlain, dyBasis);
+    // ---------- 12 流年关键年 ----------
+    var riskY = (riskSum.years || []);
+    var nowY = new Date().getFullYear();
+    var nearText = [nowY, nowY + 1, nowY + 2].map(function (y) {
+      var tags = [];
+      if ((ds.wealth.rich_years || []).indexOf(y) >= 0) tags.push('发财年');
+      if ((ds.wealth.poor_years || []).indexOf(y) >= 0) tags.push('破财年');
+      if ((ms.divorce_years || []).indexOf(y) >= 0) tags.push('婚姻高危年');
+      if (riskY.indexOf(y) >= 0) tags.push('安危观察年');
+      var st = null;
+      dsteps.forEach(function (s, i) { if (y >= s.start_year && y <= stepEnd(i)) st = s; });
+      return gzY(y) + (st ? '走' + st.pillar + '运' : '') + (tags.length ? '，占上' + tags.join('、') : '，没有单点信号，是平年');
+    }).join('；');
+    sec('流年关键年',
+      ['- 换运年：' + dsteps.map(function (s) { return s.start_year; }).join('、') + '。',
+       '- 发财年：' + ((ds.wealth.rich_years || []).length ? ds.wealth.rich_years.slice(0, 8).join('、') : '无') + '；破财年：' + ((ds.wealth.poor_years || []).length ? ds.wealth.poor_years.slice(0, 8).join('、') : '无') + '。',
+       '- 婚姻高危年：' + ((ms.divorce_years && ms.divorce_years.length) ? ms.divorce_years.join('、') : '无') + '；安危观察年：' + (riskY.length ? riskY.join('、') : '无') + '。'],
+      ['关键年份先钉换运的关口：' + dsteps.map(function (s) { return s.start_year + '年进' + s.pillar + '运'; }).join('、') + '。换运年就是换挡年，新运进门的第一年事多、变动多——到点先稳住再发力，别在换挡的年份下重注、签长约。',
+       '把发财和破财的年份摆在一条线上看：' +
+       ((ds.wealth.rich_years && ds.wealth.rich_years.length) ? yearList(ds.wealth.rich_years, 5) + '是进账的窗，' : '进账这一头没有单点的年份，') +
+       ((ds.wealth.poor_years && ds.wealth.poor_years.length) ? yearList(ds.wealth.poor_years, 5) + '是出账的坎，' : '出账这一头没有单点的年份，') +
+       '进账的窗里使劲、出账的坎前收手，这一进一收就是你流年的节奏。',
+       '婚姻和安危的关口年单列：' +
+       ((ms.divorce_years && ms.divorce_years.length) ? '婚姻高危在' + yearList(ms.divorce_years, 4) + '；' : '婚姻没有单点的高危年；') +
+       (riskY.length ? '本人安危的观察窗在' + yearList(riskY, 3) + '，这几年是' + (riskSum.level === '有此险' ? '强信号占上的年份，车马、水火、高处都要避' : '单点引动的年份，当心不当回事就行') + '。' : '本人安危逐年扫过，没有单点的观察年。') +
+       '关口年不是判决书，是提醒你提前布防的日历。',
+       '眼下三年单独点出来：' + nearText + '。近的先防，远的先记——这一册的年份都是提前摆的，到了年份再翻出来对。'],
+      ['因为换运年就是大运的起始年：' + dsteps.map(function (s) { return s.start_year; }).join('、') + '逐年对过，发财年与破财年按财星到不到、身担不担得起逐年扫出，所以关口照这个摆',
+       '因为婚姻高危年从十八岁起逐年扫夫妻宫与配偶星的引动，安危观察年按' + ((riskSum.signals || []).join('、') || '无信号') + '这几条信号逐年对出，定在「' + (riskSum.level || '未定') + '」，所以关口年照这个单列',
+       '因为近三年按今年起算逐年对信号：' + nowY + '年至' + (nowY + 2) + '年落在' + cur.step.pillar + '运里，发财、破财、婚姻、安危四样信号逐年查过，所以近三年照这个点名']);
+    // ---------- 13 人生收束 ----------
+    var curAction;
+    if (curMk.tags.indexOf('财运高点') >= 0) curAction = '眼下这步运给你的话就一句：劲往钱上使，窗口不等人，这十年是你离钱最近的十年。';
+    else if (curMk.tags.indexOf('财来压身') >= 0) curAction = '眼下这步运给你的话就一句：守。钱会来找你，接之前先问身子接不接得住，接不住的钱一分不要。';
+    else if (curMk.tags.indexOf('防比劫分财') >= 0) curAction = '眼下这步运给你的话就一句：账算在前面。合伙、借贷、担保，先小人后君子，感情再好也要落在纸上。';
+    else if (curMk.tags.indexOf('补身蓄力') >= 0) curAction = '眼下这步运给你的话就一句：养。把身子、本事、底子垫厚，这十年攒下的，都是下一步运的本钱。';
+    else curAction = '眼下这步运给你的话就一句：顺着运干' + curMk.stem_god + '的主线走，不贪多，不逆运，把这步运的分内事做满。';
+    sec('人生收束',
+      ['- 当前运：' + cur.step.pillar + '（' + cur.step.start_year + ' 年至 ' + cur.end + ' 年）' + (curMk.tags.length ? '，标记' + curMk.tags.join('、') : '') + '。',
+       '- 下一步运：' + (nextStep ? nextStep.pillar + '，' + nextStep.start_year + ' 年换挡' : '无（单子上最后一步）') + '。'],
+      ['最后收束到人生的关口上。你现在站在' + cur.step.pillar + '运里（' + cur.step.start_year + '年至' + cur.end + '年），这步运的标记是' + (curMk.tags.length ? curMk.tags.join('、') : '无标记') + '——这十年的主线就压在这几个字上。' +
+       (nextStep ? '下一步运是' + nextStep.pillar + '运，' + nextStep.start_year + '年换挡——换挡前一年就把手头的事收拢，别让旧运的尾巴拖进新运。' : '这步运是单子上的最后一步，后面的日子按这步运的底子往下过。'),
+       '一生的关口就这几个，钉死在这儿：' +
+       ((ds.wealth.rich_years && ds.wealth.rich_years.length) ? '发财最实的年份在' + gzY(ds.wealth.rich_years[0]) + '，劲留给那一年；' : '') +
+       ((ds.wealth.poor_years && ds.wealth.poor_years.length) ? '破财最要防的是' + gzY(ds.wealth.poor_years[0]) + '，那一年钱包看死；' : '') +
+       '婚姻的结论是' + ms.case5 + '、定' + ms.zaowan + '婚；子女安危定在「' + childRisk + '」；身体的极端位在' + (extremes.length ? extremes.map(function (e) { return e[0] + '行' + e[1]; }).join('、') : '无，平着走') + '。' +
+       (fv.strong ? '收个尾：你的底子是身站得住的人，一生赢在敢往外打；输，也只会输在贪多和收不住手上。把这两样管住，这个盘就全是你的。' : '收个尾：你的底子是先养身、后发力的人，一生赢在顺序对——先把身子和本事垫厚，财和位自己会跟上；输，也只会输在顺序反了、身没起来就去扛大钱。'),
+       curAction],
+      ['因为收束只汇总前面钉死的结论：当前运' + cur.step.pillar + '的标记是' + (curMk.tags.length ? curMk.tags.join('、') : '无') + '，婚姻定在' + ms.case5 + '、子女安危定在「' + childRisk + '」，每条在各章都有盘面依据摆着，所以收束照这个下',
+       '因为行动句只看当前运的标记：' + cur.step.pillar + '运干' + curMk.stem_god + '、标记' + (curMk.tags.length ? curMk.tags.join('、') : '无') + '，所以这一句照这个标记下']);
+    return secs;
+  }
+
   function openingSection(bookId, pan, codename) {
     var book = BOOKS[bookId];
     var pillars = pan.pillars, dm = pan.day_master;
@@ -513,11 +895,17 @@
       basis.push('因为这一册就是按' + quad + '这个盘的出厂配置、事业章、大运路线图和关键年份排的，所以细账照这个顺序往下看');
     } else if (bookId === 'wealth') {
       var wsm = ds.wealth.summary;
-      plain.push('这一册只看钱，先把结论钉在最前面：' +
-        (wsm['case'] ? '对上「' + wsm['case'] + '」。' : '三种典型情况都不完全对上，看根和得道说话。') +
-        (wsm.tier ? '量级定档「' + wsm.tier + '」。' : '量级定档「工薪级」。') +
-        '三得道占 ' + wsm.dedao.length + ' 条。');
-      basis.push('因为财的总结看三样：三情况定在' + (wsm['case'] || '未命中') + '、量级定档' + (wsm.tier || '工薪级') + '、得道占 ' + wsm.dedao.length + ' 条，这三样在财务章里都有盘面摆着，所以开篇先钉这个');
+      if (wealthTierHigh(wsm.tier)) {
+        plain.push('这一册只看钱，先把结论钉在最前面：' +
+          (wsm['case'] ? '对上「' + wsm['case'] + '」。' : '三种典型情况都不完全对上，看根和得道说话。') +
+          (wsm.tier ? '量级定档「' + wsm.tier + '」。' : '') +
+          '三得道占 ' + wsm.dedao.length + ' 条。');
+      } else {
+        plain.push('这一册只看钱，先把结论钉在最前面：' +
+          (wsm['case'] ? '对上「' + wsm['case'] + '」。' : '三种典型情况都不完全对上，看根和得道说话。') +
+          wealthFormPhrase(wsm) + '。三得道占 ' + wsm.dedao.length + ' 条。');
+      }
+      basis.push('因为财的总结看三样：三情况定在' + (wsm['case'] || '未命中') + '、' + (wealthTierHigh(wsm.tier) ? '量级定档' + (wsm.tier || '工薪级') : '财的形态是' + wsm.form + '、财官归' + (wsm.cai_is_ji ? '忌' : '喜') + '神') + '、得道占 ' + wsm.dedao.length + ' 条，这三样在财务章里都有盘面摆着，所以开篇先钉这个');
       plain.push('细账在财务章里一条一条摆。补给看能量章，运程看路线图。');
       basis.push('因为这一册就是按' + quad + '这个盘的财务章、能量章和大运路线图排的，所以细账照这个顺序往下看');
     } else { // annual
@@ -553,6 +941,12 @@
         LF.push('## ' + ch); LF.push(''); LF.push(secsF[ch]); LF.push('');
       });
       return scrubOut(LF.join('\n'));
+    }
+    if (bookId === 'wanzi') {
+      // 万字（2026-12-31 晚新增）：独立长文成册，不从十六章切，标题不带代号。
+      var wz = wanziSections(pan, codename);
+      var LW = ['# ' + book.title, ''];
+      return scrubOut(LW.concat(renderSections(wz)).join('\n'));
     }
     var secs = splitSections(generate(pan, codename, opts)).secs;
     // 分册不再重复客户名字（2026-12-31 用户定：名字只在最开始出现）：标题、开篇、产品信息里都去掉
@@ -669,7 +1063,15 @@
     ];
     if (wsm.deep) { wRows.push(['格局', wsm.deep.geju.txt]); wRows.push(['财库', wsm.deep.ku.txt]); }
     else wRows.push(['财星形态', wsm.form]);
-    out['财务使用守则'] = card('财富', '财', '财富定档 · ' + (wsm.tier || '工薪级'), wRows);
+    var wHeadline;
+    if (wealthTierHigh(wsm.tier)) wHeadline = '财富定档 · ' + wsm.tier;
+    else if (wsm.cai_is_ji) wHeadline = '财运 · 财官忌神 · 先守后攻';
+    else if (wsm['case']) wHeadline = '财运 · ' + wsm['case'];
+    else if (wsm.form === '正财') wHeadline = '财运 · 正财的路子 · 稳扎稳打';
+    else if (wsm.form === '偏财') wHeadline = '财运 · 偏财的路子 · 来得猛去得快';
+    else if (wsm.form === '正偏财两现') wHeadline = '财运 · 正偏财两现 · 口子多';
+    else wHeadline = '财运 · 财星不现 · 看运年送';
+    out['财务使用守则'] = card('财富', '财', wHeadline, wRows);
     var ms = ds.marriage.summary;
     var mRows = [
       ['缘分定', ms.zaowan + '婚'],
@@ -732,6 +1134,65 @@
     }
     out['故障预警'] = card('故障预警', '警',
       pan.flags.length ? '存疑 ' + pan.flags.length + ' 项 · 先核时' : '排盘无存疑', riskRows);
+    // ---- 万字十三章核心图（2026-12-31 晚新增） ----
+    var birthYearW = parseInt(pan.input.clock_time.slice(0, 4), 10);
+    var wenStarsW = ['文昌', '学堂', '词馆'].filter(function (n) {
+      return (s2.shensha.stars || []).some(function (s) { return s.name === n; });
+    });
+    var topGodsW = (ds.xingge.top_gods || []).slice(0, 2);
+    var stepsW = pan.dayun.steps;
+    var curIdxW = -1;
+    stepsW.forEach(function (s, i) { if (s.pillar === cur.step.pillar && s.start_year === cur.step.start_year) curIdxW = i; });
+    var nextStepW = (curIdxW >= 0 && curIdxW + 1 < stepsW.length) ? stepsW[curIdxW + 1] : null;
+    out['总论'] = card('总论', '论', '定档 · ' + ws.band, [
+      ['同党占比', fmt1(ws.same_party_ratio * 100) + '%'],
+      ['喜用', xiNames],
+      ['忌神', jiNames],
+      ['当前运', cur.step.pillar + ' · ' + cur.step.start_year + '–' + cur.end + ' 年']
+    ]);
+    out['性格底色'] = card('性格', '性', '「' + ds.rizhu['称号'] + '」', [
+      ['力量前二', topGodsW.join('、') || '—'],
+      ['意向', intent.intent + ' · 合 ' + intent.he_partner],
+      ['合到', intent.he_to ? '已合到' : '未合到']
+    ]);
+    out['学业学历'] = card('学业学历', '学', '学历 · ' + (ceSum.edu_tier || '未定档'), [
+      ['求学', ceSum.edu_smooth || '—'],
+      ['文星', wenStarsW.length ? wenStarsW.join('、') : '不占'],
+      ['关口', (birthYearW + 17) + '–' + (birthYearW + 19) + ' 年']
+    ]);
+    out['事业职业'] = card('事业职业', '业',
+      hits.length ? '路子 ' + hits.length + ' 条' : '「' + ds.rizhu['称号'] + '」的底子', [
+        ['首选路子', hits.length ? hits[0][0] : '速断未命中'],
+        ['职业点名', (ceSum.jobs && ceSum.jobs.length) ? ceSum.jobs.join('、') : '未点名'],
+        ['学历', ceSum.edu_tier || '—']
+      ]);
+    out['财运'] = card('财富', '财', wHeadline, wRows);
+    out['婚姻'] = card('婚姻', '婚', ms.case5, mRows);
+    out['子女'] = card('子女', '子', '子女星 · ' + s2.children.star_total + ' 处', chRows);
+    out['六亲'] = card('六亲', '亲',
+      '父星 ' + (s2.parents.father || '不现') + ' · 母星 ' + (s2.parents.mother || '不现'), [
+        ['父星', s2.parents.father || '不现'],
+        ['母星', s2.parents.mother || '不现'],
+        ['定位', '年月为先 · 细账在正文']
+      ]);
+    out['健康对应'] = card('身体保养', '健',
+      extremes.length ? extremes.map(function (e) { return e[0] + '行' + e[1]; }).join(' · ') : '五行无极端位',
+      hRows);
+    out['神煞点睛'] = out['神煞'];
+    out['大运逐运'] = card('大运路线', '运', '当前 · ' + cur.step.pillar + '运', [
+      ['起运', pan.dayun.info.qiyun_age_years + ' 岁'],
+      ['财运高点', hiN + ' 步'],
+      ['要守的运', pressN + ' 步'],
+      ['换挡年', nextStepW ? nextStepW.start_year + ' 年进 ' + nextStepW.pillar : '无']
+    ]);
+    out['流年关键年'] = card('关键年份', '年', '下个关口 · ' + fut[0].start_year + ' 年',
+      fut.map(function (s) { return [s.start_year + ' 年', '进 ' + s.pillar + ' 运（' + yearGanzhi(s.start_year) + '年）']; }));
+    out['人生收束'] = card('收束', '束', '关口钉死 · 看正文', [
+      ['发财最实', (ds.wealth.rich_years && ds.wealth.rich_years.length) ? ds.wealth.rich_years[0] + ' 年' : '无单点'],
+      ['破财最防', (ds.wealth.poor_years && ds.wealth.poor_years.length) ? ds.wealth.poor_years[0] + ' 年' : '无单点'],
+      ['婚姻', ms.case5],
+      ['子女安危', chSum.child_risk || '—']
+    ]);
     return out;
   }
   function coreCardHepan(panA, codeA, panB, codeB) {
@@ -1160,6 +1621,7 @@
     if (!book) throw new Error('未知分册：' + bookId);
     if (book.dual) throw new Error('合盘册要两个人：请用 validateHepan 校验合盘报告。');
     if (bookId === 'full') return validateCore(text, pan, FULL_SLIM_CHAPTERS, 'ifPresent', meta, false);
+    if (bookId === 'wanzi') return validateCore(text, pan, WANZI_CHAPTERS, 'ifPresent', meta, false);
     return validateCore(text, pan, ['开篇总断'].concat(book.chapters), 'ifPresent', meta, false);
   }
 

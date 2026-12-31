@@ -1136,7 +1136,7 @@ function moduleWealth(pillars, dayunSteps, gender) {
     }
   } else {
     tech.push('财官根定量级：正偏财、正偏官四星在四支藏干中均无根，七档定「工薪级」。（第112、114张）');
-    plain.push('量级档钉死：工薪级。你' + dm + '日主、身定档' + fv.ws.band + '，财星看' + starGan['正财'] + starGan['偏财'] + '、官星看' + starGan['正官'] + starGan['偏官'] + '——这四个星在你四个地支里一个根都没有。无根的财，就是浮财——来得快，走得也快。这一档的钱没有落袋的量级，收入全靠出卖时间换，财气薄；等运年把根送进门，档才往上走。');
+    plain.push('钱这一块先看根：你' + dm + '日主、身定档' + fv.ws.band + '，财星看' + starGan['正财'] + starGan['偏财'] + '、官星看' + starGan['正官'] + starGan['偏官'] + '——这四个星在你四个地支里一个根都没有。无根的财就是浮财，来得快、走得也快，落袋的量级起不来，收入主要靠出卖时间换，财气薄。等运年把根送进门，钱才留得住。');
     basis.push('因为正财' + starGan['正财'] + '、偏财' + starGan['偏财'] + '、正官' + starGan['正官'] + '、偏官' + starGan['偏官'] + '四个星干，在年月日时四支的藏干里逐个对过，一个都找不着落点，财官在盘里扎不下根；七档映射对过：财官无根与量级最底档同路，收入靠出卖时间、财气薄，所以定档「工薪级」');
     meta.push({ module: '看财', rule: '财官根定量级', source: '第112、114张', basis: '四星均无藏干根', rings: 1, weak: true });
     tier = '工薪级';
@@ -1161,13 +1161,33 @@ function moduleWealth(pillars, dayunSteps, gender) {
       if (d7.finalLv > 0) d7.finalLv -= 1;
       d7.caps = d7.caps.concat(['忌神这一环：财官在你盘里归忌神，钱来得费劲、留不住，定档降一档']);
     }
+    // 做功保底通道（2026-12-31 业务型盘专项审计，与 PY module_wealth 逐字同口径）：
+    // 四环是静态担财口径，身弱/中和先被担财环封顶、再叠忌神降档，食伤生财做功盘被
+    // 系统性压到工薪级。按《十神做功与宾主》课件口径单开做功通道与四环取高：生财链
+    // 真通、食伤合分 ≥8 且不弱于财星合分、财官合分 ≥10、财有根且得道 ≥1 条才成立，
+    // 保底 LV1；食伤 ≥12、财官 ≥16、得道 ≥2 保底 LV2；不得令 LV2 不开；根位照封。
+    var shiScore = scores['食神'] + scores['伤官'];
+    var caiScore = scores['正财'] + scores['偏财'];
+    var caiRooted = d7.rootHits.some(function (rh) { return rh[1] === '正财' || rh[1] === '偏财'; });
+    var gongFloor = 0;
+    if (deepR.summary.chain.state === '通' && shiScore >= 8 && shiScore >= caiScore &&
+        d7.starScore >= 10 && d7.dedaoN >= 1 && caiRooted) {
+      gongFloor = 1;
+      if (shiScore >= 12 && d7.starScore >= 16 && d7.dedaoN >= 2) gongFloor = 2;
+      if (gongFloor === 2 && !d7.deling) gongFloor = 1;
+      gongFloor = Math.min(gongFloor, d7.baseLv);
+    }
+    if (gongFloor > d7.finalLv) {
+      d7.finalLv = gongFloor;
+      d7.caps = d7.caps.concat(['做功这一环：食伤生财链通，食伤合分 ' + fmt1(shiScore) + ' 分、生得动财星合分 ' + fmt1(caiScore) + ' 分，财有根、得道占 ' + d7.dedaoN + ' 条——这盘的财是靠本事生出来的，不按身弱担财一刀切，量级按做功保底抬到「' + LV7_BASE[gongFloor] + '」']);
+    }
     if (jiDebt) {
       var caiPlacesTxt = zc.places.concat(pc.places).join('、') || '一位不现';
       tier = '负债';
       tierLv = -1;
       tierGate = '根位上限' + LV7_BASE[d7.baseLv] + '；财官合分' + fmt1(d7.starScore) + '；财官为忌，身弱担不起，四环落最底档，定负债';
       tech.splice(tierIdx, 0, '财官根定量级：根落' + POS_CN[d7.tcol] + '（' + pillars[d7.tcol] + '），对应星' + d7.tgs.join('、') + '；财官为忌、身弱担不起、四环落最底档，定负债。（第112、114张）');
-      plain.splice(tierIdx, 0, '量级这一块给你钉死：负债。不是见忌神就判负债——是你这盘几样坏事占全了：财官在你盘里是忌神，钱进门就变成压力；身又在弱的一边，担不起；四环逐环判下来，量级本就落到最底档，财官四星合分只有 ' + fmt1(d7.starScore) + ' 分，财星落点只有' + caiPlacesTxt + '。这种盘，借钱、担保、重仓都是往坑里跳——先守后攻，把窟窿堵上再说。');
+      plain.splice(tierIdx, 0, '钱这一块先说最重的一句：你有欠债的险。不是见忌神就下这个断——是你这盘几样坏事占全了：财官在你盘里是忌神，钱进门就变成压力；身又在弱的一边，担不起；四环逐环判下来，财官四星合分只有 ' + fmt1(d7.starScore) + ' 分，财星落点只有' + caiPlacesTxt + '。这种底子，钱一紧就容易靠借贷撑场面，窟窿越撑越大。最险的是破财年份单子上的那些年，这一章后面逐年摆着，到年提前把钱包看死。守法就一条：不借钱、不担保、不重仓，先守后攻，先把窟窿堵上再谈挣钱。');
       basis.splice(tierIdx, 0, '因为负债这一档要四样齐坏才下：财官归忌神（正财' + starGan['正财'] + '在你盘里是忌）；旺衰定档' + fv.ws.band + '、身在弱的一边担不起财；四环封顶后量级落到最底档、财官四星合分 ' + fmt1(d7.starScore) + ' 分不到 8 分，力量薄。四样对齐了，才照负债断');
       meta.splice(tierIdx, 0, { module: '看财', rule: '财官根定量级', source: '第112、114张', basis: '根落点 ' + pyReprPairs(d7.rootHits) + '；财官为忌，身弱担不起，四环落最底档、财官合分 ' + fmt1(d7.starScore) + '，定负债', rings: 4 });
     }
@@ -1182,10 +1202,22 @@ function moduleWealth(pillars, dayunSteps, gender) {
     tierGate = '根位上限' + LV7_BASE[d7.baseLv] + '；财官合分' + fmt1(d7.starScore) + '；得令=' + (d7.deling ? 'True' : 'False') + '；封顶因素：' + (d7.caps.length ? d7.caps.join('；') : '无') + '；七档映射：' + s7.gate;
     var tTech = '财官根定量级：根落' + POS_CN[d7.tcol] + '（' + pillars[d7.tcol] + '），对应星' + d7.tgs.join('、') + '，根位上限「' + LV7_BASE[d7.baseLv] + '」；四环逐环判后定档「' + tier + '」。（第112、114张）';
     var tPlain;
+    // 财富呈现口径（2026-12-31 晚定版，与 report.js 同款）：工薪级/金领级不贴档位名，
+    // 定档句改走财运形态叙述，依据（四环、得道）照旧交代；百万级及以上保留定档句。
+    var lowTier = (tier === '工薪级' || tier === '金领级');
+    var formPhrase = caiIsJi ? '财官是忌神，钱来得费劲、留不住，先守后攻'
+      : (form === '正财' ? '财走正财的路，靠工夫和本事一分分挣，胜在稳'
+      : (form === '偏财' ? '财走偏财的路，来得猛、去得快，守得住才是真本事'
+      : (form === '正偏财两现' ? '正偏财两条路都占，抓钱的口子多，漏钱的口子也多'
+      : '原局财星不现，钱这一块全看大运流年往里送')));
     if (tier === '十亿级') {
       tPlain = '量级档钉死：十亿级。定档从财星的实际力量起算，四环逐环判：透藏，财官合分 ' + fmt1(d7.starScore) + ' 分满格；根气，根落' + POS_CN[d7.tcol] + '、坐的是' + d7.tgs.join('、') + '，上限本是亿级；得令，财官在月柱有透有根；担财，身强担得起。四环全过，再验十亿级的四样——格局成、财气满格、身强担得起、大运有补运步，四样一样不缺，定档抬到「十亿级」。门槛就这么严，齐了才是实数。';
+    } else if (lowTier && reasons7.length) {
+      tPlain = '钱这一块从财星的实际力量起算，四环逐环判、缺环就降档——根落在' + POS_CN[d7.tcol] + '、坐的是' + d7.tgs.join('、') + '，上限本是「' + LV7_BASE[d7.baseLv] + '」，但' + reasons7.join('；') + '。得道这一关占上' + d7.dedaoN + '条（' + (d7.dedao.length ? d7.dedao.join('、') : '一条未占') + '）。' + formPhrase + '，量级就落在这一层，不往高里说。';
     } else if (reasons7.length) {
       tPlain = '量级档钉死：' + tier + '。定档从财星的实际力量起算，四环逐环判、缺环就降档——根落在' + POS_CN[d7.tcol] + '、坐的是' + d7.tgs.join('、') + '，上限本是「' + LV7_BASE[d7.baseLv] + '」，但' + reasons7.join('；') + '，所以定档落在「' + tier + '」。得道这一关占上' + d7.dedaoN + '条（' + (d7.dedao.length ? d7.dedao.join('、') : '一条未占') + '）。这一档是实数，不往高里说。';
+    } else if (lowTier) {
+      tPlain = '钱这一块从财星的实际力量起算，四环逐环判：透藏，财官合分 ' + fmt1(d7.starScore) + ' 分；根气，根落' + POS_CN[d7.tcol] + '、坐的是' + d7.tgs.join('、') + '，上限就是这一层；得令，财官在月柱有透有根；担财，身担得起。四环全过，得道占上' + d7.dedaoN + '条（' + (d7.dedao.length ? d7.dedao.join('、') : '一条未占') + '）。' + formPhrase + '——原局的量级就到这一层，往上走靠运年。';
     } else {
       tPlain = '量级档钉死：' + tier + '。定档从财星的实际力量起算，四环逐环判：透藏，财官合分 ' + fmt1(d7.starScore) + ' 分，力量够；根气，根落' + POS_CN[d7.tcol] + '、坐的是' + d7.tgs.join('、') + '，上限就是这一档；得令，财官在月柱有透有根；担财，身担得起。四环全过，得道占上' + d7.dedaoN + '条（' + (d7.dedao.length ? d7.dedao.join('、') : '一条未占') + '），定档「' + tier + '」——这是四环齐了的实数。';
     }
