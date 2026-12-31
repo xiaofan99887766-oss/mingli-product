@@ -569,13 +569,18 @@
     var token = $('auth-code').value.trim();
     if (!/^\d{6}$/.test(token)) { msg(authMsg, '验证码是 6 位数字。'); return; }
     var btn = $('auth-verify'); btn.disabled = true; msg(authMsg, '正在登录……');
-    sb.auth.verifyOtp({ email: pendingEmail, token: token, type: 'email' }).then(function (r) {
-      btn.disabled = false;
-      if (r.error) { msg(authMsg, '没登上：' + r.error.message); return; }
-      closeModal();
-      $('auth-step-code').hidden = true; $('auth-step-email').hidden = false;
-      $('auth-code').value = '';
-    });
+    // 登录码一般是 email 型；万一该邮箱还在待确认状态，码是 signup 型，
+    // 错型不消耗验证码，报错自动换另一型再试一次。
+    (function attempt(types) {
+      sb.auth.verifyOtp({ email: pendingEmail, token: token, type: types[0] }).then(function (r) {
+        if (r.error && types.length > 1) { attempt(types.slice(1)); return; }
+        btn.disabled = false;
+        if (r.error) { msg(authMsg, '没登上：' + r.error.message); return; }
+        closeModal();
+        $('auth-step-code').hidden = true; $('auth-step-email').hidden = false;
+        $('auth-code').value = '';
+      });
+    })(['email', 'signup']);
   });
 
   /* ---------- 档案（仍是一份当前个人信息，手动存/调） ---------- */
