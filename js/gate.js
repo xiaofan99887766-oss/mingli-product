@@ -225,14 +225,21 @@
       var token = $('gate-code-inp').value.trim();
       if (!/^\d{6}$/.test(token)) { msg('验证码是 6 位数字，去邮箱里看。'); return; }
       var btn = $('gate-verify'); btn.disabled = true; msg('正在登录……');
-      sb.auth.verifyOtp({ email: p.email, token: token, type: 'email' }).then(function (r) {
-        btn.disabled = false;
-        if (r.error) { msg('没登上：' + r.error.message + '。核对验证码再试，过期了就重新发送。'); return; }
-        msg('');
-        // 会话已确立：onAuthStateChange 也会走同一条 applySession，
-        // claimBusy 挡重复认领，这里直接推进一次保证即时。
-        applySession(r.data.session || session);
-      });
+      // 新注册走的是「确认注册」码（signup 型），老用户登录走的是
+      // 「登录」码（email 型）：按 pending 的 kind 先试对型，报错再换
+      // 另一型重试一次（错型校验不消耗验证码），两型都不过才报失败。
+      var types = p.kind ? ['signup', 'email'] : ['email', 'signup'];
+      (function attempt(i) {
+        sb.auth.verifyOtp({ email: p.email, token: token, type: types[i] }).then(function (r) {
+          if (r.error && i + 1 < types.length) { attempt(i + 1); return; }
+          btn.disabled = false;
+          if (r.error) { msg('没登上：' + r.error.message + '。核对验证码再试，过期了就重新发送。'); return; }
+          msg('');
+          // 会话已确立：onAuthStateChange 也会走同一条 applySession，
+          // claimBusy 挡重复认领，这里直接推进一次保证即时。
+          applySession(r.data.session || session);
+        });
+      })(0);
     });
     $('gate-resend').addEventListener('click', function () { msg(''); toAuth(); });
     $('gate-resend-code').addEventListener('click', function () {
