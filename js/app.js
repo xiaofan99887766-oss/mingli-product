@@ -128,23 +128,32 @@
   $('f-sm').addEventListener('change', rebuildSolarDays);
 
   function lonLabel(lon) { return (lon < 0 ? '西经 ' : '东经 ') + Math.abs(lon).toFixed(2); }
-  // 出生地选项：有全国＋全球数据（cities.js）时按组建，没有时退回内置 41 城。
+  // 出生地选项：隐藏的原生 select 装全量选项，存档/回填/引擎都走它；
+  // 数据来自 cities.js：中国三级树（TIANJI_CITY_TREE）按省拍平＋海外分组（TIANJI_CITIES）。
   // 选项值 = 「经度|标准时区中央经线」，parseFloat 取经度仍兼容旧存档。
   function buildCityOptions(sel, withManual) {
-    var groups = window.TIANJI_CITIES;
-    if (groups && groups.length) {
-      groups.forEach(function (g) {
-        var og = document.createElement('optgroup');
-        og.label = g[0];
-        g[1].forEach(function (c) {
-          var o = document.createElement('option');
-          o.value = c[1] + '|' + c[2];
-          o.textContent = c[0] + '（' + lonLabel(c[1]) + '）';
-          if (g[0] === '常用城市' && c[0] === '北京') o.selected = true;
-          og.appendChild(o);
-        });
-        sel.appendChild(og);
+    var flats = window.TIANJI_CITIES, tree = window.TIANJI_CITY_TREE;
+    function addGroup(label, leaves) {
+      var og = document.createElement('optgroup');
+      og.label = label;
+      leaves.forEach(function (c) {
+        var o = document.createElement('option');
+        o.value = c[1] + '|' + c[2];
+        o.textContent = c[0] + '（' + lonLabel(c[1]) + '）';
+        o.setAttribute('data-g', label);
+        if (label === '常用城市' && c[0] === '北京') o.selected = true;
+        og.appendChild(o);
       });
+      sel.appendChild(og);
+    }
+    if ((flats && flats.length) || (tree && tree.length)) {
+      (flats || []).forEach(function (g) { if (g[0] === '常用城市') addGroup(g[0], g[1]); });
+      (tree || []).forEach(function (p) {
+        var leaves = [];
+        p[1].forEach(function (ct) { ct[1].forEach(function (l) { leaves.push(l); }); });
+        addGroup(p[0], leaves);
+      });
+      (flats || []).forEach(function (g) { if (g[0] !== '常用城市') addGroup(g[0], g[1]); });
     } else {
       CITIES.forEach(function (c) {
         var o = document.createElement('option');
@@ -165,8 +174,225 @@
     return isNaN(mer) ? 120 : mer;
   }
 
+  // ---------- 出生地下钻选择器：省 → 市 → 县 三级点选（海外：国家 → 城市） ----------
+  // 点省只出市，点市才出县/区；顶部可返回上一级；搜索直达（带完整路径）。
+  // 选中后把隐藏 select 的 selectedIndex 指到对应 option 并派发 change，
+  // 引擎拿到的经度/中央经线与旧版逐字一致。
+  var citySearchIndex = null;
+  function buildCitySearchIndex() {
+    if (citySearchIndex) return citySearchIndex;
+    var idx = [];
+    (window.TIANJI_CITY_TREE || []).forEach(function (p) {
+      p[1].forEach(function (ct) {
+        ct[1].forEach(function (l) {
+          idx.push({ name: l[0], lng: l[1], mer: l[2], group: p[0],
+                     path: p[0] + ' › ' + ct[0] + ' › ' + l[0] });
+        });
+      });
+    });
+    (window.TIANJI_CITIES || []).forEach(function (g) {
+      if (g[0] === '常用城市') return;
+      var zh = g[0].split(' ')[0];
+      g[1].forEach(function (l) {
+        idx.push({ name: l[0], lng: l[1], mer: l[2], group: g[0],
+                   path: zh + ' › ' + l[0] });
+      });
+    });
+    citySearchIndex = idx;
+    return idx;
+  }
+  function cityProperTag(cityName, leafName) {
+    var c = String(cityName).replace(/自治州$|地区$|盟$|市$/, '')
+      .replace(/(土家族|布依族|苗族|侗族|藏族|羌族|朝鲜族|哈尼族|彝族|傣族|景颇族|蒙古族|回族|白族|柯尔克孜族|傈僳族)+$/, '');
+    return leafName === c || leafName === cityName;
+  }
+  function attachCityPicker(sel, withManual) {
+    if (!sel || sel.getAttribute('data-picker')) return;
+    sel.setAttribute('data-picker', '1');
+    sel.classList.add('city-native');
+    var wrap = document.createElement('div');
+    wrap.className = 'city-picker';
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'city-btn';
+    btn.innerHTML = '<span class="city-btn-name"></span><span class="city-btn-arrow">▾</span>';
+    var panel = document.createElement('div');
+    panel.className = 'city-panel'; panel.hidden = true;
+    panel.innerHTML =
+      '<div class="city-p-head">' +
+        '<button type="button" class="city-back" hidden>‹ 返回</button>' +
+        '<span class="city-crumb"></span>' +
+        '<button type="button" class="city-x" aria-label="关闭">✕</button>' +
+      '</div>' +
+      '<input type="text" class="city-search" placeholder="搜地名，如 阳新" autocomplete="off">' +
+      '<div class="city-list"></div>';
+    wrap.appendChild(btn);
+    wrap.appendChild(panel);
+    var listEl = panel.querySelector('.city-list');
+    var crumbEl = panel.querySelector('.city-crumb');
+    var backBtn = panel.querySelector('.city-back');
+    var searchEl = panel.querySelector('.city-search');
+    var stack = [];
+
+    function syncBtn() {
+      var o = sel.options[sel.selectedIndex];
+      var t = '选择出生地';
+      if (sel.value === 'manual') t = '手动输入经度';
+      else if (o) t = o.textContent.replace(/（.*）$/, '');
+      btn.querySelector('.city-btn-name').textContent = t;
+    }
+    sel.addEventListener('change', syncBtn);
+    syncBtn();
+
+    function close() { panel.hidden = true; }
+    function open() {
+      document.querySelectorAll('.city-panel').forEach(function (p) { p.hidden = true; });
+      stack = [];
+      searchEl.value = '';
+      panel.hidden = false;
+      renderRoot();
+    }
+    btn.addEventListener('click', function () {
+      if (panel.hidden) open(); else close();
+    });
+    panel.querySelector('.city-x').addEventListener('click', close);
+    document.addEventListener('mousedown', function (ev) {
+      if (!panel.hidden && !wrap.contains(ev.target)) close();
+    });
+    panel.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') close();
+      if (ev.key === 'Enter' && ev.target === searchEl) ev.preventDefault();
+    });
+    backBtn.addEventListener('click', function () {
+      stack.pop();
+      searchEl.value = '';
+      var top = stack[stack.length - 1];
+      if (!top) renderRoot();
+      else if (top.kind === 'prov') renderProv(top.prov, true);
+    });
+
+    function row(name, sub, drill, tag, onClick) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'city-row';
+      b.innerHTML = '<span class="cr-name"></span>' +
+        (tag ? '<span class="city-tag">' + esc(tag) + '</span>' : '') +
+        (sub ? '<span class="cr-sub"></span>' : '') +
+        (drill ? '<span class="cr-go">›</span>' : '');
+      b.querySelector('.cr-name').textContent = name;
+      if (sub) b.querySelector('.cr-sub').textContent = sub;
+      b.addEventListener('click', onClick);
+      listEl.appendChild(b);
+    }
+    function sec(label) {
+      var d = document.createElement('div');
+      d.className = 'city-sec'; d.textContent = label;
+      listEl.appendChild(d);
+    }
+    function renderRoot() {
+      stack = [];
+      backBtn.hidden = true;
+      crumbEl.textContent = '出生地';
+      listEl.innerHTML = '';
+      sec('中国');
+      (window.TIANJI_CITY_TREE || []).forEach(function (p) {
+        row(p[0], '', true, '', function () { renderProv(p, false); });
+      });
+      sec('海外');
+      (window.TIANJI_CITIES || []).forEach(function (g) {
+        if (g[0] === '常用城市') return;
+        row(g[0].split(' ')[0], '', true, '', function () { renderCountry(g); });
+      });
+      if (withManual) {
+        sec('其他');
+        row('手动输入经度', '', false, '', function () { chooseValue('manual'); });
+      }
+    }
+    function renderProv(p, keepStack) {
+      if (!keepStack) stack = [{ kind: 'prov', prov: p }];
+      backBtn.hidden = false;
+      crumbEl.textContent = p[0];
+      listEl.innerHTML = '';
+      p[1].forEach(function (ct) {
+        row(ct[0], '', true, '', function () { renderCity(p, ct); });
+      });
+    }
+    function renderCity(p, ct) {
+      stack = [{ kind: 'prov', prov: p }, { kind: 'city', prov: p, city: ct }];
+      backBtn.hidden = false;
+      crumbEl.textContent = p[0] + ' › ' + ct[0];
+      listEl.innerHTML = '';
+      ct[1].forEach(function (l) {
+        row(l[0], lonLabel(l[1]), false,
+            cityProperTag(ct[0], l[0]) ? '市区' : '',
+            function () { chooseLeaf(p[0], l); });
+      });
+    }
+    function renderCountry(g) {
+      stack = [{ kind: 'country', g: g }];
+      backBtn.hidden = false;
+      crumbEl.textContent = g[0].split(' ')[0];
+      listEl.innerHTML = '';
+      g[1].forEach(function (l) {
+        row(l[0], lonLabel(l[1]), false, '', function () { chooseLeaf(g[0], l); });
+      });
+    }
+    function chooseLeaf(group, l) {
+      var want = l[1] + '|' + l[2];
+      for (var i = 0; i < sel.options.length; i++) {
+        var o = sel.options[i];
+        if (o.getAttribute('data-g') === group && o.value === want &&
+            o.textContent.indexOf(l[0] + '（') === 0) {
+          sel.selectedIndex = i;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          close();
+          return;
+        }
+      }
+    }
+    function chooseValue(v) {
+      for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === v) {
+          sel.selectedIndex = i;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          close();
+          return;
+        }
+      }
+    }
+    searchEl.addEventListener('input', function () {
+      var q = searchEl.value.trim();
+      if (!q) {
+        var top = stack[stack.length - 1];
+        if (!top) renderRoot();
+        else if (top.kind === 'prov') renderProv(top.prov, true);
+        else if (top.kind === 'city') renderCity(top.prov, top.city);
+        else renderCountry(top.g);
+        return;
+      }
+      backBtn.hidden = stack.length === 0;
+      crumbEl.textContent = '搜索：' + q;
+      listEl.innerHTML = '';
+      var hits = buildCitySearchIndex().filter(function (e) {
+        return e.name.indexOf(q) >= 0;
+      }).slice(0, 60);
+      if (!hits.length) {
+        var d = document.createElement('div');
+        d.className = 'city-empty'; d.textContent = '没找到这个地名，换个试试。';
+        listEl.appendChild(d);
+        return;
+      }
+      hits.forEach(function (e) {
+        row(e.name, e.path, false, '', function () {
+          chooseLeaf(e.group, [e.name, e.lng, e.mer]);
+        });
+      });
+    });
+  }
+
   var citySel = $('f-city');
   buildCityOptions(citySel, true);
+  attachCityPicker(citySel, true);
   citySel.addEventListener('change', function () {
     var manual = citySel.value === 'manual';
     $('lon-field').hidden = !manual;
@@ -227,6 +453,7 @@
   function renderPillars(pan) {
     var ann = R.annotateColumns(pan.day_master, pan.columns);
     var kwY = pan.kongwang.by_year_pillar, kwD = pan.kongwang.by_day_pillar;
+    var shaByCol = S2.runSections2(pan).shensha.by_col || {};
     var html = '';
     COLS.forEach(function (pair) {
       var key = pair[0], col = pan.columns[key];
@@ -242,6 +469,12 @@
       });
       html += '</div>';
       html += '<div class="p-extra">纳音 ' + esc(col.nayin) + '<br>长生 ' + esc(col.changsheng_by_day) + '</div>';
+      var shaNames = shaByCol[key] || [];
+      html += '<div class="p-sha"><div class="p-sha-title">神煞</div>' +
+        (shaNames.length
+          ? shaNames.map(function (n) { return '<div class="sha-item">' + esc(n) + '</div>'; }).join('')
+          : '<div class="sha-none">—</div>') +
+        '</div>';
       var kw = [];
       if (kwY.indexOf(col.zhi) >= 0) kw.push('年旬空亡');
       if (kwD.indexOf(col.zhi) >= 0) kw.push('日旬空亡');
@@ -251,6 +484,18 @@
     $('pillars').innerHTML = html;
     $('kw-line').innerHTML = '空亡：按年柱旬空为 <b>' + esc(kwY.join('、')) + '</b>，按日柱旬空为 <b>' + esc(kwD.join('、')) + '</b>。';
   }
+
+  // 神煞行展开/收起（照赛博盘面形态：默认展开，点一下收起）
+  (function bindShaToggle() {
+    var btn = $('sha-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var grid = $('pillars');
+      var off = grid.classList.toggle('sha-off');
+      btn.textContent = off ? '神煞 · 展开' : '神煞 · 收起';
+      btn.setAttribute('aria-expanded', off ? 'false' : 'true');
+    });
+  })();
 
   function renderDayun(pan) {
     var info = pan.dayun.info;
@@ -2088,6 +2333,7 @@
   $('h2-sy').addEventListener('change', rebuildH2SolarDays);
   $('h2-sm').addEventListener('change', rebuildH2SolarDays);
   buildCityOptions($('h2-city'), false);
+  attachCityPicker($('h2-city'), false);
   var h2ScChips = [];
   SHICHEN.forEach(function (sc, i) {
     var b = document.createElement('button');
@@ -2167,6 +2413,7 @@
   $('h1-sy').addEventListener('change', rebuildH1SolarDays);
   $('h1-sm').addEventListener('change', rebuildH1SolarDays);
   buildCityOptions($('h1-city'), false);
+  attachCityPicker($('h1-city'), false);
   var h1ScChips = [];
   SHICHEN.forEach(function (sc, i) {
     var b = document.createElement('button');

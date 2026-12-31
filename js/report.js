@@ -236,7 +236,7 @@
     } else {
       t.push('- 排盘层无存疑提示：双口径一致、未临节气与时辰边界。');
     }
-    ['qisha', 'kongwang', 'jishen', 'hanzao'].forEach(function (k) { t = t.concat(ds[k].tech); });
+    ['qisha', 'kongwang', 'jishen', 'hanzao', 'risk'].forEach(function (k) { t = t.concat(ds[k].tech); });
     if (pan.flags.length) {
       pan.flags.forEach(function (f) {
         p.push(flagPlain(f, pan));
@@ -246,7 +246,7 @@
       p.push('排盘这一层没有要打问号的地方：两种算法排出来的四柱一致，出生时间不卡节气、不卡时辰交界。盘是实打实的，往下断不用留手。');
       b.push('因为两种算法排出的四柱都是' + pillars.year + ' ' + pillars.month + ' ' + pillars.day + ' ' + pillars.hour + '，一字不差，出生时间又不卡节气和时辰交界，所以排盘层下「无存疑」这一断');
     }
-    ['qisha', 'kongwang', 'jishen', 'hanzao'].forEach(function (k) {
+    ['qisha', 'kongwang', 'jishen', 'hanzao', 'risk'].forEach(function (k) {
       p = p.concat(ds[k].plain); b = b.concat(ds[k].basis);
     });
     sec('故障预警', t, p, b);
@@ -362,7 +362,7 @@
   // 先给一个大概：一篇整的把这个人讲清，不再按板块一篇一篇堆。
   // 选句口径：每个域只取最重的一两条（印证环多、不带 weak 优先），同句不重复；
   // 细账不在这儿，在各分册里。句子全部是模块原句，不改写，保跨设备一致。
-  var FULL_SLIM_CHAPTERS = ['产品信息', '总览', '关键年份提醒', '一页纸总结'];
+  var FULL_SLIM_CHAPTERS = ['产品信息', '总览', '神煞', '关键年份提醒', '一页纸总结'];
 
   function pickBest(mod, used, banWords) {
     if (!mod || !mod.plain) return null;
@@ -535,7 +535,7 @@
     if (!book) throw new Error('未知分册：' + bookId);
     if (book.dual) throw new Error('合盘册要两个人：填好第二人，点「合」生成。');
     if (bookId === 'full') {
-      // 综合命书（2026-12-31 定版）：产品信息＋总览＋关键年份＋一页纸，
+      // 综合命书（2026-12-31 定版）：产品信息＋总览＋神煞＋关键年份＋一页纸，
       // 不再把十六章细账全堆进来；细账在各分册里（仍从 generate() 切）。
       var secsF = splitSections(generate(pan, codename, opts)).secs;
       var LF = ['# ' + book.title + ' · ' + codename, ''];
@@ -622,12 +622,13 @@
       ['日主', dm + ' · ' + E.GAN_WUXING[E.GAN.indexOf(dm)] + '日主'],
       ['意向', intent.intent + ' · 合 ' + intent.he_partner + '（' + intent.partner_shishen + '）']
     ]);
-    var notable = (s2.shensha.stars || []).filter(function (s) { return s.notable; });
-    if (notable.length) {
+    var hitNamesAll = s2.shensha.hits || [];
+    var byCol = s2.shensha.by_col || {};
+    if (hitNamesAll.length) {
       out['神煞'] = card('神煞', '煞',
-        notable.slice(0, 3).map(function (s) { return s.name; }).join(' · '),
-        notable.slice(0, 4).map(function (s) {
-          return [s.name, COL_CN[s.col] + (s.tags.length ? ' · ' + s.tags.join('、') : '')];
+        '命中 ' + hitNamesAll.length + ' 项 · ' + hitNamesAll.slice(0, 3).join(' · '),
+        ['year', 'month', 'day', 'hour'].map(function (c) {
+          return [COL_CN[c], (byCol[c] || []).join('、') || '—'];
         }));
     } else {
       out['神煞'] = card('神煞', '煞', '神煞无单点', [
@@ -652,10 +653,14 @@
       extremes.length ? extremes.map(function (e) { return e[0] + '行' + e[1]; }).join(' · ') : '五行无极端位',
       hRows);
     var hits = ds.career.hits || [];
+    var ceSum = (dom.career_extra && dom.career_extra.summary) || {};
+    var careerRows = hits.length ? hits.slice(0, 3).map(function (h, i) { return ['路子 ' + (i + 1), h[0]]; })
+                  : [['底子', '「' + ds.rizhu['称号'] + '」'], ['方向', '速断未命中 · 不硬编']];
+    if (ceSum.edu_tier) careerRows.push(['学历', ceSum.edu_tier + ' · 求学' + ceSum.edu_smooth]);
+    if (ceSum.jobs && ceSum.jobs.length) careerRows.push(['职业点名', ceSum.jobs.join('、')]);
     out['学业事业使用说明'] = card('学业事业', '业',
       hits.length ? '路子钉死 ' + hits.length + ' 条' : '「' + ds.rizhu['称号'] + '」的底子',
-      hits.length ? hits.slice(0, 3).map(function (h, i) { return ['路子 ' + (i + 1), h[0]]; })
-                  : [['底子', '「' + ds.rizhu['称号'] + '」'], ['方向', '速断未命中 · 不硬编']]);
+      careerRows);
     var wsm = ds.wealth.summary;
     var wRows = [
       ['三情况', wsm['case'] || '未命中典型'],
@@ -669,6 +674,8 @@
     var mRows = [
       ['缘分定', ms.zaowan + '婚'],
       ['段数', ms.segments],
+      ['婚姻形态', ms.quality || '见正文'],
+      ['离婚', ms.divorce === '有高危' ? '有高危' + (ms.divorce_years && ms.divorce_years.length ? ' · ' + ms.divorce_years.join('、') : '') : (ms.divorce || '见正文')],
       ['桃花', ms.taohua ? '占上了 · 两透' : '不泛滥']
     ];
     if (ms.taboos && ms.taboos.length) mRows.push(['忌讳属相', ms.taboos.join('、')]);
@@ -680,10 +687,13 @@
       ['劫', ts.jie.length ? ts.jie.join('；') : '无'],
       ['煞', ts.sha.length ? ts.sha.join('；') : '无']
     ]);
-    out['子女说明'] = card('子女', '子', '子女星 · ' + s2.children.star_total + ' 处', [
+    var chSum = (dom.children_extra && dom.children_extra.summary) || {};
+    var chRows = [
       ['子女星', pan.input.gender === 'M' ? '正官 · 偏官' : '食神 · 伤官'],
       ['透干', s2.children.toutai ? s2.children.toutai + ' 透出' : '不透干 · 力在暗处']
-    ]);
+    ];
+    if (chSum.child_risk) chRows.push(['子女安危', chSum.child_risk]);
+    out['子女说明'] = card('子女', '子', '子女星 · ' + s2.children.star_total + ' 处', chRows);
     out['家庭关系说明'] = card('家庭关系', '家',
       '父星 ' + (s2.parents.father || '不现') + ' · 母星 ' + (s2.parents.mother || '不现'), [
         ['父星', s2.parents.father || '不现'],
@@ -710,12 +720,18 @@
     if (!fut.length) fut = pan.dayun.steps.slice(-3);
     out['关键年份提醒'] = card('关键年份', '年', '下个关口 · ' + fut[0].start_year + ' 年',
       fut.map(function (s) { return [s.start_year + ' 年', '进 ' + s.pillar + ' 运（' + yearGanzhi(s.start_year) + '年）']; }));
-    out['故障预警'] = card('故障预警', '警',
-      pan.flags.length ? '存疑 ' + pan.flags.length + ' 项 · 先核时' : '排盘无存疑', [
+    var riskSum = (ds.risk && ds.risk.summary) || {};
+    var riskRows = [
         ['空亡 · 日旬', (pan.kongwang.by_day_pillar || []).join('、') || '无'],
         ['空亡 · 年旬', (pan.kongwang.by_year_pillar || []).join('、') || '无'],
         ['七杀', ds.qisha.controlled ? '有制' : '无制 · 见正文']
-      ]);
+      ];
+    if (riskSum.level) {
+      riskRows.push(['本人安危', riskSum.level]);
+      riskRows.push(['高危窗', riskSum.years && riskSum.years.length ? riskSum.years.join('、') : '无']);
+    }
+    out['故障预警'] = card('故障预警', '警',
+      pan.flags.length ? '存疑 ' + pan.flags.length + ' 项 · 先核时' : '排盘无存疑', riskRows);
     return out;
   }
   function coreCardHepan(panA, codeA, panB, codeB) {

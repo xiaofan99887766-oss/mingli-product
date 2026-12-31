@@ -2168,9 +2168,106 @@ function moduleMarriage(pillars, gender, dayunSteps, kongwang) {
     meta.push({ module: '姻缘', rule: '婚姻波动年份', source: '实现口径（法门三宫坏下推流年）', basis: bWave2, rings: 2 });
   }
 
+  // ---- 深化·婚姻质量形态（宫/星/落点三面定形态） ----
+  var starInHome = starColList.some(function (c) { return c === 'day' || c === 'hour'; });
+  var starOnlyGuest = starColList.length > 0 && !starInHome;
+  var quality, qualityPlain;
+  if (starIsJi) {
+    quality = '配偶拖累型';
+    qualityPlain = '婚姻过起来是什么样，给你钉死：配偶拖累型。配偶星' + mainGod + '是你的忌神——这一位在你盘里是耗你的：钱、情绪、精力，样样往外抽。婚姻的质量坏在人上：选对人比经营重要十倍，选错了，后半生都在填坑。';
+  } else if (palaceTypes.indexOf('绝') >= 0) {
+    quality = '冷战型';
+    qualityPlain = '婚姻过起来是什么样，给你钉死：冷战型。婚姻宫' + dayZhi + '带绝——绝主没有感情、绝情绝意。你的婚姻坏在冷上：不吵不闹，就是没话说，老死不相往来的冷法。防冷的办法只有一条：有事当天说开，绝不把话攒着过夜。';
+  } else if (starOnlyGuest || YIMA_ZHI[dayZhi]) {
+    quality = '聚少离多型';
+    qualityPlain = '婚姻过起来是什么样，给你钉死：聚少离多型。' + (starOnlyGuest ? '配偶星' + mainGod + '只落在年月外柱（' + starColList.map(function (c) { return POS_CN[c]; }).join('、') + '），家里日时一位不见' : '婚姻宫' + dayZhi + '正坐驿马位') + '——人是往外跑的，家是聚少离多的。感情坏在距离上：一方常年在外，婚姻就靠自觉和规矩撑着。';
+  } else if (!palaceBad && !starBad) {
+    quality = '和睦助力型';
+    qualityPlain = '婚姻过起来是什么样，给你钉死：和睦助力型。婚姻宫' + dayZhi + '坐得稳，配偶星' + mainGod + '不坏、又不是忌神——配偶这一位是帮你的：旺你、托你、关键时刻顶得上。婚姻的质量好在根上，剩下的看你自己珍惜不珍惜。';
+  } else {
+    quality = '磨合吵闹型';
+    qualityPlain = '婚姻过起来是什么样，给你钉死：磨合吵闹型。对上「' + case5 + '」——' + (palaceBad && !starBad ? '宫坏星不坏，家里的硬件出问题，人和感情还在' : '星坏宫不坏，感情先出问题，家的架子还在') + '。日子是吵吵闹闹往前过的，吵的是事不是心，散不了，也消停不了。';
+  }
+  tech.push('婚姻质量形态：定为「' + quality + '」。（深化口径：宫状态＋星喜忌＋星落点）');
+  plain.push(qualityPlain);
+  var bQual = '因为婚姻的质量形态看三面：婚姻宫' + dayZhi + (palaceHits.length || palacePo.length ? '带伤（' + palaceHits.concat(palacePo).map(function (ct) { return POS_CN[ct[0]] + zhis[ct[0]] + ct[1]; }).join('、') + '）' : '坐得稳') + '，配偶星' + mainGod + (starIsJi ? '是忌神' : '不是忌神') + '、落点在' + (starColList.length ? starColList.map(function (c) { return POS_CN[c]; }).join('、') : '四柱不现') + '，三面合下来落在「' + quality + '」这一格，所以形态照这一格下';
+  basis.push(bQual);
+  meta.push({ module: '姻缘', rule: '婚姻质量形态·' + quality, source: '深化口径（法门三宫星三面）', basis: bQual, rings: 3 });
+
+  // ---- 深化·离婚定断（宫星受损＋触发星，双环以上才下高危） ----
+  var dvSignals = [];
+  var palaceChongCols = ['year', 'month', 'hour'].filter(function (c) { return dsChongPair(zhis[c], dayZhi); });
+  if (palaceChongCols.length) dvSignals.push(['夫妻宫逢冲', '婚姻宫' + dayZhi + '被' + palaceChongCols.map(function (c) { return POS_CN[c] + zhis[c]; }).join('、') + '正冲']);
+  if (palaceHits.length) dvSignals.push(['夫妻宫带穿刑绝', '婚姻宫被' + palaceHits.map(function (ct) { return POS_CN[ct[0]] + zhis[ct[0]] + ct[1]; }).join('、')]);
+  var starHeStems = ['year', 'month', 'hour'].filter(function (c) {
+    return starStemCols.indexOf(c) < 0 && (HE_PAIR[pillars[c][0]] === mainGan || HE_PAIR[pillars[c][0]] === sideGan);
+  });
+  var starHeZhis = starZhis.filter(function (sz) {
+    return COLS.some(function (c) { return starZhis.indexOf(zhis[c]) < 0 && dsLiuhePair(zhis[c], sz); });
+  });
+  if (starHeStems.length || starHeZhis.length) {
+    dvSignals.push(['配偶星被合', (starHeStems.length ? '配偶星干被' + starHeStems.map(function (c) { return POS_CN[c] + pillars[c][0]; }).join('、') + '合住' : '') + (starHeZhis.length ? '配偶星落支' + starHeZhis.join('、') + '被他支合走' : '')]);
+  }
+  var caiPresentN = counts['正财'].stem + counts['正财'].branch + counts['偏财'].stem + counts['偏财'].branch;
+  if (gender === 'M' && bijieShare >= 1.0 / 3.0 && caiPresentN > 0) dvSignals.push(['比劫夺财', '比劫账占比 ' + E._pyRound(bijieShare * 100) + '%，财星现 ' + caiPresentN + ' 处，比劫围着财星夺']);
+  if (gender === 'F' && dsGodPresent(counts, '伤官') && dsGodPresent(counts, '正官', '偏官')) dvSignals.push(['伤官见官', '伤官与官星同现，伤官账 ' + fmt1(fv.scores['伤官']) + ' 分，官星账 ' + fmt1(fv.scores['正官'] + fv.scores['偏官']) + ' 分，伤官克着夫星']);
+  if (case5 === '星宫同坏，其婚必败' || seg[2] !== '一段到底') dvSignals.push(['名分已带破局', '五种情况定在「' + case5 + '」、段数定在「' + seg[2] + '」']);
+  if (tabooNames.indexOf('月令穿宫') >= 0 || tabooNames.indexOf('劫财合宫') >= 0) dvSignals.push(['婚姻大忌', '大忌占上：' + tabooNames.filter(function (n) { return n === '月令穿宫' || n === '劫财合宫'; }).join('、')]);
+  var dvStructural = dvSignals.some(function (s) { return ['夫妻宫逢冲', '夫妻宫带穿刑绝', '配偶星被合'].indexOf(s[0]) >= 0; });
+  var dvYears = [];
+  var dvY0 = dayunSteps && dayunSteps.length ? Math.max(y0, dayunSteps[0].start_year - dayunSteps[0].start_age + 18) : y0;
+  for (var dy = dvY0; dy <= y1; dy++) {
+    var dgz = yearGanzhi(dy), dtrig = [];
+    var dChong = dsChongPair(dgz[1], dayZhi);
+    var dDmg = dsDamageBetween(dgz[1], dayZhi).filter(function (t) { return BAD_TYPES.indexOf(t) >= 0; });
+    if (dChong) dtrig.push('流年冲夫妻宫');
+    if (dDmg.length) dtrig.push('流年' + dDmg.join('、') + '夫妻宫');
+    if (HE_PAIR[dgz[0]] === mainGan || HE_PAIR[dgz[0]] === sideGan) dtrig.push('流年合走配偶星');
+    var dGodY = shishen(dm, dgz[0]);
+    if (gender === 'M' && (dGodY === '比肩' || dGodY === '劫财')) dtrig.push('流年透' + dGodY + '夺财');
+    if (gender === 'F' && dGodY === '伤官') dtrig.push('流年透伤官见官');
+    if ((dChong || dDmg.length) && dtrig.length >= 2) dvYears.push([dy, dgz, dtrig]);
+  }
+  var divorceLevel, divorceYearsOut = dvYears.slice(0, 5).map(function (r) { return r[0]; });
+  if (dvSignals.length >= 2 && dvStructural) {
+    divorceLevel = '有高危';
+    var dvWinTxt;
+    if (dvYears.length) {
+      dvWinTxt = '高危年份给你点名：' + dvYears.slice(0, 5).map(function (r) { return r[0] + '年（' + r[1] + '年，' + r[2].join('、') + '）'; }).join('、') + '。这些年夫妻宫被流年冲穿、配偶星又被合走或触发星透年——宫和星在同一年里一起被引动，名分最容易在这些年断。';
+    } else {
+      var waveY = wave.slice(0, 3).map(function (r) { return r[0]; });
+      divorceYearsOut = waveY;
+      dvWinTxt = '高危年份先看婚姻波动年：' + wave.slice(0, 3).map(function (r) { return r[0] + '年（' + r[1] + '年，' + r[2].join('、') + '）'; }).join('、') + '。宫被流年单点冲穿的年份就是窗口，触发星再透年的那一年最重。';
+    }
+    tech.push('离婚定断：有高危——信号 ' + dvSignals.length + ' 条（' + dvSignals.map(function (s) { return s[0]; }).join('、') + '），高危年 ' + (divorceYearsOut.join('、') || '无') + '。（深化口径）');
+    plain.push('离婚这一条给你钉死：有离婚高危。占上的信号摆在这儿：' + dvSignals.map(function (s) { return s[0] + '（' + s[1] + '）'; }).join('；') + '。' + dvWinTxt + '话说死：这几关躲不过就要在名分上断一回，提前把财产、孩子、话都说清，比到时候撕破脸强。');
+    var bDv = '因为离婚看宫和星两头加触发：你占上的信号是' + dvSignals.map(function (s) { return s[0] + '——' + s[1]; }).join('；') + '，宫星受损与触发两环都占齐了，所以下「有高危」这一断；年份是从' + dvY0 + '年（成年起）逐年扫到' + y1 + '年，夫妻宫逢冲穿、又叠上星被合走或触发星透年的年份才点名';
+    basis.push(bDv);
+    meta.push({ module: '姻缘', rule: '离婚定断·有高危', source: '深化口径（法门三宫星合冲＋触发星）', basis: bDv, rings: 3 });
+  } else if (dvSignals.length) {
+    divorceLevel = '有风险';
+    var missRing = !dvStructural ? '宫和星本体没被冲、没被合走，差的是宫星受损这一环' : '信号只占一头，差的是' + (gender === 'M' ? '比劫夺财' : '伤官见官') + '这类触发星在原局成势这一环';
+    var watchY = (dvYears.length ? dvYears : wave).slice(0, 3);
+    divorceYearsOut = watchY.map(function (r) { return r[0]; });
+    tech.push('离婚定断：有风险——信号 ' + dvSignals.length + ' 条（' + dvSignals.map(function (s) { return s[0]; }).join('、') + '），差一环：' + missRing + '。（深化口径）');
+    plain.push('离婚这一条给你摆明：有风险，没到高危。占上的信号是：' + dvSignals.map(function (s) { return s[0] + '（' + s[1] + '）'; }).join('；') + '。差的那一环是：' + missRing + '——这一环没占齐，离婚先不下死断。' + (watchY.length ? '观察窗先点出来：' + watchY.map(function (r) { return r[0] + '年（' + r[1] + '年，' + r[2].join('、') + '）'; }).join('、') + '。这些年宫被流年引动，心先稳住，话别说绝。' : '流年这一层逐年扫过，宫被重引动的年份一个没有，风险只在原局这一层。'));
+    var bDv2 = '因为离婚的信号逐条对过，你占上的是' + dvSignals.map(function (s) { return s[0] + '——' + s[1]; }).join('；') + '；但' + missRing + '，双环没占齐，所以只下「有风险」的提示，把差的那一环明说出来，不硬断离婚；盘面锚点：日柱' + pillars.day + '、配偶星' + mainGod + '、夫妻宫' + dayZhi;
+    basis.push(bDv2);
+    meta.push({ module: '姻缘', rule: '离婚定断·有风险', source: '深化口径（法门三宫星合冲＋触发星）', basis: bDv2, rings: 1, weak: true });
+  } else {
+    divorceLevel = '稳定';
+    divorceYearsOut = [];
+    tech.push('离婚定断：无信号——宫无冲穿刑绝、星不被合、无触发星成势、段数一段到底。（深化口径）');
+    plain.push('离婚这一条给你钉死：没有离婚之忧，婚姻是稳的。夫妻宫' + dayZhi + '不见冲、不见穿刑绝，配偶星' + mainGod + '不被合走，' + (gender === 'M' ? '比劫不夺财' : '伤官不见官') + '，五种情况定在「' + case5 + '」、段数一段到底——离婚的信号逐条检测，一条没占上。这一格你放心。');
+    var bDv3 = '因为离婚的信号逐条检测：夫妻宫' + dayZhi + '跟年、月、时三支对过，冲没有、穿刑绝没有；配偶星' + mainGod + '的干' + mainGan + '不被他干合住、落支不被合走；触发星' + (gender === 'M' ? '比劫夺财' : '伤官见官') + '不成势；段数定一段到底——四面全空，所以下「稳定、没有离婚之忧」这一断';
+    basis.push(bDv3);
+    meta.push({ module: '姻缘', rule: '离婚定断·稳定', source: '深化口径（法门三宫星合冲＋触发星）', basis: bDv3, rings: 2 });
+  }
+
   plain.push('以上全是盘面。盘面如此，实情待校准。');
   basis.push('因为本章每一条断语都对着这张盘的具体配置下的：婚姻宫是' + dayZhi + '、主星' + mainGod + '是' + mainGan + '、副星' + sideGod + '是' + sideGan + '，合冲刑害逐条对过，所以最后收一句——全是盘面，实情还要跟本人对');
-  var summary = { case5: case5, zaowan: zaowan, taohua: taohua, palace_bad: palaceBad, star_bad: starBad, taboos: tabooNames, segments: seg[2] };
+  var summary = { case5: case5, zaowan: zaowan, taohua: taohua, palace_bad: palaceBad, star_bad: starBad, taboos: tabooNames, segments: seg[2],
+    quality: quality, divorce: divorceLevel, divorce_years: divorceYearsOut };
   return { tech: tech, plain: plain, basis: basis, meta: meta, summary: summary, case5: case5, zaowan: zaowan, taboos: tabooNames,
     show_step: firstStarStep ? firstStarStep.pillar : null, segments: seg[2], chugui_years: cy.map(function (r) { return r[0]; }) };
 }
@@ -2670,6 +2767,97 @@ function moduleZhifa(pillars) {
 
 var CHUAN_PAIRS = [['子', '未'], ['丑', '午'], ['寅', '巳'], ['卯', '辰'], ['申', '亥'], ['酉', '戌']];
 
+// ================= 10. 本人意外关口（深化：夭折之险正面定断） =================
+function moduleLifeRisk(pillars, dayunSteps) {
+  var dm = pillars.day[0];
+  var fv = dsFavor(pillars);
+  var counts = dsGodCounts(pillars);
+  var zhis = {};
+  COLS.forEach(function (c) { zhis[c] = pillars[c][1]; });
+  var tech = [], plain = [], basis = [], meta = [];
+  var renZhi = REN[dm], luZhi = LU[dm], monthZhi = pillars.month[1];
+  var renCols = COLS.filter(function (c) { return zhis[c] === renZhi; });
+  var renChongCols = COLS.filter(function (c) { return renCols.indexOf(c) < 0 && dsChongPair(zhis[c], renZhi); });
+  var luCols = COLS.filter(function (c) { return zhis[c] === luZhi; });
+  var luChongCols = COLS.filter(function (c) { return luCols.indexOf(c) < 0 && dsChongPair(zhis[c], luZhi); });
+  var monthChongCols = ['year', 'day', 'hour'].filter(function (c) { return dsChongPair(zhis[c], monthZhi); });
+  var shaPresent = counts['偏官'].stem + counts['偏官'].branch > 0;
+  var shaCtrl = shaPresent ? qishaControl(pillars) : [];
+  var signals = [];
+  if (renCols.length && renChongCols.length) signals.push(['羊刃逢冲', '羊刃' + renZhi + '落在' + renCols.map(function (c) { return POS_CN[c]; }).join('、') + '，被' + renChongCols.map(function (c) { return POS_CN[c] + zhis[c]; }).join('、') + '正冲——刃是极刚之物，逢冲主血光意外']);
+  if (shaPresent && !shaCtrl.length && !fv.strong) signals.push(['七杀攻身无制', '七杀现于' + counts['偏官'].places.join('、') + '，印化、食伤制、比劫合三制皆无，身又弱，杀直接攻身']);
+  if (luCols.length && luChongCols.length) signals.push(['禄位逢冲（用神之根被拔）', '日主之禄' + luZhi + '落在' + luCols.map(function (c) { return POS_CN[c]; }).join('、') + '，被' + luChongCols.map(function (c) { return POS_CN[c] + zhis[c]; }).join('、') + '冲走——禄是养命之根，根被拔动']);
+  if (monthChongCols.length) signals.push(['提纲逢冲', '月令提纲' + monthZhi + '被' + monthChongCols.map(function (c) { return POS_CN[c] + zhis[c]; }).join('、') + '正冲——提纲是全盘总纲，纲被冲动']);
+  var binglinYears = [];
+  (dayunSteps || []).forEach(function (s) {
+    for (var yy = s.start_year; yy <= s.start_year + 9; yy++) {
+      if (yearGanzhi(yy) === s.pillar && dsChongPair(yearGanzhi(yy)[1], monthZhi)) binglinYears.push(yy);
+    }
+  });
+  if (binglinYears.length) signals.push(['岁运并临冲提纲', '岁运并临之年' + binglinYears.join('、') + '，流年与大运同柱，又正冲提纲' + monthZhi]);
+  var rngR = stepsRange(dayunSteps || []), ry0 = rngR[0], ry1 = rngR[1];
+  function stepPillarAt(y) {
+    var found = null;
+    (dayunSteps || []).forEach(function (s) { if (y >= s.start_year && y <= s.start_year + 9) found = s.pillar; });
+    return found;
+  }
+  var winYears = [], singleYears = [];
+  for (var y = ry0; y <= ry1; y++) {
+    var gz = yearGanzhi(y), trig = [];
+    if (renCols.length && dsChongPair(gz[1], renZhi)) trig.push('流年冲羊刃' + renZhi);
+    if (luCols.length && dsChongPair(gz[1], luZhi)) trig.push('流年冲禄位' + luZhi);
+    if (dsChongPair(gz[1], monthZhi)) trig.push('流年冲提纲' + monthZhi);
+    if (stepPillarAt(y) === gz) trig.push('岁运并临');
+    if (shaPresent && !shaCtrl.length && shishen(dm, gz[0]) === '偏官') trig.push('流年透七杀攻身');
+    if (trig.length >= 2) winYears.push([y, gz, trig]);
+    else if (trig.length === 1) singleYears.push([y, gz, trig]);
+  }
+  var level, yearsOut = [];
+  if (signals.length >= 2) {
+    level = '有此险';
+    var winTxt;
+    if (winYears.length) {
+      yearsOut = winYears.slice(0, 6).map(function (r) { return r[0]; });
+      winTxt = '高危年份给你点名：' + winYears.slice(0, 6).map(function (r) { return r[0] + '年（' + r[1] + '年，' + r[2].join('、') + '）'; }).join('、') + '。这些年两样以上的引动撞在一起：冲刃、冲禄、冲提纲、岁运并临、杀透年——关口就在这些年。';
+    } else if (singleYears.length) {
+      yearsOut = singleYears.slice(0, 3).map(function (r) { return r[0]; });
+      winTxt = '年份这一层逐年扫过，两样引动同年的年份没有，单点引动的年份先点出来：' + singleYears.slice(0, 3).map(function (r) { return r[0] + '年（' + r[1] + '年，' + r[2].join('、') + '）'; }).join('、') + '。原局的险在，流年只单点引动，窗口就压在这几年。';
+    } else {
+      winTxt = '年份这一层从' + ry0 + '年逐年扫到' + ry1 + '年，冲刃冲禄冲提纲的年份一个没有——原局带险，流年不引动，险就压在原局这一层，换运交界的年份自己多留神。';
+    }
+    tech.push('本人意外关口定断：有此险——强信号 ' + signals.length + ' 条（' + signals.map(function (s) { return s[0]; }).join('、') + '）。（深化口径）');
+    plain.push('本人意外夭折这一条给你钉死：有此险，正面回答你。占上的强信号摆在这儿：' + signals.map(function (s) { return s[0] + '（' + s[1] + '）'; }).join('；') + '。' + winTxt + '把话说清：这是高危窗口和命理依据，不是定数——窗口年不碰险事、不逞强、不疲劳驾驶、不做高危运动，关口就是关口，避得开。');
+    var bRisk = '因为本人意外关口看五条强信号：羊刃逢冲、七杀攻身无制、禄位逢冲、提纲逢冲、岁运并临冲提纲，你占上的是' + signals.map(function (s) { return s[0] + '——' + s[1]; }).join('；') + '，两条以上占齐，双环印证成立，所以正面下「有此险」这一断；年份是从' + ry0 + '年逐年扫到' + ry1 + '年，两样引动同年的年份才点名';
+    basis.push(bRisk);
+    meta.push({ module: '故障', rule: '本人意外关口·有此险', source: '深化口径（子平羊刃/七杀/禄位/提纲）', basis: bRisk, rings: 3 });
+  } else if (signals.length === 1) {
+    level = '有风险提示';
+    var missParts = [];
+    if (!(renCols.length && renChongCols.length)) missParts.push('羊刃' + (renCols.length ? '在盘但不逢冲' : '不现'));
+    if (!(shaPresent && !shaCtrl.length && !fv.strong)) missParts.push(shaPresent ? '七杀有制（' + shaCtrl.join('、') + '）攻不了身' : '七杀不现');
+    if (!(luCols.length && luChongCols.length)) missParts.push('禄位' + (luCols.length ? '在盘不逢冲' : '不现'));
+    if (!monthChongCols.length) missParts.push('提纲不逢冲');
+    if (!binglinYears.length) missParts.push('无岁运并临冲提纲');
+    var watchTxt = singleYears.length ? '单点引动的年份先点出来当观察窗：' + singleYears.slice(0, 3).map(function (r) { return r[0] + '年（' + r[1] + '年，' + r[2].join('、') + '）'; }).join('、') + '。' : '流年这一层逐年扫过，单点引动的年份也没有。';
+    yearsOut = singleYears.slice(0, 3).map(function (r) { return r[0]; });
+    tech.push('本人意外关口定断：风险提示——强信号只占 1 条（' + signals[0][0] + '）。（深化口径）');
+    plain.push('本人意外夭折这一条给你摆明：有风险提示，没到定断那一步。占上的只有一条：' + signals[0][0] + '（' + signals[0][1] + '）。差的那一环摆明：' + missParts.join('；') + '——第二条强信号没占上，双环不齐，夭折之险不下死断。' + watchTxt);
+    var bRisk2 = '因为五条强信号逐条对过，只占上' + signals[0][0] + '一条：' + signals[0][1] + '；其余四条是' + missParts.join('；') + '，双环没占齐，所以只下风险提示、把差的那一环明说，不硬断夭折';
+    basis.push(bRisk2);
+    meta.push({ module: '故障', rule: '本人意外关口·风险提示', source: '深化口径（子平羊刃/七杀/禄位/提纲）', basis: bRisk2, rings: 1, weak: true });
+  } else {
+    level = '无此忧';
+    var shaTxt0 = shaPresent ? '七杀有制（' + shaCtrl.join('、') + '），攻不了身' : '七杀不现，无杀攻身';
+    tech.push('本人意外关口定断：无此忧——羊刃不见冲、' + shaTxt0 + '、禄位提纲皆稳、无岁运并临冲提纲。（深化口径）');
+    plain.push('本人意外夭折这一条给你钉死：没有，一生无夭折之忧。羊刃' + renZhi + (renCols.length ? '在盘里，但没有一个地支冲它' : '不在盘里') + '；' + shaTxt0 + '；禄位' + luZhi + (luCols.length ? '坐得稳，不逢冲' : '不现，另走它路') + '；提纲' + monthZhi + '不被冲；大运流年同柱冲提纲的年份逐年扫过，一个没有。五条强信号全空，依据就是这五条。');
+    var bRisk3 = '因为五条强信号逐条检测：羊刃' + renZhi + (renCols.length ? '落在' + renCols.map(function (c) { return POS_CN[c]; }).join('、') + '，冲它的地支一个没有' : '不现') + '；' + shaTxt0 + '；禄位' + luZhi + (luCols.length ? '落在' + luCols.map(function (c) { return POS_CN[c]; }).join('、') + '，不逢冲' : '不现') + '；提纲' + monthZhi + '跟年、日、时三支对过，冲它的一个没有；岁运并临又冲提纲的年份是零个——五条全空，所以下「无此忧」这一断';
+    basis.push(bRisk3);
+    meta.push({ module: '故障', rule: '本人意外关口·无此忧', source: '深化口径（子平羊刃/七杀/禄位/提纲）', basis: bRisk3, rings: 2 });
+  }
+  return { tech: tech, plain: plain, basis: basis, meta: meta,
+    summary: { level: level, years: yearsOut, signals: signals.map(function (s) { return s[0]; }) } };
+}
+
 function runDuanshi(pan) {
   var pillars = pan.pillars;
   var gender = pan.input.gender;
@@ -2692,6 +2880,7 @@ function runDuanshi(pan) {
   out.kongwang = moduleKongwang(pillars, pan.kongwang || null);
   out.jishen = moduleJishen(pillars);
   out.hanzao = moduleHanzao(pillars);
+  out.risk = moduleLifeRisk(pillars, steps);
   out.zhifa = moduleZhifa(pillars);
   out.steps1_result = steps1[0].result;
   out.steps2_result = steps1[1].result;
@@ -4462,7 +4651,88 @@ function runDuanshi(pan) {
         '因为学业势先看印星：你四柱 ' + COLS.map(function (c) { return pillars[c]; }).join(' ') + ' 里正印偏印透藏全无，神煞文昌、学堂也没现，只有「不现」这一面，所以学业势只记象、不下死断',
         '学业势·无印', 1, true);
     }
-    return M.out();
+    // ---- 深化·学历定档（印＋文星＋官印链三面） ----
+    var wenAll = shaRules.filter(function (r) { return ['文昌', '学堂', '词馆'].indexOf(r) >= 0; });
+    var yinTou = pos.some(function (p) { return (p.shishen === '正印' || p.shishen === '偏印') && p.kind === '天干'; });
+    var yinCang = pos.some(function (p) { return (p.shishen === '正印' || p.shishen === '偏印') && p.kind === '藏干'; });
+    var yinRooted = yinTou && yinCang;
+    var yinMonth = ['正印', '偏印'].indexOf(shishen(dmC, pillars.month.charAt(0))) >= 0 || ['正印', '偏印'].indexOf(dsBenqiShishen(dmC, pillars.month.charAt(1))) >= 0;
+    var eduTier, eduRings;
+    if (yin >= 6 && wenAll.length && guan > 0) { eduTier = '研究生'; eduRings = 3; }
+    else if (yin >= 4 && (wenAll.length || (guan > 0 && (yinRooted || yinMonth)))) { eduTier = '本科'; eduRings = 2; }
+    else if (yin >= 2.5 || (yin > 0 && wenAll.length)) { eduTier = '大专'; eduRings = 2; }
+    else if (yin > 0) { eduTier = '高中中专'; eduRings = 2; }
+    else { eduTier = '高中以下'; eduRings = 2; }
+    var eduFact = '印账 ' + fmt1(yin) + ' 分（' + (yin > 0 ? '落点' + domPlaceTxt(domPlaces(pos, '正印').concat(domPlaces(pos, '偏印'))) : '满盘不现') + '）、文星占' + (wenAll.length ? wenAll.join('、') : '无') + '、官杀账 ' + fmt1(guan) + ' 分、印' + (yinRooted ? '透而有根' : (yinMonth ? '坐月令' : '根气平常'));
+    M.add('学历定档：' + eduTier + '。' + eduFact + '。（深化口径：印星/文昌学堂词馆/官印链）',
+      '学历给你钉死：' + eduTier + '这一档。账摆在这儿：' + eduFact + '。' + (eduTier === '研究生' ? '印厚、文星占、官印成链——读书这条路你走到顶格，文凭就是你的硬通货。' : eduTier === '本科' ? '印有底子、文星或官印链占上一面——正经本科是你的落点，专业挑实用的走。' : eduTier === '大专' ? '印有一份、不到厚的那一格——大专是你的落点，学历之外靠证书和手艺补。' : eduTier === '高中中专' ? '印薄、文星不占——学历就到高中中专这一档，你的路不在文凭上，在手艺和经验上。' : (wenAll.length ? '印星满盘不现——文星占了' + wenAll.join('、') + '也白搭：文星是考试的运，印星才是文凭的本体，本体不现，运再好也托不起文凭' : '印星满盘不现、文星不占') + '——学历这一档就到高中以下，读书不是你的路，早出来学手艺、闯社会才是正道。'),
+      '因为学历看三面：印星是吸收和文凭，账 ' + fmt1(yin) + ' 分；文昌、学堂、词馆是考试文星，占了' + (wenAll.length ? wenAll.join('、') : '无') + '；官杀账 ' + fmt1(guan) + ' 分，官印成链才托得起高学历——三面合下来落在「' + eduTier + '」这一档，所以学历照这一档下',
+      '学历定档·' + eduTier, eduRings);
+    // ---- 深化·求学顺逆＋升学窗 ----
+    var yinZhis = [];
+    pos.forEach(function (p) { if ((p.shishen === '正印' || p.shishen === '偏印') && yinZhis.indexOf(pillars[p.where].charAt(1)) < 0) yinZhis.push(pillars[p.where].charAt(1)); });
+    var yinChonged = yinZhis.filter(function (z) {
+      return COLS.some(function (c) { return pillars[c].charAt(1) !== z && dsChongPair(pillars[c].charAt(1), z); });
+    });
+    var caiPoYin = cai >= 6 && yin > 0;
+    var eduSmooth, eduSmoothTxt;
+    if (yin === 0) { eduSmooth = '无星'; eduSmoothTxt = '求学顺逆这一条无星可依：印不现，读书这条线没有先天顺逆可言，全看后天环境。'; }
+    else if (caiPoYin || yinChonged.length) {
+      eduSmooth = '有波折';
+      eduSmoothTxt = '求学这条路给你钉死：有波折。' + (caiPoYin ? '财账 ' + fmt1(cai) + ' 分压着印账 ' + fmt1(yin) + ' 分——财多破印，读书的心思被钱和事分走，学业容易在半路拐弯。' : '') + (yinChonged.length ? '印星落支' + yinChonged.join('、') + '被同盘地支冲着——印根不稳，求学路上有换学校、换方向、断档重来的波折。' : '') + '波折归波折，档位照上面定的走，把波折年份避开就是顺。';
+    } else if (yinRooted || yinMonth || wenAll.length) {
+      eduSmooth = '顺';
+      eduSmoothTxt = '求学这条路给你钉死：顺。印' + (yinRooted ? '透而有根' : (yinMonth ? '坐月令得地' : '有文星' + wenAll.join('、') + '扶着')) + '，财不破印、印根不逢冲——从小学到拿文凭，一路是顺着走的，贵人和老师缘也占上。';
+    } else {
+      eduSmooth = '平稳';
+      eduSmoothTxt = '求学这条路给你钉死：平稳。印有根基、不破不冲，也没有文星额外加分——顺不顺全看用不用功，命里这一格不添乱也不帮忙。';
+    }
+    var eduWin = [];
+    for (var ey2 = birthYear + 15; ey2 <= birthYear + 23; ey2++) {
+      var egz2 = yearGanzhi(ey2), etrs = [];
+      if (yinGans.indexOf(egz2.charAt(0)) >= 0) etrs.push('印星透年');
+      if (egz2.charAt(1) === wenchangZhi) etrs.push('文昌到年');
+      if (egz2.charAt(1) === xuetangZhi) etrs.push('学堂到年');
+      if (etrs.length) eduWin.push([ey2, egz2, etrs]);
+    }
+    var gkWin = eduWin.filter(function (w) { return w[0] >= birthYear + 17 && w[0] <= birthYear + 19; });
+    M.add('求学顺逆：' + eduSmooth + '；升学窗命中 ' + eduWin.length + ' 年。（深化口径）',
+      eduSmoothTxt + (gkWin.length ? '升学的年份给你点名：高考三年窗（' + (birthYear + 17) + '–' + (birthYear + 19) + ' 年）里占上文星引动的是' + gkWin.map(function (w) { return w[0] + '年（' + w[1] + '年，' + w[2].join('、') + '）'; }).join('、') + '——大考挑这些年使劲，临场运站在你这边。' + (eduWin.length > gkWin.length ? '另外 ' + eduWin.filter(function (w) { return w[0] < birthYear + 17 || w[0] > birthYear + 19; }).map(function (w) { return w[0] + '年'; }).join('、') + ' 也有引动，中考、考研、考证都用得上。' : '') : '升学的年份给你点名：高考三年窗（' + (birthYear + 17) + '–' + (birthYear + 19) + ' 年）逐年扫过，印星透年、文昌学堂到年一个没有——大考不吃年份的风口，全靠平时功夫，稳住心态比什么都强。'),
+      '因为求学顺逆看印的处境：印账 ' + fmt1(yin) + ' 分，' + (caiPoYin ? '财账 ' + fmt1(cai) + ' 分过了破印的线，' : '财不破印，') + (yinChonged.length ? '印落支' + yinChonged.join('、') + '被冲，' : '印根不逢冲，') + '所以顺逆照「' + eduSmooth + '」下；升学窗是从 ' + (birthYear + 15) + ' 年逐年扫到 ' + (birthYear + 23) + ' 年，印星透年、文昌' + wenchangZhi + '学堂' + xuetangZhi + '到年的年份一共 ' + eduWin.length + ' 个，高考窗里占上 ' + gkWin.length + ' 个',
+      '求学顺逆·' + eduSmooth, 2);
+    // ---- 深化·职业点名（按做功路径强弱排序） ----
+    var jobCands = [];
+    function jobCand(order, label, jobs, score, fact) { jobCands.push({ order: order, label: label, jobs: jobs, score: score, fact: fact }); }
+    if (guan > 0 && yin > 0) jobCand(1, '公职编制', '公务员、事业单位与国企管理岗、编制内教师', guan + yin, '官印相生，官账 ' + fmt1(guan) + ' 分、印账 ' + fmt1(yin) + ' 分');
+    if ((counts['伤官'].stem + counts['伤官'].branch) > 0 && yin > 0) jobCand(2, '教师培训', '教师、培训讲师、医生、编辑出版、设计师', scores['伤官'] + yin, '伤官配印，伤官账 ' + fmt1(scores['伤官']) + ' 分、印账 ' + fmt1(yin) + ' 分');
+    if (shishang > 0 && cai > 0) jobCand(3, '个体经商', fv.strong ? '个体经商老板、电商经营、餐饮店主、销售代理' : '技术骨干、销售业务、靠手艺接单吃饭', shishang + cai, '食伤生财，食伤账 ' + fmt1(shishang) + ' 分、财账 ' + fmt1(cai) + ' 分、身' + (fv.strong ? '强担得起' : '弱先攒本事'));
+    if (shishang > guan && guan > 0) jobCand(4, '技术专家', '工程师、技术专家、项目负责人、律师', shishang, '食伤制杀，食伤账 ' + fmt1(shishang) + ' 分大于官杀账 ' + fmt1(guan) + ' 分');
+    if (cai > 0 && guan > 0) jobCand(5, '企业管理', '企业高管、银行与金融机构管理岗、行政管理', cai + guan, '财生官，财账 ' + fmt1(cai) + ' 分、官账 ' + fmt1(guan) + ' 分');
+    if (bijie > 0 && cai > 0) jobCand(6, '团队经营', '工程承包、物流运输、带团队的合伙经营', bijie + cai, '比劫制财，比劫账 ' + fmt1(bijie) + ' 分、财账 ' + fmt1(cai) + ' 分');
+    if (COLS.some(function (c) { return pillars[c].charAt(1) === REN[dmC]; }) && guan > 0) jobCand(7, '军警执法', '军警、执法人员、外科医生、运动员', guan + 3, '羊刃在盘、官杀制刃');
+    if ((counts['偏印'].stem + counts['偏印'].branch) > 0) jobCand(8, '偏门专长', '命理玄学、心理咨询、专门技术、偏科医生', scores['偏印'] + (fv.xi['偏印'] ? 2 : 0), '偏印现，偏印账 ' + fmt1(scores['偏印']) + ' 分');
+    var yimaCount = COLS.filter(function (c) { return YIMA_ZHI[pillars[c].charAt(1)]; }).length;
+    if (yimaCount) jobCand(9, '贸易流通', '贸易、物流运输、外勤销售', yimaCount * 2, '驿马现 ' + yimaCount + ' 处');
+    var jobOut = M.out();
+    if (jobCands.length) {
+      jobCands.sort(function (a, b) { return (b.score - a.score) || (a.order - b.order); });
+      var topJobs = jobCands.slice(0, 3);
+      jobOut.tech.push('职业点名（做功强弱排序）：' + topJobs.map(function (j, i) { return (i + 1) + '. ' + j.label + '——' + j.jobs + '（' + fmt1(j.score) + ' 分）'; }).join('；') + '。（深化口径：十神做功路径）');
+      jobOut.plain.push('具体干什么给你点名，按强弱排：' + topJobs.map(function (j, i) { return '第' + ['一', '二', '三'][i] + '，' + j.jobs; }).join('；') + '。排在第一的是主路，后面的是副线——主路定终身，副线做补充，别把顺序干反了。');
+      jobOut.basis.push('因为职业点名按做功路径的账排强弱：' + topJobs.map(function (j) { return j.label + '靠' + j.fact; }).join('；') + '——哪条做功路径的账厚、链通，哪一行就排前面，所以点名照这个顺序下');
+      jobOut.meta.push({ module: '事业域', rule: '职业点名', source: '深化口径（十神做功与宾主）', basis: jobOut.basis[jobOut.basis.length - 1], rings: 2 });
+      jobOut.summary = { edu_tier: eduTier, edu_smooth: eduSmooth, jobs: topJobs.map(function (j) { return j.label; }) };
+    } else {
+      var godScoresList = [['正官', guan, '行政、管理岗'], ['正印', yin, '文职、教育辅助岗'], ['食神', shishang, '手艺、技术活'], ['正财', cai, '销售、经营类工作'], ['比肩', bijie, '体力与团队型工作']];
+      godScoresList.sort(function (a, b) { return b[1] - a[1]; });
+      var topGod = godScoresList[0];
+      jobOut.tech.push('职业点名：做功路径无成链者，按最旺十神' + topGod[0] + '（' + fmt1(topGod[1]) + ' 分）推。（深化口径）');
+      jobOut.plain.push('具体干什么给你点名：成链的做功路径一条没有，按你最旺的' + topGod[0] + '推，主路是' + topGod[2] + '。这一条只有一面占上，只作方向参考，不下死断。');
+      jobOut.basis.push('因为食伤生财、官印相生、食伤制杀、财生官、比劫制财五条做功路径逐条对过，一条链都没通，只剩最旺十神' + topGod[0] + '账 ' + fmt1(topGod[1]) + ' 分这一面，所以职业只推方向、不下死断');
+      jobOut.meta.push({ module: '事业域', rule: '职业点名·无链', source: '深化口径（十神做功与宾主）', basis: jobOut.basis[jobOut.basis.length - 1], rings: 1, weak: true });
+      jobOut.summary = { edu_tier: eduTier, edu_smooth: eduSmooth, jobs: [topGod[2]] };
+    }
+    return jobOut;
   }
 
   function domTaohua(pan, ds) {
@@ -4646,7 +4916,69 @@ function runDuanshi(pan) {
         '因为成就势先看子女星：' + zlabel + '在你四柱 ' + COLS.map(function (c) { return pillars[c]; }).join(' ') + ' 里透藏全无，只有「不现」这一面，所以成就势只记象、不下死断',
         '子女成就势·无星', 1, true);
     }
-    return M.out();
+    // ---- 深化·子女安危（夭折/重大意外风险正面定断） ----
+    var hourZhi = pillars.hour.charAt(1);
+    var zStarZhis = [];
+    zpos.forEach(function (p) { var z = pillars[p.where].charAt(1); if (zStarZhis.indexOf(z) < 0) zStarZhis.push(z); });
+    var zStarDmg = zStarZhis.filter(function (z) {
+      return COLS.some(function (c) { return pillars[c].charAt(1) !== z && (dsChongPair(pillars[c].charAt(1), z) || dsDamageBetween(pillars[c].charAt(1), z).length); });
+    });
+    var hourDmgCols = ['year', 'month', 'day'].filter(function (c) {
+      return dsChongPair(pillars[c].charAt(1), hourZhi) || dsDamageBetween(pillars[c].charAt(1), hourZhi).length;
+    });
+    var shaHourBad = s2.shensha.stars.filter(function (st) { return (st.name === '劫煞' || st.name === '亡神') && st.col === 'hour'; });
+    var hourPianYin = shishen(pillars.day.charAt(0), pillars.hour.charAt(0)) === '偏印' || dsBenqiShishen(pillars.day.charAt(0), hourZhi) === '偏印';
+    var childSignals = [];
+    if (zStarDmg.length) childSignals.push(['子女星受重克', '子女星落支' + zStarDmg.join('、') + '被同盘地支冲、穿、刑、破，星本体受伤']);
+    if (hourDmgCols.length) childSignals.push(['子女宫逢冲刑', '时柱子女宫' + hourZhi + '被' + hourDmgCols.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、') + '冲刑穿破']);
+    if (shaHourBad.length) childSignals.push(['时柱带劫煞亡神', '时柱坐' + shaHourBad.map(function (st) { return st.name; }).join('、')]);
+    if (hourPianYin && zscore > 0) childSignals.push(['偏印压子女星', '时柱见偏印，偏印克' + (gender === 'M' ? '官杀' : '食伤') + '子女星，账 ' + fmt1(zscore) + ' 分的子女星被压']);
+    var keGodsC = gender === 'M' ? ['食神', '伤官'] : ['正印', '偏印'];
+    var keGansC = [];
+    keGodsC.forEach(function (g) { var gg = dsGanOfGod(pillars.day.charAt(0), g); if (gg && keGansC.indexOf(gg) < 0) keGansC.push(gg); });
+    var birthYearC = parseInt(pan.input.clock_time.slice(0, 4), 10);
+    var cStrongYears = [], cSingleYears = [];
+    for (var cy2 = birthYearC + 1; cy2 <= birthYearC + 55; cy2++) {
+      var cgz = yearGanzhi(cy2), ctrig = [];
+      if (dsChongPair(cgz.charAt(1), hourZhi)) ctrig.push('流年冲子女宫');
+      if (keGansC.indexOf(cgz.charAt(0)) >= 0) ctrig.push('流年透克星' + cgz.charAt(0));
+      if (ctrig.length >= 2) cStrongYears.push([cy2, cgz, ctrig]);
+      else if (ctrig.length === 1) cSingleYears.push([cy2, cgz, ctrig]);
+    }
+    var cOut = M.out();
+    var childRisk;
+    if (childSignals.length >= 2) {
+      childRisk = '有风险';
+      var cWinTxt;
+      if (cStrongYears.length) {
+        cWinTxt = '风险窗口给你点名：' + cStrongYears.slice(0, 5).map(function (r) { return r[0] + '年（' + r[1] + '年，' + r[2].join('、') + '）'; }).join('、') + '。这些年子女宫被冲、克星又透年，孩子在这些年看紧：水边、高处、车马、利器，都避开。';
+      } else {
+        cWinTxt = '年份这一层从孩子出生后逐年扫过，宫冲与克星透年同年的年份没有，单点引动的年份是' + (cSingleYears.length ? cSingleYears.slice(0, 3).map(function (r) { return r[0] + '年（' + r[1] + '年，' + r[2].join('、') + '）'; }).join('、') : '一个没有') + '——风险压在原局这一层，日常看护就是正解。';
+      }
+      cOut.tech.push('子女安危定断：有夭折/重大意外风险信号——' + childSignals.length + ' 条（' + childSignals.map(function (s) { return s[0]; }).join('、') + '）。（深化口径）');
+      cOut.plain.push('子女安危这一条给你钉死：有风险，正面回答你。占上的信号摆在这儿：' + childSignals.map(function (s) { return s[0] + '（' + s[1] + '）'; }).join('；') + '。' + cWinTxt + '把话说清：这是命里的风险信号和窗口，不是定数——看护做到位，风险就是纸上的字。');
+      cOut.basis.push('因为子女安危看四条：子女星本体受不受克、子女宫时柱逢不逢冲刑、时柱带不带劫煞亡神、偏印压不压子女星，你占上的是' + childSignals.map(function (s) { return s[0] + '——' + s[1]; }).join('；') + '，两条以上占齐，所以下「有风险」这一断；窗口是从出生年往后逐年扫，流年冲子女宫又透克星的年份才点名');
+      cOut.meta.push({ module: '子女域', rule: '子女安危·有风险', source: '深化口径（宫星＋劫煞亡神）', basis: cOut.basis[cOut.basis.length - 1], rings: 3 });
+    } else if (childSignals.length === 1) {
+      childRisk = '有提示';
+      var cMiss = [];
+      if (!zStarDmg.length) cMiss.push('子女星本体不逢冲克');
+      if (!hourDmgCols.length) cMiss.push('子女宫不逢冲刑');
+      if (!shaHourBad.length) cMiss.push('时柱不带劫煞亡神');
+      if (!(hourPianYin && zscore > 0)) cMiss.push('偏印不压子女星');
+      cOut.tech.push('子女安危定断：风险提示——信号只占 1 条（' + childSignals[0][0] + '）。（深化口径）');
+      cOut.plain.push('子女安危这一条给你摆明：有提示，没到风险那一步。占上的只有一条：' + childSignals[0][0] + '（' + childSignals[0][1] + '）。差的那一环摆明：' + cMiss.join('；') + '——第二条没占上，夭折意外不下断。日常看护照常，别自己吓自己。');
+      cOut.basis.push('因为四条信号逐条对过，只占上' + childSignals[0][0] + '一条：' + childSignals[0][1] + '；其余是' + cMiss.join('；') + '，双环没占齐，所以只下提示、把差的那一环明说');
+      cOut.meta.push({ module: '子女域', rule: '子女安危·有提示', source: '深化口径（宫星＋劫煞亡神）', basis: cOut.basis[cOut.basis.length - 1], rings: 1, weak: true });
+    } else {
+      childRisk = '平安';
+      cOut.tech.push('子女安危定断：平安——子女星不逢冲克、子女宫不逢冲刑、时柱不带劫煞亡神、偏印不压星。（深化口径）');
+      cOut.plain.push('子女安危这一条给你钉死：子女平安，无夭折意外之忧。子女星' + zlabel + '落支' + (zStarZhis.length ? zStarZhis.join('、') : '无') + '，没有一个地支冲它、克它；时柱子女宫' + hourZhi + '不逢冲、不逢刑穿；时柱上劫煞、亡神都不坐；偏印不压子女星。四条信号全空，依据就是这四条。');
+      cOut.basis.push('因为四条信号逐条检测：子女星落支' + (zStarZhis.length ? zStarZhis.join('、') : '无') + '跟四柱地支对过，冲穿刑破一个没有；时柱' + pillars.hour + '跟年月日三柱对过，冲刑穿破一个没有；神煞表里劫煞、亡神都不落时柱；时柱不见偏印压星——四条全空，所以下「平安」这一断');
+      cOut.meta.push({ module: '子女域', rule: '子女安危·平安', source: '深化口径（宫星＋劫煞亡神）', basis: cOut.basis[cOut.basis.length - 1], rings: 2 });
+    }
+    cOut.summary = { child_risk: childRisk };
+    return cOut;
   }
 
   function domHealthExtra(pan, s2) {

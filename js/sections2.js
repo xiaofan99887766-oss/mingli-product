@@ -160,18 +160,47 @@
   var HONGLUAN = { '子': '卯', '丑': '寅', '寅': '丑', '卯': '子', '辰': '亥', '巳': '戌', '午': '酉', '未': '申', '申': '未', '酉': '午', '戌': '巳', '亥': '辰' };
   var TIANXI = { '子': '酉', '丑': '申', '寅': '未', '卯': '午', '辰': '巳', '巳': '辰', '午': '卯', '未': '寅', '申': '丑', '酉': '子', '戌': '亥', '亥': '戌' };
 
+  var FUXING = { '甲': '寅子', '乙': '丑卯', '丙': '寅子', '丁': '亥', '戊': '申',
+                 '己': '未', '庚': '午', '辛': '巳', '壬': '辰', '癸': '丑卯' };
+  var TIANCHU = { '甲': '巳', '乙': '午', '丙': '巳', '丁': '午', '戊': '申',
+                  '己': '酉', '庚': '亥', '辛': '子', '壬': '寅', '癸': '卯' };
+  var HONGYAN = { '甲': '午', '乙': '申', '丙': '寅', '丁': '未', '戊': '辰',
+                  '己': '辰', '庚': '戌', '辛': '酉', '壬': '子', '癸': '申' };
+  var TIANDE = { '寅': '丁', '卯': '申', '辰': '壬', '巳': '辛', '午': '亥', '未': '甲',
+                 '申': '癸', '酉': '寅', '戌': '丙', '亥': '乙', '子': '巳', '丑': '庚' };
+  var YUEDE = [[['寅', '午', '戌'], '丙'], [['申', '子', '辰'], '壬'], [['亥', '卯', '未'], '甲'], [['巳', '酉', '丑'], '庚']];
+  var DEXIU = [[['寅', '午', '戌'], '丙丁戊癸'], [['申', '子', '辰'], '壬癸戊己丙辛甲'],
+               [['亥', '卯', '未'], '甲乙丁壬'], [['巳', '酉', '丑'], '庚辛乙']];
+  var SHILING_DAYS = { '甲辰': 1, '乙亥': 1, '丙辰': 1, '丁酉': 1, '戊午': 1,
+                       '庚戌': 1, '庚寅': 1, '辛亥': 1, '壬寅': 1, '癸未': 1 };
+  var CIGUAN = { '木': '寅', '火': '巳', '金': '申', '水': '亥', '土': '亥' };
+  var CHONG_OF = {};
+  CHONG_ZHI.forEach(function (pr) { CHONG_OF[pr[0]] = pr[1]; CHONG_OF[pr[1]] = pr[0]; });
+
   var SHA_CORE = {
     '天乙贵人': '天乙贵人是头等贵人星，主关键时刻有人拉一把、遇难关有人接',
+    '天德贵人': '天德贵人是头等德星，主逢凶化吉，难关到头总有转机',
+    '月德贵人': '月德贵人主福德庇护，得人心、占人和，凶事临头能化小',
     '太极贵人': '太极贵人主悟性，对玄学、传统文化这一套上手比别人快',
+    '德秀贵人': '德秀贵人主聪明温厚、才学出众，读书写字、靠脑子吃饭的路占便宜',
+    '福星贵人': '福星贵人主一生平安有福、衣食丰足，不靠大富大贵，贵在安稳少折腾',
     '文昌': '文昌主读书考试、文书表达，靠文凭和脑子走的路占便宜',
     '学堂': '学堂主学习吸收，拜师学艺、考证进修这一路有根基',
+    '词馆': '词馆主文采和口才，下笔成文、靠笔和嘴吃饭的路占便宜',
+    '天厨贵人': '天厨贵人是食神的禄，主衣食丰足、口福不断，靠手艺和饭碗吃饭最稳',
     '桃花': '桃花（咸池）主异性缘和人缘，走到哪都招人喜欢',
+    '红艳煞': '红艳煞主多情招人，异性缘比桃花还显，魅力压不住，感情的动静多',
     '驿马': '驿马主走动，动中求财、出门在外反而顺',
     '华盖': '华盖主艺术与玄学的缘分，性子偏孤、想法深，适合钻独门手艺',
+    '天医': '天医主跟医药养生有缘，调理身体的路走得对，干医药养生这一行也占便宜',
+    '十灵日': '十灵日是生日自带的灵光，主悟性高、学东西快，玄学技艺上手比别人早',
     '禄神': '禄神是自带饭碗的根基星，靠自己的本事吃饭最稳当',
     '羊刃': '羊刃是一把快刀，性子刚、出手狠、执行力猛',
+    '飞刃': '飞刃是羊刃对面的一把暗刀，主冲动吃亏和意外磕碰，出手快、收手也得快',
     '劫煞': '劫煞主敢闯敢下注，冲劲十足',
     '亡神': '亡神主心思深、城府重，谋略见长',
+    '元辰': '元辰又叫大耗，主耗散不聚，钱和精力都容易漏，使十分力得七分果',
+    '勾绞煞': '勾绞煞主口舌牵连，办事容易被缠住拖住，合同人情上要留心眼',
     '孤辰': '孤辰主独立，耐得住寂寞，亲缘上靠自己的多',
     '寡宿': '寡宿主性子偏静，心事不爱往外倒，感情和亲缘都偏淡',
     '红鸾': '红鸾是婚喜的信号星，异性缘和婚事的动静比别人明显',
@@ -197,7 +226,11 @@
     '天乙贵人|month': '这颗星落在月柱{p}上，青年阶段贵人最密，读书工作都有人推一把',
     '华盖|day': '这颗星落在日柱{p}上，孤和钻都贴身，一个人钻一门手艺最出成绩',
     '红鸾|day': '这颗星落在日柱{p}上，婚喜的信号贴身，婚事的动静应在自己身上',
-    '将星|month': '这颗星落在月柱{p}上，青年阶段就当令，带队管人的位置来得早'
+    '将星|month': '这颗星落在月柱{p}上，青年阶段就当令，带队管人的位置来得早',
+    '红艳煞|day': '这颗星就坐在日支{p}的夫妻宫里，魅力贴身、另一半也招人，感情的动静一辈子不缺',
+    '十灵日|day': '这颗星就长在日柱{p}本身上，是生日自带的，贴身一辈子，越到中年越显',
+    '天德贵人|month': '这颗星落在月柱{p}上，青年阶段当令，读书做事一路有人护着',
+    '德秀贵人|day': '这颗星落在日柱{p}上，才气贴身，学什么都比同龄人快一拍'
   };
   var POS_MEANING = {
     year: '年柱管少年和祖上那一段',
@@ -205,8 +238,17 @@
     day: '日柱就是你本人和中年这一段',
     hour: '时柱管晚年这一段'
   };
-  var SHENSHA_ORDER = ['天乙贵人', '太极贵人', '文昌', '学堂', '桃花', '驿马', '华盖',
-    '禄神', '羊刃', '劫煞', '亡神', '孤辰', '寡宿', '红鸾', '天喜', '将星', '金舆', '童子煞'];
+  var SHENSHA_ORDER = ['天乙贵人', '天德贵人', '月德贵人', '太极贵人', '德秀贵人', '福星贵人',
+    '文昌', '学堂', '词馆', '天厨贵人', '禄神', '将星', '金舆',
+    '桃花', '红艳煞', '驿马', '华盖', '天医', '十灵日',
+    '羊刃', '飞刃', '劫煞', '亡神', '元辰', '勾绞煞',
+    '孤辰', '寡宿', '红鸾', '天喜', '童子煞'];
+
+  function yangPerson(pillars, gender) {
+    if (gender === null || gender === undefined) return null;
+    var yangYear = GAN.indexOf(pillars.year.charAt(0)) % 2 === 0;
+    return yangYear === (gender === 'M');
+  }
 
   function shaVerdict(name, colsHit, pillars, kongwang) {
     var parts = [SHA_CORE[name]];
@@ -245,7 +287,7 @@
     return { verdict: parts.join('。') + '。', chain: bparts.join('；'), flags: flags };
   }
 
-  function moduleShensha(pillars, kongwang) {
+  function moduleShensha(pillars, kongwang, gender, yearNayinWx) {
     var dm = pillars.day.charAt(0);
     var yg = pillars.year.charAt(0);
     var zhis = {};
@@ -278,16 +320,147 @@
     if (r) hits['天乙贵人'] = { fact: '天乙贵人查表以日干、年干起：' + r.fact, cols: r.cols };
     r = byGan(TAIJI, [dm, yg], '干起');
     if (r) hits['太极贵人'] = { fact: '太极贵人查表以日干、年干起：' + r.fact, cols: r.cols };
-    [['文昌', WENCHANG], ['学堂', XUETANG], ['金舆', JINYU]].forEach(function (pair) {
-      var name = pair[0], t = pair[1][dm], cs = colsOf(t);
+    [['文昌', WENCHANG], ['金舆', JINYU]].forEach(function (pair) {
+      var rr = byGan(pair[1], [dm, yg], '干起');
+      if (rr) hits[pair[0]] = { fact: pair[0] + '查表以日干、年干起：' + rr.fact, cols: rr.cols };
+    });
+    (function () {
+      var t = XUETANG[dm], cs = colsOf(t);
       if (cs.length) {
-        hits[name] = {
-          fact: name + '以日干' + dm + '起，落' + t + '：' +
+        hits['学堂'] = {
+          fact: '学堂以日干' + dm + '起，落' + t + '：' +
             cs.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、'),
           cols: cs
         };
       }
-    });
+    })();
+    r = byGan(FUXING, [dm, yg], '干起');
+    if (r) hits['福星贵人'] = { fact: '福星贵人查表以日干、年干起：' + r.fact, cols: r.cols };
+    r = byGan(TIANCHU, [dm, yg], '干起');
+    if (r) hits['天厨贵人'] = { fact: '天厨贵人查食神之禄以日干、年干起：' + r.fact, cols: r.cols };
+    (function () {
+      var t = HONGYAN[dm], cs = colsOf(t);
+      if (cs.length) {
+        hits['红艳煞'] = {
+          fact: '红艳煞以日干' + dm + '起，落' + t + '：' +
+            cs.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、'),
+          cols: cs
+        };
+      }
+    })();
+    var mz0 = zhis.month;
+    (function () {
+      var td = TIANDE[mz0], cs;
+      if (GAN.indexOf(td) >= 0) {
+        cs = COLS.filter(function (c) { return pillars[c].charAt(0) === td; });
+        if (cs.length) {
+          hits['天德贵人'] = {
+            fact: '天德贵人以月支' + mz0 + '起，德在天干' + td + '，见于' +
+              cs.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、'),
+            cols: cs
+          };
+        }
+      } else {
+        cs = colsOf(td);
+        if (cs.length) {
+          hits['天德贵人'] = {
+            fact: '天德贵人以月支' + mz0 + '起，落' + td + '：' +
+              cs.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、'),
+            cols: cs
+          };
+        }
+      }
+    })();
+    (function () {
+      var yd = null;
+      YUEDE.forEach(function (e) { if (e[0].indexOf(mz0) >= 0) yd = e[1]; });
+      var cs = COLS.filter(function (c) { return pillars[c].charAt(0) === yd; });
+      if (cs.length) {
+        hits['月德贵人'] = {
+          fact: '月德贵人以月支' + mz0 + '（' + grpKey(SANHE_GROUP[mz0]) + '局）起，德在天干' + yd + '，见于' +
+            cs.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、'),
+          cols: cs
+        };
+      }
+    })();
+    (function () {
+      var dx = null;
+      DEXIU.forEach(function (e) { if (e[0].indexOf(mz0) >= 0) dx = e[1]; });
+      var cs = COLS.filter(function (c) { return dx.indexOf(pillars[c].charAt(0)) >= 0; });
+      if (cs.length) {
+        hits['德秀贵人'] = {
+          fact: '德秀贵人以月支' + mz0 + '（' + grpKey(SANHE_GROUP[mz0]) + '局）起，德秀之干为' + dx + '，见于' +
+            cs.map(function (c) { return POS_CN[c] + '天干' + pillars[c].charAt(0); }).join('、'),
+          cols: cs
+        };
+      }
+    })();
+    if (CIGUAN[yearNayinWx]) {
+      var tc = CIGUAN[yearNayinWx];
+      var csc = colsOf(tc).filter(function (c) { return c !== 'year'; });
+      if (csc.length) {
+        hits['词馆'] = {
+          fact: '词馆以年柱纳音' + yearNayinWx + '行起，临官位在' + tc + '，见于' +
+            csc.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、') + '（年柱本身不计）',
+          cols: csc
+        };
+      }
+    }
+    (function () {
+      var t = ZHI[(ZHI.indexOf(mz0) - 1 + 12) % 12], cs = colsOf(t);
+      if (cs.length) {
+        hits['天医'] = {
+          fact: '天医以月支' + mz0 + '起，落' + t + '：' +
+            cs.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、'),
+          cols: cs
+        };
+      }
+    })();
+    (function () {
+      var t = CHONG_OF[REN[dm]], cs = colsOf(t);
+      if (cs.length) {
+        hits['飞刃'] = {
+          fact: t + '是日干' + dm + '羊刃' + REN[dm] + '的冲位（飞刃），落在' +
+            cs.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、'),
+          cols: cs
+        };
+      }
+    })();
+    if (SHILING_DAYS[pillars.day]) {
+      hits['十灵日'] = {
+        fact: '十灵日查表：日柱' + pillars.day + '正在十灵日名单里（甲辰、乙亥、丙辰、丁酉、戊午、庚戌、庚寅、辛亥、壬寅、癸未）',
+        cols: ['day']
+      };
+    }
+    var yp = yangPerson(pillars, gender);
+    if (yp !== null) {
+      var yz = zhis.year;
+      var who = yp ? '阳男阴女' : '阴男阳女';
+      var base = CHONG_OF[yz];
+      var tyc = ZHI[(ZHI.indexOf(base) + (yp ? -1 : 1) + 12) % 12];
+      var csyc = colsOf(tyc);
+      if (csyc.length) {
+        hits['元辰'] = {
+          fact: '元辰以年支' + yz + '起，' + who + '取冲支' + base + '的' + (yp ? '前' : '后') + '一位' + tyc + '，落在' +
+            csyc.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、'),
+          cols: csyc
+        };
+      }
+      var gou = ZHI[(ZHI.indexOf(yz) + (yp ? 3 : -3) + 12) % 12];
+      var jiao = ZHI[(ZHI.indexOf(yz) + (yp ? -3 : 3) + 12) % 12];
+      var gj = [];
+      COLS.forEach(function (c) {
+        if (zhis[c] === gou) gj.push([c, '勾']);
+        else if (zhis[c] === jiao) gj.push([c, '绞']);
+      });
+      if (gj.length) {
+        hits['勾绞煞'] = {
+          fact: '勾绞煞以年支' + yz + '起，' + who + '勾在' + gou + '、绞在' + jiao + '，见于' +
+            gj.map(function (pr) { return POS_CN[pr[0]] + pillars[pr[0]] + '（' + pr[1] + '）'; }).join('、'),
+          cols: gj.map(function (pr) { return pr[0]; })
+        };
+      }
+    }
     [['禄神', LU], ['羊刃', REN]].forEach(function (pair) {
       var name = pair[0], t = pair[1][dm], cs = colsOf(t);
       if (cs.length) {
@@ -383,10 +556,18 @@
     if (!hitNames.length) {
       var quad2 = COLS.map(function (c) { return pillars[c]; }).join(' ');
       plain.push('常用神煞一张表逐项查完：天乙、文昌、桃花、驿马这一套，在你四柱 ' + quad2 + ' 里一个没占上。你的盘不靠神煞加分，靠的是十神和运的实账。');
-      basis.push('查法是按日干、年干、年支、日支四个起例，把 18 个神煞逐个对你四柱 ' + quad2 + ' 的地支查一遍，一个都没对上，所以说神煞这一块不给你加分，往下看十神和运的实账');
+      basis.push('查法是按日干、年干、年支、日支四个起例，把 ' + SHENSHA_ORDER.length + ' 个神煞逐个对你四柱 ' + quad2 + ' 的地支查一遍，一个都没对上，所以说神煞这一块不给你加分，往下看十神和运的实账');
       meta.push({ module: '神煞', rule: '神煞全检', source: '通行查表（子平系）', basis: '无一命中', rings: 1, weak: true });
     }
-    return { tech: tech, plain: plain, basis: basis, meta: meta, hits: hitNames, stars: stars };
+    var byCol = { year: [], month: [], day: [], hour: [] };
+    hitNames.forEach(function (n) {
+      hits[n].cols.forEach(function (c) { byCol[c].push(n); });
+    });
+    var kwAll = {};
+    ((kongwang && kongwang.by_day_pillar) || []).forEach(function (z) { kwAll[z] = 1; });
+    ((kongwang && kongwang.by_year_pillar) || []).forEach(function (z) { kwAll[z] = 1; });
+    COLS.forEach(function (c) { if (kwAll[zhis[c]]) byCol[c].push('空亡'); });
+    return { tech: tech, plain: plain, basis: basis, meta: meta, hits: hitNames, stars: stars, by_col: byCol };
   }
 
   // ================= 2. 子女（法门五第 5、6 条，第 119 张；宫位第 76 张） =================
@@ -909,8 +1090,11 @@
     var gender = pan.input.gender;
     var steps = (pan.dayun && pan.dayun.steps) || [];
     var kongwang = pan.kongwang || {};
+    var nayinWx = null;
+    var ny = pan.columns && pan.columns.year && pan.columns.year.nayin;
+    if (ny) nayinWx = ny.charAt(ny.length - 1);
     return {
-      shensha: moduleShensha(pillars, kongwang),
+      shensha: moduleShensha(pillars, kongwang, gender, nayinWx),
       children: moduleChildren(pillars, gender, steps, kongwang),
       parents: moduleParents(pillars),
       health: moduleHealth(pillars, currentYear)
