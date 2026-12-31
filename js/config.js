@@ -1,3 +1,9 @@
+/* 本地保存模式（2026-12-31 用户定版）：不用验证码、不用注册、不用邀请码。
+ * 打开就排盘，输过的盘自动存进本机「我的记录」（localStorage），
+ * 点记录直接调出重排。账号系统（Supabase 注册/登录/云端存盘）整套休眠，
+ * 代码与后端都留着，置 false 即可恢复。 */
+window.TIANJI_LOCAL_MODE = true;
+
 /* 天机 · 后端连接配置（已开通，2026-12-30）
  * Supabase 项目 hxeebsrtlpjhlrnbznva：url = Project URL，anonKey = anon public key
  * （公开 key，配合数据库 RLS 使用，本来就该放前端；service_role key 绝不进前端）。

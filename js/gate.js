@@ -37,6 +37,12 @@
     var $ = function (id) { return document.getElementById(id); };
     var sec = $('gate-sec');
     if (!sec) return;
+    if (window.TIANJI_LOCAL_MODE) {
+      // 本地保存模式（2026-12-31 定版）：没有门禁，摘锁进站，永不上锁。
+      document.body.classList.remove('gate-on');
+      sec.hidden = true;
+      return;
+    }
     var sb = window.tianjiSb ? window.tianjiSb() : null;
     if (!sb) { // config.js 还是旧版缓存时兜底：按老办法自建（不整站瘫痪）
       var cfg = window.TIANJI_BACKEND || {};

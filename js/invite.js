@@ -15,6 +15,8 @@
  */
 (function () {
   'use strict';
+  // 本地保存模式（2026-12-31 定版）：无注册无账号，邀请整套不启用。
+  if (window.TIANJI_LOCAL_MODE) return;
   var cfg = window.TIANJI_BACKEND || {};
   var sb = window.tianjiSb ? window.tianjiSb() : null;
   if (!sb && cfg.url && cfg.anonKey && window.supabase) {

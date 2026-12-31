@@ -102,6 +102,8 @@
     }
   }
   function goHistory() {
+    var rec = $('records-sec');
+    if (rec && !rec.hidden) { scrollToEl(rec); return; } // 本地保存模式：去「我的记录」
     var chartsBtn = $('btn-my-charts'), myBar = $('my-bar');
     if (chartsBtn && myBar && !myBar.hidden) { chartsBtn.click(); return; }
     var entry = $('auth-entry');

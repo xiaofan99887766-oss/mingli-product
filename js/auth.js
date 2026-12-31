@@ -13,8 +13,10 @@
   'use strict';
   var cfg = window.TIANJI_BACKEND || {};
   var LS_KEY = 'tianji_pending_charts';
-  var sb = window.tianjiSb ? window.tianjiSb() : null;
-  if (!sb && cfg.url && cfg.anonKey && window.supabase) {
+  // 本地保存模式（2026-12-31 定版）：不连后端，账号整套不启用，
+  // 排盘只进本机队列，由「我的记录」（records.js）呈现。
+  var sb = window.TIANJI_LOCAL_MODE ? null : (window.tianjiSb ? window.tianjiSb() : null);
+  if (!sb && !window.TIANJI_LOCAL_MODE && cfg.url && cfg.anonKey && window.supabase) {
     try { sb = window.supabase.createClient(cfg.url, cfg.anonKey); } catch (e) { sb = null; }
   }
   var $ = function (id) { return document.getElementById(id); };
@@ -128,8 +130,9 @@
     } else {
       var q = loadQueue(); q.push(entry); saveQueue(q);
     }
+    try { window.dispatchEvent(new Event('tianji-record')); } catch (e) { /* 记录列表刷新不了不挡排盘 */ }
   }
-  window.TianjiHistory = { record: record };
+  window.TianjiHistory = { record: record, applyState: applyForm, rerun: rerun };
 
   /* ---------- 选人名单（合盘双槽用）：本机历史＋账号档案/历史，按时间倒序去重 ----------
    * person = { key: 签名, label: '称呼 · 出生日期 时间', name, state: readForm 同形 } */
