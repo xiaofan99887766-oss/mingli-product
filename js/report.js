@@ -353,6 +353,138 @@
     return { step: last, end: last.start_year + 9, after: true };
   }
 
+  // ---------------- 综合命书总览（2026-12-31 用户定版） ----------------
+  // 先给一个大概：一篇整的把这个人讲清，不再按板块一篇一篇堆。
+  // 选句口径：每个域只取最重的一两条（印证环多、不带 weak 优先），同句不重复；
+  // 细账不在这儿，在各分册里。句子全部是模块原句，不改写，保跨设备一致。
+  var FULL_SLIM_CHAPTERS = ['产品信息', '总览', '关键年份提醒', '一页纸总结'];
+
+  function pickBest(mod, used, banWords) {
+    if (!mod || !mod.plain) return null;
+    var best = -1, bestKey = -1;
+    for (var i = 0; i < mod.plain.length; i++) {
+      var txt = mod.plain[i];
+      if (used[txt]) continue;
+      if (banWords && banWords.some(function (w) { return txt.indexOf(w) >= 0; })) continue;
+      var m = (mod.meta && mod.meta[i]) || {};
+      var key = (m.weak ? 0 : 100) + (m.rings || 0);
+      if (key > bestKey) { bestKey = key; best = i; }
+    }
+    if (best < 0) return null;
+    used[mod.plain[best]] = true;
+    return { text: mod.plain[best], basis: (mod.basis && mod.basis[best]) || '' };
+  }
+  function basisHeads(picks) {
+    var segs = [];
+    picks.forEach(function (pk) {
+      if (!pk || !pk.basis) return;
+      var s = pk.basis.split('；')[0];
+      if (segs.indexOf(s) < 0) segs.push(s);
+    });
+    return segs.join('；');
+  }
+
+  function overviewSection(pan, codename) {
+    var pillars = pan.pillars, dm = pan.day_master;
+    var steps = R.runSteps(pillars);
+    var ws = steps[0].result;
+    var ds = R.runDuanshi(pan);
+    var s2 = S2.runSections2(pan);
+    var dom = R.runDomains(pan, ds, s2);
+    var quad = pillars.year + ' ' + pillars.month + ' ' + pillars.day + ' ' + pillars.hour;
+    var tech = ['- 这一篇是总览：先把这个人看个全貌，细账不在这儿，在各分册里分开摆。',
+                '- 八字：' + quad + '，日主' + dm + '，旺衰定档「' + ws.band + '」。'];
+    var plain = [], basis = [], used = {};
+    // 一、先看人
+    var pk1 = [pickBest(ds.rizhu, used), pickBest(ds.xingge, used)];
+    var seg = [];
+    pk1.forEach(function (pk) { if (pk) seg.push(pk.text); });
+    seg.push('旺衰定档「' + ws.band + '」：帮身的占 ' + fmt1(ws.same_party_ratio * 100) + '%，耗身的占 ' +
+      fmt1((1 - ws.same_party_ratio) * 100) + '%，这个底子先记住。');
+    plain.push(seg.join(''));
+    basis.push('因为先看人看两样：' + basisHeads(pk1) +
+      '；旺衰的账是帮身（印、比劫）合计 ' + fmt1(ws.totals['同党']) + ' 分、耗身（食伤、财、官杀）合计 ' +
+      fmt1(ws.totals['异党']) + ' 分，同党占比 ' + fmt1(ws.same_party_ratio * 100) + '%，落在「' + ws.band + '」这一档，所以先钉这个人');
+    // 二、干活与钱
+    var seg2 = [], b2 = [];
+    if (ds.career.hits && ds.career.hits.length) {
+      seg2.push('干活的路子钉死 ' + ds.career.hits.length + ' 条：' +
+        ds.career.hits.map(function (h) { return h[0]; }).join('；') + '。');
+      b2.push('事业的路子是课上速断逐条对出来的，命中的是' +
+        ds.career.hits.map(function (h) { return h[0]; }).join('、'));
+    } else {
+      var cpk = pickBest(ds.career, used);
+      if (cpk) { seg2.push(cpk.text); b2.push(cpk.basis.split('；')[0]); }
+    }
+    var wsm = ds.wealth.summary;
+    seg2.push('钱这一块：' + (wsm['case'] ? '对上「' + wsm['case'] + '」，' : '三种典型情况都不完全对上，看根和得道说话，') +
+      '量级定档「' + (wsm.tier || '工薪级') + '」，三得道占 ' + wsm.dedao.length + ' 条。');
+    b2.push('财的总结看三样：三情况定在' + (wsm['case'] || '未命中') + '、量级定档' +
+      (wsm.tier || '工薪级') + '、得道占 ' + wsm.dedao.length + ' 条');
+    var wpk = pickBest(ds.wealth, used, ['发财', '破财']);
+    if (wpk) { seg2.push(wpk.text); b2.push(wpk.basis.split('；')[0]); }
+    plain.push(seg2.join(''));
+    basis.push(b2.join('；'));
+    // 三、感情
+    var ms = ds.marriage.summary;
+    var seg3 = ['感情先钉结论：' + ms.case5 + '，缘分定' + ms.zaowan + '。',
+      ms.taohua ? '桃花占上了：异性缘不缺，缺的是定下来。' : '桃花不泛滥：缘分的口子不多，来一个是一个。'];
+    var b3 = ['婚姻的总结看婚姻宫和配偶星两头：五种情况定在' + ms.case5 + '、早晚定' + ms.zaowan,
+      '桃花看两个配偶星透干的情形，你盘里' + (ms.taohua ? '正副两星两透' : '没有两透')];
+    var mpk = pickBest(ds.marriage, used);
+    if (mpk) { seg3.push(mpk.text); b3.push(mpk.basis.split('；')[0]); }
+    for (var mi = 0; mi < ds.marriage.plain.length; mi++) {
+      var mt = ds.marriage.plain[mi];
+      if (used[mt]) continue;
+      if (mt.indexOf('出轨') >= 0 || mt.indexOf('家外有家') >= 0) {
+        seg3.push(mt); used[mt] = true;
+        b3.push((ds.marriage.basis[mi] || '').split('；')[0]);
+        break;
+      }
+    }
+    var tpk = pickBest(dom.taohua, used);
+    if (tpk) { seg3.push(tpk.text); b3.push(tpk.basis.split('；')[0]); }
+    plain.push(seg3.join(''));
+    basis.push(b3.join('；'));
+    // 四、家与身体
+    var pk4 = [pickBest(s2.children, used), pickBest(dom.liuqin, used) || pickBest(ds.family, used),
+               pickBest(s2.health, used)];
+    var seg4 = [];
+    pk4.forEach(function (pk) { if (pk) seg4.push(pk.text); });
+    if (seg4.length) {
+      seg4.push(HEALTH_DISCLAIMER);
+      plain.push(seg4.join(''));
+      basis.push('因为这一段拣的是子女、六亲、身体三块里最重的一条：' + basisHeads(pk4) + '，所以总览只钉这几句');
+    }
+    // 五、神煞点睛：只有带动静的单点，其余点名都不写
+    var notable = (s2.shensha.stars || []).filter(function (s) { return s.notable; });
+    if (notable.length) {
+      var clauses = notable.slice(0, 4).map(function (s) {
+        return s.name + '在' + ({ year: '年柱', month: '月柱', day: '日柱', hour: '时柱' })[s.col] +
+          (s.tags.length ? '，' + s.tags.join('、') : '');
+      });
+      plain.push('神煞里要单点的就这几颗：' + clauses.join('；') +
+        '。其余命中的都只是单现一位，分量轻，不往这上面断。');
+      basis.push('因为神煞是逐项查表对出来的：命中 ' + (s2.shensha.hits || []).length +
+        ' 项，带两处同现、冲、合或空亡动静的才单点，其余单现一位按通行口径只作点名，所以总览只钉这几颗');
+    } else {
+      plain.push('神煞逐项查过，命中的都只是单现一位，没叠加、没冲合，分量轻——这个盘不靠神煞加分。');
+      basis.push('因为神煞按日干、年干、年支、日支四个起例逐项查表，命中 ' + (s2.shensha.hits || []).length +
+        ' 项全是单柱单现，没有被引动的，所以总览一句带过');
+    }
+    // 六、运
+    var cur = currentStep(pan);
+    var hiN = ds.dayun_marks.filter(function (mk) { return mk.tags.indexOf('财运高点') >= 0; }).length;
+    var pressN = ds.dayun_marks.filter(function (mk) { return mk.tags.indexOf('财来压身') >= 0; }).length;
+    plain.push('运这一块：现在走' + cur.step.pillar + '运（' + cur.step.start_year + ' 年至 ' + cur.end +
+      ' 年）。十步大运里财运高点 ' + hiN + ' 步、要守的运 ' + pressN +
+      ' 步。哪一年发财、哪一年破财、哪一年是关口，后面关键年份一章逐年钉死，金额也标在那儿。');
+    basis.push('因为现在的年份落在' + cur.step.pillar + '运的区间里（' + cur.step.start_year + ' 年至 ' + cur.end +
+      ' 年）；大运的财运标记是逐运对出来的，高点 ' + hiN + ' 步、财来压身 ' + pressN +
+      ' 步；年份的细账在关键年份一章里逐条有盘面依据，所以总览只钉这个总账');
+    return { title: '总览', tech: tech, plain: plain, basis: basis };
+  }
+
   function openingSection(bookId, pan, codename) {
     var book = BOOKS[bookId];
     var pillars = pan.pillars, dm = pan.day_master;
@@ -419,7 +551,26 @@
     var book = BOOKS[bookId];
     if (!book) throw new Error('未知分册：' + bookId);
     if (book.dual) throw new Error('合盘册要两个人：填好第二人，点「合」生成。');
-    if (bookId === 'full') return generate(pan, codename, opts);
+    if (bookId === 'full') {
+      // 综合命书（2026-12-31 定版）：产品信息＋总览＋关键年份＋一页纸，
+      // 不再把十六章细账全堆进来；细账在各分册里（仍从 generate() 切）。
+      var secsF = splitSections(generate(pan, codename, opts)).secs;
+      var LF = ['# ' + book.title + ' · ' + codename, ''];
+      LF.push('## 产品信息'); LF.push(''); LF.push(secsF['产品信息']); LF.push('');
+      var ov = overviewSection(pan, codename);
+      LF.push('## ' + ov.title); LF.push('');
+      ov.tech.forEach(function (ln) { LF.push(ln); });
+      LF.push(PLAIN_MARK);
+      ov.plain.forEach(function (ln, i) {
+        LF.push(ln);
+        if (i < ov.basis.length && ov.basis[i]) LF.push('依据：' + ov.basis[i]);
+      });
+      LF.push('');
+      FULL_SLIM_CHAPTERS.slice(2).forEach(function (ch) {
+        LF.push('## ' + ch); LF.push(''); LF.push(secsF[ch]); LF.push('');
+      });
+      return LF.join('\n');
+    }
     var secs = splitSections(generate(pan, codename, opts)).secs;
     var L = ['# ' + book.title + ' · ' + codename, ''];
     var op = openingSection(bookId, pan, codename);
@@ -606,12 +757,14 @@
         if (yearGanzhi(yy) !== gz) violations.push('(a) 流年干支错位：' + yy + ' 年应为 ' + yearGanzhi(yy) + ' 年，报告写成 ' + gz);
       }
     });
-    var roadmap = section(text, '人生阶段路线图') || '';
-    steps.forEach(function (s, i) {
-      var end = (i + 1 < steps.length) ? steps[i + 1].start_year - 1 : s.start_year + 9;
-      var pat = s.start_year + ' 年至 ' + end + ' 年：' + s.pillar + ' 运';
-      if (roadmap.indexOf(pat) < 0) violations.push('(a) 大运区间与排盘层不一致：未找到「' + pat + '」');
-    });
+    var roadmap = section(text, '人生阶段路线图');
+    if (roadmap !== null) { // 路线图与引擎的一致性只在书里有这一章时查（综合命书瘦身后无此章）
+      steps.forEach(function (s, i) {
+        var end = (i + 1 < steps.length) ? steps[i + 1].start_year - 1 : s.start_year + 9;
+        var pat = s.start_year + ' 年至 ' + end + ' 年：' + s.pillar + ' 运';
+        if (roadmap.indexOf(pat) < 0) violations.push('(a) 大运区间与排盘层不一致：未找到「' + pat + '」');
+      });
+    }
     BANNED_PATTERNS.forEach(function (pair) {
       pair[0].lastIndex = 0;
       var bm;
@@ -853,7 +1006,7 @@
     var book = BOOKS[bookId];
     if (!book) throw new Error('未知分册：' + bookId);
     if (book.dual) throw new Error('合盘册要两个人：请用 validateHepan 校验合盘报告。');
-    if (bookId === 'full') return validateReport(text, pan, meta);
+    if (bookId === 'full') return validateCore(text, pan, FULL_SLIM_CHAPTERS, 'ifPresent', meta, false);
     return validateCore(text, pan, ['开篇总断'].concat(book.chapters), 'ifPresent', meta, false);
   }
 

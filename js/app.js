@@ -417,6 +417,20 @@
     });
   }
 
+  // 电影四柱大图拟合：任一柱内容比柱身高就整图等比收一档，藏干末行不许被裁
+  function fitBigChart(fig) {
+    var bc = fig.querySelector('.mv-bigchart');
+    if (!bc) return;
+    var worst = 1;
+    bc.querySelectorAll('.bc-col').forEach(function (col) {
+      if (col.clientHeight) worst = Math.max(worst, col.scrollHeight / col.clientHeight);
+    });
+    if (worst > 1.005) {
+      bc.style.transformOrigin = 'center center';
+      bc.style.transform = 'scale(' + (0.995 / worst).toFixed(3) + ')';
+    }
+  }
+
   // 四板块最重一条：按 meta 印证环数取最重（非 weak 优先、同环取先），台词用断语原文
   function s2Heaviest(mod) {
     if (!mod || !mod.plain || !mod.plain.length) return null;
@@ -629,6 +643,7 @@
     initComicReader();
     initMoviePlayer();
     applyMode();
+    maybeRequestLiveVoice();
   }
 
   // ---------- 动态漫画阅读器：逐格推进 / 全集长条 / 减动效 ----------
@@ -837,6 +852,49 @@
       }).catch(function () { VOICE_READY = true; });
     } catch (e) { VOICE_READY = true; }
   })();
+  // 在线配音（2026-12-31）：清单里没有的盘，排盘后把逐场旁白稿发给配音服务
+  // 现合成（御用声音 B），回传后挂进本盘，电影开播前（含重播）自动带上。
+  // 服务不可用/超时就静默维持音乐版，绝不挡排盘和电影。
+  var VOICE_LIVE = {}, VOICE_PENDING = {};
+  function maybeRequestLiveVoice() {
+    var api = window.TIANJI_VOICE_API;
+    if (!api || !MV.voiceKey) return;
+    var key = MV.voiceKey;
+    if (VOICE_LIVE[key]) {
+      if (!MV.voice) { MV.voice = VOICE_LIVE[key]; buildMovieTimeline(); }
+      return;
+    }
+    if (MV.voice || VOICE_PENDING[key]) return;
+    var scenes = {};
+    MV.scenes.forEach(function (s) {
+      var text = s.cues.reduce(function (acc, c) {
+        if (!acc) return c.text;
+        return acc + (/[。！？；]$/.test(acc) ? '' : '。') + c.text;
+      }, '');
+      if (text) scenes[s.pid] = text;
+    });
+    if (!Object.keys(scenes).length) return;
+    VOICE_PENDING[key] = true;
+    try {
+      fetch(api + '/narrate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Tianji-Token': window.TIANJI_VOICE_TOKEN || '' },
+        body: JSON.stringify({ key: key, scenes: scenes })
+      }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        delete VOICE_PENDING[key];
+        if (!j || !j.scenes) return;
+        var fixed = {};
+        Object.keys(j.scenes).forEach(function (pid) {
+          fixed[pid] = { src: api + j.scenes[pid].src, dur: j.scenes[pid].dur };
+        });
+        VOICE_LIVE[key] = { scenes: fixed };
+        if (MV.voiceKey === key && !MV.voice && !MV.playing) {
+          MV.voice = VOICE_LIVE[key];
+          buildMovieTimeline();
+        }
+      }).catch(function () { delete VOICE_PENDING[key]; });
+    } catch (e) { delete VOICE_PENDING[key]; }
+  }
   var MV_NAMES = {
     title: '片头', p01: '迎客', p02: '四柱摆开', p11: '日主定性', p11b: '性格', p03: '甲木象', p04: '看旺衰',
     p05: '同党', p06: '月令', p07: '坐下', p08: '异党', p09: '秤定格',
@@ -844,32 +902,10 @@
   };
   // 她本人在画里的场次，陪读徽章收小；其余场次她是主讲，徽章放大
   var MV_GUIDE_MIN = { p01: 1, p11: 1, p11b: 1, p12: 1, p13: 1, p15: 1, p16: 1 };
-  // 镜头预设：from -> to（scale / x% / y%），全程缓推拉＋横移。
-  // 幅度经实测截图校准：旁白框贴左缘（left 1.85%），缩放过头会把首字推出画外，
-  // 故旁白场次缩放封顶 1.12 并配合 CSS 里电影旁白右移 4.6%，横移方向避开贴边文本。
-  var MV_CAM = {
-    p01: [1.05, 1.12, 0.8, -0.8, 0.2, -1.0],
-    p02: [1.07, 1.14, 1.8, -1.6, 0, -0.5],
-    p11: [1.05, 1.12, 1.2, -0.8, -0.3, -1.2],
-    p11b: [1.06, 1.13, -1.4, 0.8, -0.2, -0.9],
-    p03: [1.05, 1.12, 1.0, -0.4, 0, -0.8],
-    p04: [1.04, 1.11, 0.8, -0.8, 0.4, -0.8],
-    p05: [1.06, 1.13, 1.6, -1.2, 0, -0.4],
-    p06: [1.05, 1.12, 1.2, -0.2, 0, -1.0],
-    p07: [1.05, 1.12, 1.2, -0.4, 0, -0.8],
-    p08: [1.06, 1.13, -1.6, 0.4, 0, -0.5],
-    p09: [1.04, 1.12, 0.4, -1.2, 0.5, -0.7],
-    p12: [1.05, 1.12, 0.6, -1.0, 0, -1.0],
-    p13: [1.05, 1.12, 1.4, 0.0, 0, -1.0],
-    p15: [1.05, 1.12, -1.2, 0.6, -0.2, -1.0],
-    p16: [1.05, 1.12, 0.8, -0.8, 0, -1.0],
-    p14: [1.05, 1.12, 1.2, -1.0, 0, -0.6],
-    p10: [1.05, 1.12, -0.8, 0.8, 0, -0.8]
-  };
-  function mvCamFor(pid, idx) {
-    if (MV_CAM[pid]) return MV_CAM[pid];
-    return idx % 2 ? [1.05, 1.12, 1.4, -1.0, 0, -0.8] : [1.05, 1.12, -1.0, 1.0, 0, -0.8];
-  }
+  // 镜头预设：2026-12-31 用户拍板——画面不许晃，推拉横移全停，镜头全程静止，
+  // 只留场次切换本身。旧推拉预设撤下（数值全归静止位），要恢复先问用户。
+  var MV_CAM = {};
+  function mvCamFor(pid, idx) { return [1, 1, 0, 0, 0, 0]; }
   function mvClamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function mvSmooth(p) { return p * p * (3 - 2 * p); }
   // 回摆缓动：冲过头再回稳，p=1 时精确等于 1（秤的终点必须是引擎现算值）
@@ -1379,18 +1415,19 @@
       s.el.style.opacity = active ? '1' : fadeIn.toFixed(3);
       s.el.style.zIndex = k + 1;
       var p = mvClamp(lt / s.dur, 0, 1), e = mvSmooth(p), c = s.cam;
-      var sx = c[2] + (c[3] - c[2]) * e + Math.sin(t * 0.6 + k * 1.3) * 0.28;
-      var sy = c[4] + (c[5] - c[4]) * e + Math.cos(t * 0.5 + k * 1.7) * 0.22;
+      var sx = c[2] + (c[3] - c[2]) * e;
+      var sy = c[4] + (c[5] - c[4]) * e;
       var ss = c[0] + (c[1] - c[0]) * e;
-      // 重锤时刻：关键断语落点前后镜头猛推一档
-      if (s.punchAt != null) {
-        var pl = (lt - s.punchAt) / 0.55;
-        if (pl > 0 && pl < 1) ss *= 1 + 0.075 * Math.sin(Math.PI * pl);
+      // 镜头静止（2026-12-31 定版）：正弦晃动、重锤猛推、纵深视差全撤，画面钉死
+      s.fig.style.transform = (ss === 1 && sx === 0 && sy === 0) ? '' :
+        'translate(' + sx.toFixed(2) + '%, ' + sy.toFixed(2) + '%) scale(' + ss.toFixed(3) + ')';
+      // 本场头一回露面时按电影里的真实尺寸再拟合一遍字号与四柱大图：
+      // 建场时场景还藏着量不到尺寸，长条版的字号搬过来会溢出（牌子末行被裁）
+      if (!s.fitted) {
+        s.fitted = true;
+        fitComicText(s.fig);
+        fitBigChart(s.fig);
       }
-      s.fig.style.transform = 'translate(' + sx.toFixed(2) + '%, ' + sy.toFixed(2) + '%) scale(' + ss.toFixed(3) + ')';
-      // 纵深视差：底图慢、前景快，与整场镜头反向错开
-      if (s.imgEl) s.imgEl.style.transform = 'translate(' + (-sx * 0.45).toFixed(2) + '%, ' + (-sy * 0.45).toFixed(2) + '%) scale(1.07)';
-      if (s.fgEl) s.fgEl.style.transform = 'translate(' + (sx * 0.85).toFixed(2) + '%, ' + (sy * 0.6).toFixed(2) + '%)';
       if (lt >= -0.55) mvSceneFx(s, Math.max(0, lt));
     });
     // 转场：云雾掩映 / 金光扫过 / 卷轴收展 按场轮换（卷轴场 p02 固定卷轴），只在入场 0.7 秒内演
@@ -1472,6 +1509,11 @@
   }
   function mvPlay() {
     if (!MV.built) return;
+    // 在线配音若在建电影之后才到，开播前补挂并按音频重排场长
+    if (!MV.voice && VOICE_LIVE[MV.voiceKey]) {
+      MV.voice = VOICE_LIVE[MV.voiceKey];
+      buildMovieTimeline();
+    }
     if (MV.ended || MV.t >= MV.total) {
       MV.t = 0; MV.ended = false;
       $('mv-endcard').hidden = true;
@@ -1579,6 +1621,11 @@
     voice: function () {
       return MV.voice ? { key: MV.voiceKey, pids: Object.keys(MV.voice.scenes) } : null;
     },
+    liveVoice: function () {
+      return MV.voiceKey && VOICE_LIVE[MV.voiceKey]
+        ? Object.keys(VOICE_LIVE[MV.voiceKey].scenes) : null;
+    },
+    voicePending: function () { return !!(MV.voiceKey && VOICE_PENDING[MV.voiceKey]); },
     script: function () {
       return MV.scenes.map(function (s) {
         // 逐句拼接：上一句没收尾标点就补一个句号，免得旁白在句间粘连

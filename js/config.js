@@ -4,6 +4,12 @@
  * 代码与后端都留着，置 false 即可恢复。 */
 window.TIANJI_LOCAL_MODE = true;
 
+/* 在线配音服务（2026-12-31）：排盘后把逐场旁白稿发给它，现合成御用声音 B 的
+ * 逐场音频回传，电影随即带配音。地址为空 = 不启用（电影只有音乐）。
+ * token 只是随手拦一下的门闩，真限流在服务端（按 IP 限量）。 */
+window.TIANJI_VOICE_API = '';
+window.TIANJI_VOICE_TOKEN = 'wQADdyYBzcQoIzi7OEWurGrxEtv2La7-';
+
 /* 天机 · 后端连接配置（已开通，2026-12-30）
  * Supabase 项目 hxeebsrtlpjhlrnbznva：url = Project URL，anonKey = anon public key
  * （公开 key，配合数据库 RLS 使用，本来就该放前端；service_role key 绝不进前端）。

@@ -233,11 +233,16 @@
       bparts.push(zhi + '和' + he[0][1] + '是六合，这颗煞被合住，劲被牵到人事上，所以断语说它应在牵线搭桥的事上');
     }
     var kw = (kongwang && kongwang.by_day_pillar) || [];
-    if (kw.indexOf(zhi) >= 0) {
+    var hasKw = kw.indexOf(zhi) >= 0;
+    if (hasKw) {
       parts.push('偏偏落了空亡，名头响，实惠要打个折，应事应在运年填实之后');
       bparts.push('煞落的' + zhi + '正落在空亡名单里（按日柱旬空是' + kw.join('、') + '），星落了空，所以断语说名头响、实惠打折，要等运年把这个字填实才应');
     }
-    return { verdict: parts.join('。') + '。', chain: bparts.join('；') };
+    // 是否值得在总览里单点：多现、带冲合空亡、或有专属落柱断语的才算有动静
+    var flags = { multi: colsHit.length >= 2, chong: chong.length > 0, he: he.length > 0,
+                  kw: hasKw, special: !!SHA_POS_SPECIAL[name + '|' + first] };
+    flags.notable = flags.multi || flags.chong || flags.he || flags.kw || flags.special;
+    return { verdict: parts.join('。') + '。', chain: bparts.join('；'), flags: flags };
   }
 
   function moduleShensha(pillars, kongwang) {
@@ -348,7 +353,7 @@
       };
     }
 
-    var tech = [], plain = [], basis = [], meta = [];
+    var tech = [], plain = [], basis = [], meta = [], stars = [];
     var hitNames = SHENSHA_ORDER.filter(function (n) { return has(hits, n); });
     tech.push('常用神煞逐项查表（以日干/年干/年支/日支起例，通行查表）：命中 ' + hitNames.length +
       ' 项——' + (hitNames.length ? hitNames.join('、') : '无') + '。');
@@ -362,6 +367,13 @@
         var v = shaVerdict(n, h.cols, pillars, kongwang);
         plain.push(v.verdict);
         basis.push(h.fact + '。' + v.chain);
+        // 总览点睛用：落柱＋动静标签（如「两处同现」「被冲」），不带整段断语
+        var tags = [];
+        if (v.flags.multi) tags.push('两处同现');
+        if (v.flags.chong) tags.push('被冲着');
+        if (v.flags.he) tags.push('被合住');
+        if (v.flags.kw) tags.push('落了空亡');
+        stars.push({ name: n, col: h.cols[0], notable: v.flags.notable, tags: tags });
       }
       var _m = { module: '神煞', rule: n, source: '通行查表（子平系）',
                  basis: basis[basis.length - 1] + (n === '童子煞' ? '；童子煞只列名不断语' : '') };
@@ -374,7 +386,7 @@
       basis.push('查法是按日干、年干、年支、日支四个起例，把 18 个神煞逐个对你四柱 ' + quad2 + ' 的地支查一遍，一个都没对上，所以说神煞这一块不给你加分，往下看十神和运的实账');
       meta.push({ module: '神煞', rule: '神煞全检', source: '通行查表（子平系）', basis: '无一命中', rings: 1, weak: true });
     }
-    return { tech: tech, plain: plain, basis: basis, meta: meta, hits: hitNames };
+    return { tech: tech, plain: plain, basis: basis, meta: meta, hits: hitNames, stars: stars };
   }
 
   // ================= 2. 子女（法门五第 5、6 条，第 119 张；宫位第 76 张） =================

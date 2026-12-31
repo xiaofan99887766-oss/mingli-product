@@ -208,6 +208,18 @@
     var q = $('records-q');
     if (q) q.addEventListener('input', render);
     render();
+    // 管理员页「看这个盘」跳回：?open=<表单状态> → 回填并直接重排
+    try {
+      var m = /[?&]open=([^&]+)/.exec(location.search || '');
+      if (m && window.TianjiHistory && window.TianjiHistory.applyState) {
+        var st = JSON.parse(decodeURIComponent(m[1]));
+        history.replaceState(null, '', location.pathname);
+        setTimeout(function () {
+          window.TianjiHistory.applyState(st);
+          window.TianjiHistory.rerun();
+        }, 350);
+      }
+    } catch (e) { /* 参数坏了就当没这回事，正常打开首页 */ }
   });
   window.addEventListener('tianji-record', function () { setTimeout(render, 60); });
   window.TianjiRecords = { refresh: render };

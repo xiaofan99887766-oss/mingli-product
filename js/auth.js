@@ -114,12 +114,57 @@
     };
     return sb.from('saved_charts').insert(row).then(function (r) { return !r.error; });
   }
+  /* ---------- 客户留底（2026-12-31 用户定版）：站上排过的盘同步留一份到底库，
+   * 只有我们自己的管理员账号能查（chart_submissions：匿名只许写、读不到）。
+   * 镜像是捎带手的事：发不出去就静默，绝不挡排盘；本机/测试环境不发。 */
+  function mirrorKey(bi, pillars) {
+    var raw = [bi.name || '', bi.gender || '', bi.calType || '', bi.year || '', bi.month || '',
+      bi.day || '', bi.hour || '', bi.minute || '', bi.cityValue || '', bi.lon || '',
+      (pillars && pillars.year) || '', (pillars && pillars.day) || ''].join('|');
+    var h = 5381;
+    for (var i = 0; i < raw.length; i++) h = ((h * 33) ^ raw.charCodeAt(i)) >>> 0;
+    return 'm' + h.toString(36) + raw.length.toString(36);
+  }
+  function mirrorOne(bi, pillars) {
+    var row = {
+      client_id: mirrorKey(bi, pillars), kind: 'self',
+      codename: bi.name || '', gender: bi.gender || 'M',
+      birth_info: bi, pillars: pillars || {},
+      updated_at: new Date().toISOString()
+    };
+    fetch(cfg.url + '/rest/v1/chart_submissions', {
+      method: 'POST',
+      headers: {
+        'apikey': cfg.anonKey, 'Authorization': 'Bearer ' + cfg.anonKey,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify(row)
+    }).catch(function () { /* 留底失败不吭声，不挡排盘 */ });
+  }
+  function mirrorSubmission(entry) {
+    try {
+      var host = location.hostname;
+      var isLocal = (host === 'localhost' || host === '127.0.0.1' || host === '');
+      if (isLocal && !window.__tianjiMirrorTest) return;
+      if (!cfg.url || !cfg.anonKey) return;
+      var bi = entry.birth_info || {};
+      if (entry.kind === 'hepan' && bi.self && bi.partner) {
+        mirrorOne(bi.self, {});
+        mirrorOne(bi.partner, {});
+      } else {
+        mirrorOne(bi, entry.pillars || {});
+      }
+    } catch (e) { /* 同上 */ }
+  }
+
   // record：所有排盘的统一入口。登录中直存账号；未登录/直存失败进本机队列，登录后并入。
   function record(entry) {
     if (!entry || !entry.title) return;
     entry.client_id = entry.client_id || newClientId();
     entry.kind = entry.kind || 'self';
     entry.saved_at = new Date().toISOString();
+    mirrorSubmission(entry);
     currentTarget = { client_id: entry.client_id, title: entry.title, kind: entry.kind };
     refreshRatingUI();
     if (sb && session) {
