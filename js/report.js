@@ -260,7 +260,7 @@
       (intent.he_to ? '已合到' : '未合到') + '。大运' + info.direction + '，当前所行阶段见路线图。本报告只含已定版规则的结论，标「规则待补」的章节宁可空着，也不编。');
     var wsum = ds.wealth.summary, msum = ds.marriage.summary;
     var wealthLine;
-    if (wsum.cai_is_ji) wealthLine = '财这一块：财官是忌神，量级档再高也是负债的档，先守后攻';
+    if (wsum.cai_is_ji) wealthLine = '财这一块：财官是忌神，钱来得费劲、留不住，先守后攻';
     else if (wsum['case'] === '身强财旺') wealthLine = '财这一块：身财两停，量级定档' + (wsum.tier || '工薪级');
     else if (wsum['case']) wealthLine = '财这一块：对上「' + wsum['case'] + '」，量级定档' + (wsum.tier || '工薪级');
     else wealthLine = '财这一块：量级定档' + (wsum.tier || '工薪级') + '，三得道占 ' + wsum.dedao.length + ' 条';
@@ -523,7 +523,7 @@
         '三得道占 ' + wsm.dedao.length + ' 条。');
       basis.push('因为财的总结看三样：三情况定在' + (wsm['case'] || '未命中') + '、量级定档' + (wsm.tier || '工薪级') + '、得道占 ' + wsm.dedao.length + ' 条，这三样在财务章里都有盘面摆着，所以开篇先钉这个');
       plain.push(wsm.cai_is_ji
-        ? '财官是忌神：档再高也是负债的档。这一册的基调就一个字——守。'
+        ? '财官是忌神：钱来得费劲、留不住，定档已经降一档看。这一册的基调就一个字——守。'
         : '财官是喜神：档就是实数。这一册的基调就一个字——担。');
       basis.push('因为财官在你盘里归' + (wsm.cai_is_ji ? '忌' : '喜') + '神，基调由喜忌定，所以这一册的基调照这个下');
       var wdeep = wsm.deep || null;

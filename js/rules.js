@@ -1112,15 +1112,10 @@ function moduleWealth(pillars, dayunSteps, gender) {
   if (topTier) {
     var tcol = topTier[0], tgs = topTier[1];
     var baseLv = LV_OF_COL[tcol];
-    if (caiIsJi) {
-      tech.push('财官根定量级：最高一档的根落在' + POS_CN[tcol] + '（' + pillars[tcol] + '），对应星为' + tgs.join('、') + '；财官为忌，档位不成立，定负债。（第112、114张）');
-      var caiPlacesTxt = zc.places.concat(pc.places).join('、') || '一位不现';
-      plain.push('量级这一块给你钉死：不往高里断。你' + dm + '日主，财官在你盘里是忌神——课上定版钉死：财官为忌，不管根落在哪里，都是负债没钱。你的财星就' + caiPlacesTxt + '，透不出来、担不起来。这一档就是负债的档，先守后攻。');
-      basis.push('因为财官为忌这一条先占：正财在你盘里归忌神，档位先不成立；再看力量——财官四星合分 ' + fmt1(starScore) + ' 分，财星落点只有' + caiPlacesTxt + '，身又在弱的一边担不起，所以量级照负债断，不照根位断');
-      meta.push({ module: '看财', rule: '财官根定量级', source: '第112、114张', basis: '根落点 ' + pyReprPairs(rootHits) + '；财官为忌，档位不成立，定负债；财官合分 ' + fmt1(starScore), rings: 4 });
-      tier = '负债';
-      tierLv = -1;
-    } else {
+    {
+      // 2026-12-31 用户拍板改口径：财官为忌不再单信号砸到负债——
+      // 一律先走四环定档，忌神只在结尾降一档；负债必须四样齐坏
+      // （忌神＋身弱担不起＋四环本就落最底档＋财官合分不到 8 分）才判。
       var cap = 3, caps = [];
       var c1 = starScore < 5 ? 0 : (starScore < 10 ? 1 : (starScore < 16 ? 2 : 3));
       if (c1 < 3) { cap = Math.min(cap, c1); caps.push('透藏这一环：财官四星合分只有 ' + fmt1(starScore) + ' 分，力量封顶到「' + LV_TXT[c1] + '」'); }
@@ -1133,7 +1128,7 @@ function moduleWealth(pillars, dayunSteps, gender) {
       if (baseLv === 3 && caseName !== '身强财旺') { cap = Math.min(cap, 2); caps.push('格这一环：不是身强财旺格，最高档不开'); }
       var finalLv = Math.min(baseLv, cap);
       if (!deling && finalLv > 1) { finalLv -= 1; caps.push('得令这一环：财官不在月柱透干、也不在月柱落根，不得令，高档再降一档'); }
-      tierDefer = { finalLv: finalLv, baseLv: baseLv, caps: caps, starScore: starScore,
+      tierDefer = { finalLv: finalLv, baseLv: baseLv, caps: caps, starScore: starScore, caiIsJi: caiIsJi,
         deling: deling, yunOk: yunOk, tcol: tcol, tgs: tgs, rootHits: rootHits, dedaoN: dedao.length, dedao: dedao.slice() };
       tierIdx = plain.length;
       tier = LV7_BASE[finalLv];
@@ -1160,10 +1155,29 @@ function moduleWealth(pillars, dayunSteps, gender) {
   basis = basis.concat(deepR.basis); meta = meta.concat(deepR.meta);
   if (tierDefer) {
     var d7 = tierDefer;
-    var s7 = sevenTierName(d7.finalLv, deepR.summary.geju.state, deepR.summary.chain.state,
+    // 忌神处理（2026-12-31 新口径）：四样齐坏（忌神＋身弱＋四环最底＋财官合分<8）才判负债，否则只降一档
+    var jiDebt = !!(d7.caiIsJi && !fv.strong && d7.finalLv === 0 && d7.starScore < 8);
+    if (d7.caiIsJi && !jiDebt) {
+      if (d7.finalLv > 0) d7.finalLv -= 1;
+      d7.caps = d7.caps.concat(['忌神这一环：财官在你盘里归忌神，钱来得费劲、留不住，定档降一档']);
+    }
+    if (jiDebt) {
+      var caiPlacesTxt = zc.places.concat(pc.places).join('、') || '一位不现';
+      tier = '负债';
+      tierLv = -1;
+      tierGate = '根位上限' + LV7_BASE[d7.baseLv] + '；财官合分' + fmt1(d7.starScore) + '；财官为忌，身弱担不起，四环落最底档，定负债';
+      tech.splice(tierIdx, 0, '财官根定量级：根落' + POS_CN[d7.tcol] + '（' + pillars[d7.tcol] + '），对应星' + d7.tgs.join('、') + '；财官为忌、身弱担不起、四环落最底档，定负债。（第112、114张）');
+      plain.splice(tierIdx, 0, '量级这一块给你钉死：负债。不是见忌神就判负债——是你这盘几样坏事占全了：财官在你盘里是忌神，钱进门就变成压力；身又在弱的一边，担不起；四环逐环判下来，量级本就落到最底档，财官四星合分只有 ' + fmt1(d7.starScore) + ' 分，财星落点只有' + caiPlacesTxt + '。这种盘，借钱、担保、重仓都是往坑里跳——先守后攻，把窟窿堵上再说。');
+      basis.splice(tierIdx, 0, '因为负债这一档要四样齐坏才下：财官归忌神（正财' + starGan['正财'] + '在你盘里是忌）；旺衰定档' + fv.ws.band + '、身在弱的一边担不起财；四环封顶后量级落到最底档、财官四星合分 ' + fmt1(d7.starScore) + ' 分不到 8 分，力量薄。四样对齐了，才照负债断');
+      meta.splice(tierIdx, 0, { module: '看财', rule: '财官根定量级', source: '第112、114张', basis: '根落点 ' + pyReprPairs(d7.rootHits) + '；财官为忌，身弱担不起，四环落最底档、财官合分 ' + fmt1(d7.starScore) + '，定负债', rings: 4 });
+    }
+    var s7 = jiDebt ? { name: '负债', extra: [], gate: '三样齐坏定负债' } : sevenTierName(d7.finalLv, deepR.summary.geju.state, deepR.summary.chain.state,
       d7.starScore, fv.ws.verdict, d7.yunOk, scores);
-    tier = s7.name;
-    tierLv = d7.finalLv;
+    if (!jiDebt) {
+      tier = s7.name;
+      tierLv = d7.finalLv;
+    }
+    if (!jiDebt) {
     var reasons7 = d7.caps.concat(s7.extra);
     tierGate = '根位上限' + LV7_BASE[d7.baseLv] + '；财官合分' + fmt1(d7.starScore) + '；得令=' + (d7.deling ? 'True' : 'False') + '；封顶因素：' + (d7.caps.length ? d7.caps.join('；') : '无') + '；七档映射：' + s7.gate;
     var tTech = '财官根定量级：根落' + POS_CN[d7.tcol] + '（' + pillars[d7.tcol] + '），对应星' + d7.tgs.join('、') + '，根位上限「' + LV7_BASE[d7.baseLv] + '」；四环逐环判后定档「' + tier + '」。（第112、114张）';
@@ -1179,6 +1193,7 @@ function moduleWealth(pillars, dayunSteps, gender) {
     var tMeta = { module: '看财', rule: '财官根定量级', source: '第112、114张', basis: '根落点 ' + pyReprPairs(d7.rootHits) + '；' + tierGate, rings: 4 };
     tech.splice(tierIdx, 0, tTech); plain.splice(tierIdx, 0, tPlain);
     basis.splice(tierIdx, 0, tBasis); meta.splice(tierIdx, 0, tMeta);
+    }
   }
   var rp = liunianWealth(pillars, dayunSteps, fv, counts);
   var rich = rp[0], poor = rp[1];
