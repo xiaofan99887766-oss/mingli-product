@@ -8,3 +8,18 @@ window.TIANJI_BACKEND = {
   url: 'https://hxeebsrtlpjhlrnbznva.supabase.co',
   anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh4ZWVic3J0bHBqaGxybmJ6bnZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2MjgzMzgsImV4cCI6MjExNDIwNDMzOH0.6j8TsBFgqK3JUWv167_gsut26t-LeHC1EPsK76AcIEM'
 };
+
+/* 全站共用一个 Supabase 客户端（单例）。gate/auth/invite 三个模块各建一个
+ * 客户端时，多个 GoTrue 实例争用同一份本地会话存储，会互相踩会话，出现
+ * 「认领成功但查不到准入」的假阴性（2026-12-31 线上事故）。一律走这里取。 */
+window.tianjiSb = function () {
+  if (window.__tianjiSb) return window.__tianjiSb;
+  var cfg = window.TIANJI_BACKEND || {};
+  if (!cfg.url || !cfg.anonKey || !window.supabase) return null;
+  try {
+    window.__tianjiSb = window.supabase.createClient(cfg.url, cfg.anonKey);
+  } catch (e) {
+    window.__tianjiSb = null;
+  }
+  return window.__tianjiSb;
+};
