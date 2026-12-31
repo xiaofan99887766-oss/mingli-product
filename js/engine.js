@@ -141,9 +141,10 @@
     return 229.18 * (0.000075 + 0.001868 * Math.cos(b) - 0.032077 * Math.sin(b)
       - 0.014615 * Math.cos(2 * b) - 0.040849 * Math.sin(2 * b));
   }
-  function toSolarTime(clockMs, longitude) {
+  function toSolarTime(clockMs, longitude, stdMeridian) {
     var p = parts(clockMs);
-    var corr = (longitude - 120.0) * 4.0 + equationOfTimeMinutes(p.year, p.month, p.day);
+    if (stdMeridian === undefined || stdMeridian === null) stdMeridian = 120.0;
+    var corr = (longitude - stdMeridian) * 4.0 + equationOfTimeMinutes(p.year, p.month, p.day);
     return { ms: clockMs + corr * 60000, corr: corr };
   }
 
@@ -238,12 +239,12 @@
   }
 
   // ---------------- 排盘主入口（与 Python paipan() 同签名/同输出结构） ----------------
-  function paipan(year, month, day, hour, minute, gender, longitude, useSolarTime, ziRule) {
+  function paipan(year, month, day, hour, minute, gender, longitude, useSolarTime, ziRule, stdMeridian) {
     if (longitude === undefined || longitude === null) longitude = 120.0;
     if (useSolarTime === undefined) useSolarTime = true;
     if (!ziRule) ziRule = 'late_advance';
     var clockMs = wallMs(year, month, day, hour, minute);
-    var sol = toSolarTime(clockMs, longitude);
+    var sol = toSolarTime(clockMs, longitude, stdMeridian);
     var effMs = useSolarTime ? sol.ms : clockMs;
 
     var p = pillarsAt(effMs, ziRule);
@@ -296,6 +297,7 @@
 
     return {
       input: { clock_time: fmtDateTime(clockMs), gender: gender, longitude: longitude,
+               std_meridian: (stdMeridian === undefined || stdMeridian === null) ? 120.0 : stdMeridian,
                use_solar_time: useSolarTime, zi_rule: ziRule },
       solar_time: fmtDateTime(sol.ms),
       solar_correction_minutes: pyRoundTo(sol.corr, 1),
