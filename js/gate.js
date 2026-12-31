@@ -6,7 +6,7 @@
  *   不再点邮件链接来回跳；邮件模板经自定义 SMTP 改成验证码样式）：
  *     填邮箱＋邀请码 → 先调 check_invite_code 验码，无码/错码在发码前
  *     就拦下 → 验过把码暂存本机（tianji_reg_pending）→ signInWithOtp 发
- *     6 位验证码 → 页面输码 verifyOtp，会话当场确立 → 随即用暂存的码调
+ *     8 位验证码 → 页面输码 verifyOtp，会话当场确立 → 随即用暂存的码调
  *     claim_invite 完成认领（用户码记 invites、种子码扣名额，都写
  *     user_access 准入）→ 摘锁进主流程。认领只在会话确立之后发生，
  *     不再有链接式时代「会话未稳先认领被拒」的竞态。
@@ -223,7 +223,7 @@
       var p = loadPending();
       if (!p) { toAuth(); msg('先填邮箱发验证码。'); return; }
       var token = $('gate-code-inp').value.trim();
-      if (!/^\d{6}$/.test(token)) { msg('验证码是 6 位数字，去邮箱里看。'); return; }
+      if (!/^\d{8}$/.test(token)) { msg('验证码是 8 位数字，去邮箱里看。'); return; }
       var btn = $('gate-verify'); btn.disabled = true; msg('正在登录……');
       // 新注册走的是「确认注册」码（signup 型），老用户登录走的是
       // 「登录」码（email 型）：按 pending 的 kind 先试对型，报错再换
