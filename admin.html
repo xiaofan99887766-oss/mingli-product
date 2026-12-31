@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>天机 · 客户留底查询（管理员）</title>
+<style>
+  body { margin: 0; background: #10101a; color: #e8e2d0; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 28px 16px 60px; }
+  h1 { font-size: 20px; letter-spacing: 2px; color: #e6c34d; margin: 0 0 6px; }
+  .sub { color: #9a917c; font-size: 13px; margin-bottom: 22px; }
+  .card { background: #171724; border: 1px solid rgba(230,195,77,.25); border-radius: 10px; padding: 18px; }
+  input, button { font-size: 15px; border-radius: 8px; }
+  input { background: #0d0d16; border: 1px solid #3a3a4e; color: #e8e2d0; padding: 10px 12px; }
+  button { background: #e6c34d; color: #191408; border: 0; padding: 10px 18px; cursor: pointer; font-weight: 600; }
+  button.ghost { background: transparent; color: #9a917c; border: 1px solid #3a3a4e; font-weight: 400; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .msg { min-height: 20px; font-size: 13px; color: #c9a227; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #262637; vertical-align: top; }
+  th { color: #9a917c; font-weight: 500; font-size: 12.5px; }
+  .pz { letter-spacing: 1px; white-space: nowrap; }
+  .wx-mu{color:#3eb06f}.wx-huo{color:#e2483d}.wx-tu{color:#c9852f}.wx-jin{color:#e6c34d}.wx-shui{color:#4390dc}
+  .open-btn { padding: 5px 12px; font-size: 13px; }
+  .count { color: #9a917c; font-size: 13px; }
+  #q { width: 260px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>天机 · 客户留底</h1>
+  <div class="sub">站上排过的盘都在这儿。只有管理员账号能查，访客看不到这一页的数据。</div>
+
+  <div class="card" id="login-card">
+    <div class="row">
+      <input id="email" type="email" placeholder="管理员邮箱" autocomplete="email" style="width:260px">
+      <button id="send-code" type="button">发送验证码</button>
+    </div>
+    <div class="row" id="code-row" hidden style="margin-top:12px">
+      <input id="code" inputmode="numeric" placeholder="邮箱收到的 6 位验证码" style="width:220px">
+      <button id="verify" type="button">登录</button>
+    </div>
+    <div class="msg" id="login-msg"></div>
+  </div>
+
+  <div class="card" id="admin-card" hidden>
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <input id="q" type="search" placeholder="按称呼 / 四柱搜，如：明轩 或 庚午">
+        <span class="count" id="count"></span>
+      </div>
+      <button class="ghost" id="logout" type="button">退出</button>
+    </div>
+    <table>
+      <thead><tr><th>最近排盘</th><th>称呼</th><th>性别</th><th>出生</th><th>四柱</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="msg" id="list-msg"></div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/vendor/supabase.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var cfg = window.TIANJI_BACKEND || {};
+  var sb = window.supabase.createClient(cfg.url, cfg.anonKey);
+  var $ = function (id) { return document.getElementById(id); };
+  var ALL = [];
+
+  function pillarsText(p) {
+    if (!p || !p.year) return '—';
+    return [p.year, p.month, p.day, p.hour].filter(Boolean).join(' ');
+  }
+  function birthText(bi) {
+    if (!bi || !bi.year) return '—';
+    var cal = bi.calType === 'lunar' ? '农历' : '公历';
+    var t = cal + ' ' + bi.year + '-' + bi.month + '-' + bi.day + ' ' +
+      ('0' + (bi.hour || 0)).slice(-2) + ':' + ('0' + (bi.minute || 0)).slice(-2);
+    if (bi.leap) t += '（闰月）';
+    if (bi.cityName) t += ' · ' + bi.cityName;
+    return t;
+  }
+  function fmtTime(iso) {
+    var d = new Date(iso);
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+      ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function render() {
+    var q = $('q').value.trim();
+    var list = ALL.filter(function (r) {
+      return !q || (r.codename || '').indexOf(q) >= 0 || pillarsText(r.pillars).indexOf(q) >= 0;
+    });
+    $('count').textContent = '共 ' + ALL.length + ' 条' + (q ? '，筛出 ' + list.length + ' 条' : '');
+    $('rows').innerHTML = list.map(function (r, i) {
+      return '<tr><td>' + fmtTime(r.updated_at) + '</td><td>' + esc(r.codename || '（没填称呼）') +
+        '</td><td>' + (r.gender === 'F' ? '女' : '男') + '</td><td>' + esc(birthText(r.birth_info)) +
+        '</td><td class="pz">' + esc(pillarsText(r.pillars)) + '</td>' +
+        '<td><button class="open-btn" data-i="' + ALL.indexOf(r) + '" type="button">看这个盘</button></td></tr>';
+    }).join('');
+    document.querySelectorAll('.open-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var r = ALL[parseInt(btn.getAttribute('data-i'), 10)];
+        location.href = 'index.html?open=' + encodeURIComponent(JSON.stringify(r.birth_info || {}));
+      });
+    });
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function loadList() {
+    sb.from('chart_submissions').select('*').order('updated_at', { ascending: false }).limit(500)
+      .then(function (r) {
+        if (r.error) { $('list-msg').textContent = '读取失败：' + r.error.message; return; }
+        ALL = r.data || [];
+        render();
+      });
+  }
+  function checkAdmin(session) {
+    if (!session) return;
+    sb.from('app_admins').select('user_id').eq('user_id', session.user.id)
+      .then(function (r) {
+        if (r.error || !r.data || !r.data.length) {
+          $('login-msg').textContent = '这个账号没有管理员权限。';
+          sb.auth.signOut();
+          return;
+        }
+        $('login-card').hidden = true;
+        $('admin-card').hidden = false;
+        loadList();
+      });
+  }
+  $('send-code').addEventListener('click', function () {
+    var email = $('email').value.trim();
+    if (!email) { $('login-msg').textContent = '先填邮箱。'; return; }
+    sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false } })
+      .then(function (r) {
+        if (r.error) { $('login-msg').textContent = '发送失败：' + r.error.message; return; }
+        $('code-row').hidden = false;
+        $('login-msg').textContent = '验证码已发到邮箱，填上面登录。';
+      });
+  });
+  $('verify').addEventListener('click', function () {
+    var email = $('email').value.trim();
+    var token = $('code').value.trim();
+    if (!token) { $('login-msg').textContent = '先填验证码。'; return; }
+    sb.auth.verifyOtp({ email: email, token: token, type: 'email' })
+      .then(function (r) {
+        if (r.error) { $('login-msg').textContent = '登录失败：' + r.error.message; return; }
+        checkAdmin(r.data.session);
+      });
+  });
+  $('q').addEventListener('input', render);
+  $('logout').addEventListener('click', function () {
+    sb.auth.signOut().then(function () { location.reload(); });
+  });
+  sb.auth.getSession().then(function (r) { checkAdmin(r.data.session); });
+})();
+</script>
+</body>
+</html>
