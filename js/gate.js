@@ -1,21 +1,23 @@
-/* 天机 · 注册门禁（第三十一节立墙，第三十二节改链接式）
+/* 天机 · 注册门禁（第三十一节立墙，第三十二节链接式，第三十三节改验证码式）
  * 定版规格（用户拍板）：打开必须注册、注册必须凭邀请码、注册后盘存进本人账号。
  * 本模块是站点入口的唯一闸门，独立成文件，不改 app.js / auth.js / invite.js：
  *
- *   登录走「链接式」（免费计划改不了邮件模板，默认邮件发的是登录链接，
- *   不是 6 位验证码）：
- *     填邮箱＋邀请码 → 先调 check_invite_code 验码，无码/错码在发邮件前
+ *   登录走「验证码式」（2026-12-31 用户定版：发验证码、页面输码进站，
+ *   不再点邮件链接来回跳；邮件模板经自定义 SMTP 改成验证码样式）：
+ *     填邮箱＋邀请码 → 先调 check_invite_code 验码，无码/错码在发码前
  *     就拦下 → 验过把码暂存本机（tianji_reg_pending）→ signInWithOtp 发
- *     登录邮件 → 用户点邮件里的链接回站，Supabase 客户端自动拾取会话 →
- *     本模块随即用暂存的码调 claim_invite 完成认领（用户码记 invites、
- *     种子码扣名额，都写 user_access 准入）→ 摘锁进主流程。
- *   已注册过的老用户：邀请码留空，只填邮箱发链接，回来查到准入直接进。
+ *     6 位验证码 → 页面输码 verifyOtp，会话当场确立 → 随即用暂存的码调
+ *     claim_invite 完成认领（用户码记 invites、种子码扣名额，都写
+ *     user_access 准入）→ 摘锁进主流程。认领只在会话确立之后发生，
+ *     不再有链接式时代「会话未稳先认领被拒」的竞态。
+ *   已注册过的老用户：邀请码留空，只填邮箱发码，输码后查到准入直接进。
  *   已登录但没准入（比如在别的设备上登过）：停在邀请码步，填码直接认领。
  *
  *   状态机（body.gate-on = 已上锁；主流程 section 全部被 CSS 藏起）：
  *   - 后端起不来（config 空/客户端失败） → 「注册通道准备中」占位＋产品
  *     介绍，不白屏、不露主流程；
- *   - 未登录 → 注册/登录门（邮箱＋邀请码）；发过邮件未点 → 「邮件已发」页；
+ *   - 未登录 → 注册/登录门（邮箱＋邀请码）；发过码未输 → 验证码页
+ *     （刷新页面也回验证码页，暂存还在）；
  *   - 已登录未准入 → 邀请码步；已准入 → 摘锁，主流程全开（存盘/历史/
  *     打分/邀请走 auth.js 与 invite.js 的账号口径）；退出登录 → 重新上锁。
  *
@@ -41,7 +43,7 @@
       try { sb = window.supabase.createClient(cfg.url, cfg.anonKey); } catch (e) { sb = null; }
     }
     var PENDING_KEY = 'tianji_reg_pending';
-    var mode = 'checking'; // soon | auth | sent | invite | checking | open
+    var mode = 'checking'; // soon | auth | code | invite | checking | open
     var session = null;
     var claimBusy = false;
 
@@ -51,14 +53,14 @@
     function loadPending() {
       try {
         var p = JSON.parse(lsGet(PENDING_KEY) || 'null');
-        if (p && p.code && p.at && (Date.now() - p.at) < 60 * 60 * 1000) return p;
+        if (p && p.email && p.at && (Date.now() - p.at) < 60 * 60 * 1000) return p;
       } catch (e) { /* 坏数据当没有 */ }
       return null;
     }
     function capturedCode() { return (lsGet('tianji_invited_by') || '').trim().toUpperCase(); }
 
     function show(id) {
-      ['gate-soon', 'gate-auth', 'gate-sent', 'gate-invite', 'gate-checking'].forEach(function (x) {
+      ['gate-soon', 'gate-auth', 'gate-code', 'gate-invite', 'gate-checking'].forEach(function (x) {
         var el = $(x);
         if (el) el.hidden = (x !== id);
       });
@@ -88,10 +90,12 @@
       if (inp && pre && !inp.value) inp.value = pre;
       lock('auth', 'gate-auth');
     }
-    function toSent(email) {
+    function toCode(email) {
       var el = $('gate-sent-to');
       if (el && email) el.textContent = email;
-      lock('sent', 'gate-sent');
+      lock('code', 'gate-code');
+      var inp = $('gate-code-inp');
+      if (inp) { inp.value = ''; setTimeout(function () { inp.focus(); }, 50); }
     }
     function toInvite(note) {
       var pre = capturedCode();
@@ -120,7 +124,7 @@
         return r.data || 'bad';
       }).catch(function () { return 'missing'; });
     }
-    function afterClaim(res, kind) {
+    function afterClaim(res) {
       if (res === 'ok' || res === 'already') {
         lsDel(PENDING_KEY);
         checkAccess().then(function (ok) {
@@ -139,19 +143,17 @@
       }
       lsDel(PENDING_KEY);
       if (res === 'used_up') { toInvite('这个种子码的名额已经用完了，换一个码。'); return; }
-      // bad_code：种子码多半是认领函数还没补跑（seed_codes.sql 未执行）
-      toInvite(kind === 'seed'
-        ? '种子码的认领还没开通（后台补充脚本待执行），先找已注册的朋友要个邀请码。'
-        : '邀请码认领没成，核对一下再试。');
+      if (res === 'anon') { toInvite('登录状态还没稳住，稍等一下再点一次。'); return; }
+      toInvite('邀请码不对，或者已经用完/停用了。核对一下再试。');
     }
     function claimPending(p) {
-      if (claimBusy) return;
+      if (claimBusy || !session) return;
       claimBusy = true;
       lock('checking', 'gate-checking');
       sb.rpc('claim_invite', { p_code: p.code }).then(function (r) {
         claimBusy = false;
         if (r.error) { toInvite('认领时网络出了问题，填码再试一次。'); return; }
-        afterClaim(r.data, p.kind);
+        afterClaim(r.data);
       }).catch(function () {
         claimBusy = false;
         toInvite('认领时网络出了问题，填码再试一次。');
@@ -162,11 +164,11 @@
       if (!sb) { lock('soon', 'gate-soon'); return; }
       if (!s) {
         var p = loadPending();
-        if (p) toSent(p.email); else toAuth();
+        if (p) toCode(p.email); else toAuth();
         return;
       }
       var pend = loadPending();
-      if (pend) { claimPending(pend); return; }
+      if (pend && pend.code) { claimPending(pend); return; }
       lock('checking', 'gate-checking');
       checkAccess().then(function (ok) {
         if (ok) unlock(); else toInvite();
@@ -176,38 +178,35 @@
     /* ---------- 未配置/起不来：占位页 ---------- */
     if (!sb) { lock('soon', 'gate-soon'); wireGateApi(); return; }
 
-    /* ---------- 注册/登录：验码 → 发登录邮件 ---------- */
+    /* ---------- 注册/登录第一步：验邀请码 → 发验证码 ---------- */
+    function sendOtp(email, code, kind, btn) {
+      if (code) {
+        lsSet(PENDING_KEY, JSON.stringify({ email: email, code: code, kind: kind || '', at: Date.now() }));
+      } else {
+        lsSet(PENDING_KEY, JSON.stringify({ email: email, code: '', kind: '', at: Date.now() }));
+      }
+      msg('正在发验证码……');
+      sb.auth.signInWithOtp({
+        email: email,
+        options: { shouldCreateUser: true }
+      }).then(function (r) {
+        if (btn) btn.disabled = false;
+        if (r.error) { msg('验证码没发出去：' + r.error.message); return; }
+        msg('');
+        toCode(email);
+      });
+    }
     $('gate-send').addEventListener('click', function () {
       var email = $('gate-email').value.trim();
       var code = $('gate-reg-code').value.trim().toUpperCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg('先把邮箱填对。'); return; }
       var btn = $('gate-send'); btn.disabled = true;
-      function sendLink(kind) {
-        if (code) {
-          lsSet(PENDING_KEY, JSON.stringify({ email: email, code: code, kind: kind || '', at: Date.now() }));
-        } else {
-          lsDel(PENDING_KEY);
-        }
-        msg('正在发邮件……');
-        sb.auth.signInWithOtp({
-          email: email,
-          options: {
-            shouldCreateUser: true,
-            emailRedirectTo: location.origin + location.pathname
-          }
-        }).then(function (r) {
-          btn.disabled = false;
-          if (r.error) { msg('邮件没发出去：' + r.error.message); return; }
-          msg('');
-          toSent(email);
-        });
-      }
-      if (!code) { sendLink(''); return; } // 老用户只登录：不验码，回来查准入
+      if (!code) { sendOtp(email, '', '', btn); return; } // 老用户只登录：不验码，输码后查准入
       msg('正在验邀请码……');
       checkInvite(code).then(function (kind) {
         if (kind === 'bad') {
           btn.disabled = false;
-          msg('邀请码不对，或者已经用完/停用了。核对一下再试——没验过码，邮件不会发。');
+          msg('邀请码不对，或者已经用完/停用了。核对一下再试——没验过码，验证码不会发。');
           return;
         }
         if (kind === 'missing') {
@@ -215,10 +214,32 @@
           msg('邀请码校验还没开通（后台补充脚本待执行），暂时注册不了。');
           return;
         }
-        sendLink(kind);
+        sendOtp(email, code, kind, btn);
+      });
+    });
+
+    /* ---------- 第二步：输码进站 → 会话确立 → 认领/查准入 ---------- */
+    $('gate-verify').addEventListener('click', function () {
+      var p = loadPending();
+      if (!p) { toAuth(); msg('先填邮箱发验证码。'); return; }
+      var token = $('gate-code-inp').value.trim();
+      if (!/^\d{6}$/.test(token)) { msg('验证码是 6 位数字，去邮箱里看。'); return; }
+      var btn = $('gate-verify'); btn.disabled = true; msg('正在登录……');
+      sb.auth.verifyOtp({ email: p.email, token: token, type: 'email' }).then(function (r) {
+        btn.disabled = false;
+        if (r.error) { msg('没登上：' + r.error.message + '。核对验证码再试，过期了就重新发送。'); return; }
+        msg('');
+        // 会话已确立：onAuthStateChange 也会走同一条 applySession，
+        // claimBusy 挡重复认领，这里直接推进一次保证即时。
+        applySession(r.data.session || session);
       });
     });
     $('gate-resend').addEventListener('click', function () { msg(''); toAuth(); });
+    $('gate-resend-code').addEventListener('click', function () {
+      var p = loadPending();
+      if (!p) { toAuth(); return; }
+      sendOtp(p.email, p.code, p.kind, null);
+    });
 
     /* ---------- 已登录未准入：填码直接认领 ---------- */
     $('gate-redeem').addEventListener('click', function () {
