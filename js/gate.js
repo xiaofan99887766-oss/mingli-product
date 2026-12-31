@@ -37,10 +37,12 @@
     var $ = function (id) { return document.getElementById(id); };
     var sec = $('gate-sec');
     if (!sec) return;
-    var cfg = window.TIANJI_BACKEND || {};
-    var sb = null;
-    if (cfg.url && cfg.anonKey && window.supabase) {
-      try { sb = window.supabase.createClient(cfg.url, cfg.anonKey); } catch (e) { sb = null; }
+    var sb = window.tianjiSb ? window.tianjiSb() : null;
+    if (!sb) { // config.js 还是旧版缓存时兜底：按老办法自建（不整站瘫痪）
+      var cfg = window.TIANJI_BACKEND || {};
+      if (cfg.url && cfg.anonKey && window.supabase) {
+        try { sb = window.supabase.createClient(cfg.url, cfg.anonKey); } catch (e) { sb = null; }
+      }
     }
     var PENDING_KEY = 'tianji_reg_pending';
     var mode = 'checking'; // soon | auth | code | invite | checking | open
@@ -117,6 +119,18 @@
         .catch(function () { return false; });
       return Promise.all([byAccess, byInvite]).then(function (a) { return a[0] || a[1]; });
     }
+    // 认领刚写完/会话刚建立时，第一次查准入可能撞上会话传播的空窗，
+    // 查不到不等于没准入：刷新会话后重试几次再下结论（2026-12-31 事故根因之一）。
+    function checkAccessRetry(left) {
+      return checkAccess().then(function (ok) {
+        if (ok || left <= 0) return ok;
+        return sb.auth.getSession().then(function (r) {
+          if (r && r.data && r.data.session) session = r.data.session;
+        }).catch(function () { /* 刷新失败也继续重试 */ }).then(function () {
+          return new Promise(function (res) { setTimeout(res, 700); });
+        }).then(function () { return checkAccessRetry(left - 1); });
+      });
+    }
     // 验码：'user' / 'seed' / 'bad'；函数还没跑出来（补充脚本未执行）时回 'missing'
     function checkInvite(code) {
       return sb.rpc('check_invite_code', { p_code: code }).then(function (r) {
@@ -127,7 +141,8 @@
     function afterClaim(res) {
       if (res === 'ok' || res === 'already') {
         lsDel(PENDING_KEY);
-        checkAccess().then(function (ok) {
+        lock('checking', 'gate-checking');
+        checkAccessRetry(6).then(function (ok) {
           if (ok) { unlock(); return; }
           toInvite('码认领了，但准入还没落上，刷新一下再试。');
         });
@@ -135,7 +150,7 @@
       }
       if (res === 'self') {
         lsDel(PENDING_KEY);
-        checkAccess().then(function (ok) {
+        checkAccessRetry(3).then(function (ok) {
           if (ok) { unlock(); return; }
           toInvite('这是你自己的邀请码，不能给自己用。换一个别人给你的码。');
         });
@@ -170,7 +185,7 @@
       var pend = loadPending();
       if (pend && pend.code) { claimPending(pend); return; }
       lock('checking', 'gate-checking');
-      checkAccess().then(function (ok) {
+      checkAccessRetry(4).then(function (ok) {
         if (ok) unlock(); else toInvite();
       });
     }
