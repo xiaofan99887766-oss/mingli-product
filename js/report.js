@@ -82,7 +82,7 @@
     t.push('- 出生（构造输入，北京时间）：' + pan.input.clock_time);
     t.push('- 八字：' + pillars.year + ' ' + pillars.month + ' ' + pillars.day + ' ' + pillars.hour);
     t.push('- 日主：' + dm);
-    t.push('- 出厂一句话：日主' + dm + '，旺衰分档「' + band + '」（同党占比 ' + fmt1(ratio * 100) + '%），帮身与耗身的力量对比见出厂配置。');
+    t.push('- 出厂一句话：日主' + dm + '，旺衰分档「' + band + '」，帮身与耗身的力量对比见出厂配置。');
     if (pan.flags.length) {
       t.push('- 特别注明：本盘有存疑提示（' + pan.flags.map(function (f) { return f.type; }).join('、') + '），相关柱位请先核实再往下断，详见故障预警。');
     }
@@ -171,9 +171,6 @@
     t.push('出生年份 ' + birthYear + ' 年（' + yearGanzhi(birthYear) + '年）。');
     var stepsList = pan.dayun.steps;
     function stepEnd(i) { return (i + 1 < stepsList.length) ? stepsList[i + 1].start_year - 1 : stepsList[i].start_year + 9; }
-    stepsList.forEach(function (s, i) {
-      t.push('- ' + s.start_year + ' 年至 ' + stepEnd(i) + ' 年：' + s.pillar + ' 运（' + s.start_age + ' 岁起）。起运年 ' + s.start_year + ' 年为' + yearGanzhi(s.start_year) + '年。');
-    });
     t.push('每步大运的财运标记：');
     var marksByPillar = {};
     ds.dayun_marks.forEach(function (mk) { marksByPillar[mk.pillar] = mk; });
@@ -395,8 +392,8 @@
     var tech = ['- 这一篇是总览：先把这个人看个全貌，细账不在这儿，在各分册里分开摆。',
                 '- 八字：' + quad + '，日主' + dm + '，旺衰定档「' + ws.band + '」。'];
     var plain = [], basis = [], used = {};
-    // 一、先看人
-    var pk1 = [pickBest(ds.rizhu, used), pickBest(ds.xingge, used)];
+    // 一、先看人（2026-12-31 去复述定版：总览只留定性结论，模块原句不在这儿复述，细账在分册）
+    var pk1 = [pickBest(ds.rizhu, used)];
     var seg = [];
     pk1.forEach(function (pk) { if (pk) seg.push(pk.text); });
     seg.push('旺衰定档「' + ws.band + '」：帮身的占 ' + fmt1(ws.same_party_ratio * 100) + '%，耗身的占 ' +
@@ -421,8 +418,6 @@
       '量级定档「' + (wsm.tier || '工薪级') + '」，三得道占 ' + wsm.dedao.length + ' 条。');
     b2.push('财的总结看三样：三情况定在' + (wsm['case'] || '未命中') + '、量级定档' +
       (wsm.tier || '工薪级') + '、得道占 ' + wsm.dedao.length + ' 条');
-    var wpk = pickBest(ds.wealth, used, ['发财', '破财']);
-    if (wpk) { seg2.push(wpk.text); b2.push(wpk.basis.split('；')[0]); }
     plain.push(seg2.join(''));
     basis.push(b2.join('；'));
     // 三、感情
@@ -431,8 +426,6 @@
       ms.taohua ? '桃花占上了：异性缘不缺，缺的是定下来。' : '桃花不泛滥：缘分的口子不多，来一个是一个。'];
     var b3 = ['婚姻的总结看婚姻宫和配偶星两头：五种情况定在' + ms.case5 + '、早晚定' + ms.zaowan,
       '桃花看两个配偶星透干的情形，你盘里' + (ms.taohua ? '正副两星两透' : '没有两透')];
-    var mpk = pickBest(ds.marriage, used);
-    if (mpk) { seg3.push(mpk.text); b3.push(mpk.basis.split('；')[0]); }
     for (var mi = 0; mi < ds.marriage.plain.length; mi++) {
       var mt = ds.marriage.plain[mi];
       if (used[mt]) continue;
@@ -442,19 +435,16 @@
         break;
       }
     }
-    var tpk = pickBest(dom.taohua, used);
-    if (tpk) { seg3.push(tpk.text); b3.push(tpk.basis.split('；')[0]); }
     plain.push(seg3.join(''));
     basis.push(b3.join('；'));
     // 四、家与身体
-    var pk4 = [pickBest(s2.children, used), pickBest(dom.liuqin, used) || pickBest(ds.family, used),
-               pickBest(s2.health, used)];
+    var pk4 = [pickBest(s2.children, used), pickBest(s2.health, used)];
     var seg4 = [];
     pk4.forEach(function (pk) { if (pk) seg4.push(pk.text); });
     if (seg4.length) {
       seg4.push(HEALTH_DISCLAIMER);
       plain.push(seg4.join(''));
-      basis.push('因为这一段拣的是子女、六亲、身体三块里最重的一条：' + basisHeads(pk4) + '，所以总览只钉这几句');
+      basis.push('因为这一段拣的是子女、身体两块里最重的一条：' + basisHeads(pk4) + '，所以总览只钉这几句');
     }
     // 五、神煞点睛：只有带动静的单点，其余点名都不写
     var notable = (s2.shensha.stars || []).filter(function (s) { return s.notable; });
@@ -495,25 +485,23 @@
     ];
     var plain = [], basis = [];
     var quad = pillars.year + ' ' + pillars.month + ' ' + pillars.day + ' ' + pillars.hour;
+    // 开篇总断（2026-12-31 去复述定版）：只留一句总断＋一句指向，
+    // 结论的完整版只在对应类目章里出现一次，不在开篇先复述一遍。
     if (bookId === 'love') {
       var ms = ds.marriage.summary;
       plain.push('这一册只看感情，先把结论钉在最前面：' + ms.case5 + '，缘分定' + ms.zaowan + '。');
       basis.push('因为感情的总结就看婚姻宫和配偶星两头：你的五种情况定在' + ms.case5 + '、早晚定' + ms.zaowan + '，这两条在感情章里都有盘面摆着，所以开篇先钉这个');
-      plain.push(ms.taohua ? '桃花占上了：异性缘不缺，缺的是定下来。' : '桃花不泛滥：缘分的口子不多，来一个是一个。');
-      basis.push('因为桃花看两个配偶星透干的情形，你盘里' + (ms.taohua ? '正副两星两透' : '没有两透') + '，所以桃花这一条照这个下');
-      plain.push('细账在感情章里一条一条摆。家这一块看家庭章，年份看关键年份，运程看路线图。');
-      basis.push('因为这一册就是按' + quad + '这个盘的感情章、家庭章、关键年份和大运路线图排的，所以细账照这个顺序往下看');
+      plain.push('细账在感情章里一条一条摆。桃花看桃花章，家这一块看家庭章，年份看关键年份，运程看路线图。');
+      basis.push('因为这一册就是按' + quad + '这个盘的感情章、桃花章、家庭章、关键年份和大运路线图排的，所以细账照这个顺序往下看');
     } else if (bookId === 'career') {
-      plain.push('这一册只看干活的路，先把结论钉在最前面：你是「' + ds.rizhu['称号'] + '」的底子，' + ds.rizhu['核心'] + '。');
-      basis.push('因为日主' + dm + '的定性就是「' + ds.rizhu['称号'] + '」，核心是' + ds.rizhu['核心'] + '，所以事业册开篇先钉这个底子');
       if (ds.career.hits.length) {
-        plain.push('路子钉死 ' + ds.career.hits.length + ' 条：' + ds.career.hits.map(function (h) { return h[0]; }).join('；') + '。细账在事业章里摆。');
-        basis.push('因为事业的路子是速断逐条对出来的，命中的是' + ds.career.hits.map(function (h) { return h[0]; }).join('、') + '，所以开篇照这个单子钉');
+        plain.push('这一册只看干活的路，先把结论钉在最前面：你是「' + ds.rizhu['称号'] + '」的底子，路子钉死 ' + ds.career.hits.length + ' 条。');
+        basis.push('因为日主' + dm + '的定性就是「' + ds.rizhu['称号'] + '」，事业的路子又是速断逐条对出来的、命中 ' + ds.career.hits.length + ' 条，所以事业册开篇先钉这个总账');
       } else {
-        plain.push('课上速断逐条对过，一条没对上——方向不硬编，细账在事业章里摆。');
-        basis.push('因为速断逐条对过一条没命中，事业方向没有盘面可依，所以开篇照「不硬编」下');
+        plain.push('这一册只看干活的路，先把结论钉在最前面：你是「' + ds.rizhu['称号'] + '」的底子，课上速断逐条对过，一条没对上——方向不硬编。');
+        basis.push('因为日主' + dm + '的定性就是「' + ds.rizhu['称号'] + '」，速断又逐条对过一条没命中、事业方向没有盘面可依，所以开篇照「不硬编」下');
       }
-      plain.push('底盘看配置，运程看路线图，年份看关键年份。');
+      plain.push('细账在事业章里一条一条摆。底盘看配置，运程看路线图，年份看关键年份。');
       basis.push('因为这一册就是按' + quad + '这个盘的出厂配置、事业章、大运路线图和关键年份排的，所以细账照这个顺序往下看');
     } else if (bookId === 'wealth') {
       var wsm = ds.wealth.summary;
@@ -522,26 +510,13 @@
         (wsm.tier ? '量级定档「' + wsm.tier + '」。' : '量级定档「工薪级」。') +
         '三得道占 ' + wsm.dedao.length + ' 条。');
       basis.push('因为财的总结看三样：三情况定在' + (wsm['case'] || '未命中') + '、量级定档' + (wsm.tier || '工薪级') + '、得道占 ' + wsm.dedao.length + ' 条，这三样在财务章里都有盘面摆着，所以开篇先钉这个');
-      plain.push(wsm.cai_is_ji
-        ? '财官是忌神：钱来得费劲、留不住，定档已经降一档看。这一册的基调就一个字——守。'
-        : '财官是喜神：档就是实数。这一册的基调就一个字——担。');
-      basis.push('因为财官在你盘里归' + (wsm.cai_is_ji ? '忌' : '喜') + '神，基调由喜忌定，所以这一册的基调照这个下');
-      var wdeep = wsm.deep || null;
-      if (wdeep) {
-        plain.push('深读一句钉在前面：格局定在「' + wdeep.geju.txt + '」，财库定在「' + wdeep.ku.txt + '」，生财链定在「' + wdeep.chain.txt + '」。深解析的细账在财务章里一条一条摆。');
-        basis.push('因为深读的格局、财库、生财链三样都是从' + quad + '这个盘里逐项对出来的：格局' + wdeep.geju.txt + '、财库' + wdeep.ku.txt + '、生财链' + wdeep.chain.txt + '，财星的落点、库的冲合、链的源头果子在财务章里逐条有盘面依据，所以开篇先钉这个');
-      }
       plain.push('细账在财务章里一条一条摆。补给看能量章，运程看路线图。');
       basis.push('因为这一册就是按' + quad + '这个盘的财务章、能量章和大运路线图排的，所以细账照这个顺序往下看');
     } else { // annual
       var cur = currentStep(pan);
-      var hiN = ds.dayun_marks.filter(function (mk) { return mk.tags.indexOf('财运高点') >= 0; }).length;
-      var pressN = ds.dayun_marks.filter(function (mk) { return mk.tags.indexOf('财来压身') >= 0; }).length;
       plain.push('这一册只看时间和运，先把结论钉在最前面：现在走的是' + cur.step.pillar + '运（' + cur.step.start_year + ' 年至 ' + cur.end + ' 年）。');
       basis.push('因为现在的年份落在' + cur.step.pillar + '运的区间里（' + cur.step.start_year + ' 年至 ' + cur.end + ' 年），所以流年册开篇先钉这一步运');
-      plain.push('十步大运逐个标过：财运高点 ' + hiN + ' 步，要守的运 ' + pressN + ' 步。哪步发力、哪步收手，路线图里一步一步摆清。');
-      basis.push('因为大运的财运标记是逐运对出来的：带财运高点的有 ' + hiN + ' 步、带财来压身的有 ' + pressN + ' 步，所以开篇照这个数钉');
-      plain.push('换运的年份是关口，关键年份一章把年份和干支钉死。');
+      plain.push('哪步发力、哪步收手，路线图里一步一步摆清；换运的年份是关口，关键年份一章把年份和干支钉死。');
       basis.push('因为大运一步十年、换运年就是关口，' + quad + '这个盘的换运年份都在关键年份一章里摆着，所以这一条照大运的步子下');
     }
     return { title: '开篇总断', tech: tech, plain: plain, basis: basis };
@@ -596,6 +571,153 @@
     var text = generateBook(pan, codename, bookId, opts);
     var gm = generateWithMeta(pan, codename, opts);
     return { text: text, meta: gm.meta };
+  }
+
+  // ---------------- 类目核心图数据（2026-12-31 用户定版） ----------------
+  // 每个类目先把核心结论整理成一张图，图下才是官话/大白话文字。
+  // 这里只读各模块现成的 summary/定档结果组装展示数据，不新增、不改动任何断事口径；
+  // 画图在 app.js 的 canvas 呈现层。键为章节名，无核心图的章节不出现在结果里。
+  var ZHI_WX = ['水', '土', '木', '木', '土', '火', '火', '土', '金', '金', '土', '水'];
+  var COL_CN = { year: '年柱', month: '月柱', day: '日柱', hour: '时柱' };
+  function quadOf(pan) {
+    var q = [];
+    ['year', 'month', 'day', 'hour'].forEach(function (c) {
+      var pz = pan.pillars[c];
+      q.push({ ch: pz.charAt(0), wx: E.GAN_WUXING[E.GAN.indexOf(pz.charAt(0))] });
+      q.push({ ch: pz.charAt(1), wx: ZHI_WX[E.ZHI.indexOf(pz.charAt(1))] });
+    });
+    return q;
+  }
+  function coreCards(pan) {
+    var pillars = pan.pillars, dm = pan.day_master;
+    var steps = R.runSteps(pillars);
+    var ws = steps[0].result, intent = steps[1].result;
+    var ds = R.runDuanshi(pan);
+    var s2 = S2.runSections2(pan);
+    var dom = R.runDomains(pan, ds, s2);
+    var fv = R.favorDuanshi(pillars);
+    var quad = quadOf(pan);
+    function card(module, seal, headline, rows) {
+      return { module: module, seal: seal, headline: headline, rows: rows, quads: [{ label: '', chars: quad }] };
+    }
+    var out = {};
+    out['出厂配置'] = card('出厂配置', '配', '旺衰定档 · ' + ws.band, [
+      ['同党占比', fmt1(ws.same_party_ratio * 100) + '%'],
+      ['帮身 / 耗身', fmt1(ws.totals['同党']) + ' 分 / ' + fmt1(ws.totals['异党']) + ' 分'],
+      ['日主', dm + ' · ' + E.GAN_WUXING[E.GAN.indexOf(dm)] + '日主'],
+      ['意向', intent.intent + ' · 合 ' + intent.he_partner + '（' + intent.partner_shishen + '）']
+    ]);
+    var notable = (s2.shensha.stars || []).filter(function (s) { return s.notable; });
+    if (notable.length) {
+      out['神煞'] = card('神煞', '煞',
+        notable.slice(0, 3).map(function (s) { return s.name; }).join(' · '),
+        notable.slice(0, 4).map(function (s) {
+          return [s.name, COL_CN[s.col] + (s.tags.length ? ' · ' + s.tags.join('、') : '')];
+        }));
+    } else {
+      out['神煞'] = card('神煞', '煞', '神煞无单点', [
+        ['命中', (s2.shensha.hits || []).length + ' 项'],
+        ['带动静的', '无 · 不靠神煞加分']
+      ]);
+    }
+    var xiNames = TEN_GODS.filter(function (g) { return fv.xi[g]; }).join('、');
+    var jiNames = TEN_GODS.filter(function (g) { return fv.ji[g]; }).join('、');
+    out['能量补给说明'] = card('能量补给', '补', '喜用 · ' + xiNames, [
+      ['忌神', jiNames],
+      ['旺衰', ws.band],
+      ['打法', fv.strong ? '泄、克、耗为主' : '补印、帮身为主']
+    ]);
+    var extremes = s2.health.extremes || [];
+    var hRows = extremes.map(function (e) {
+      return [e[0] + '行', e[1] + ' · 占比 ' + fmt1((s2.health.shares[e[0]] || 0) * 100) + '%'];
+    });
+    if (!hRows.length) hRows = [['五行占比', '无极端位 · 账见正文']];
+    hRows.push(['提醒', '命理对应说法，不是医学诊断']);
+    out['身体保养手册'] = card('身体保养', '健',
+      extremes.length ? extremes.map(function (e) { return e[0] + '行' + e[1]; }).join(' · ') : '五行无极端位',
+      hRows);
+    var hits = ds.career.hits || [];
+    out['学业事业使用说明'] = card('学业事业', '业',
+      hits.length ? '路子钉死 ' + hits.length + ' 条' : '「' + ds.rizhu['称号'] + '」的底子',
+      hits.length ? hits.slice(0, 3).map(function (h, i) { return ['路子 ' + (i + 1), h[0]]; })
+                  : [['底子', '「' + ds.rizhu['称号'] + '」'], ['方向', '速断未命中 · 不硬编']]);
+    var wsm = ds.wealth.summary;
+    var wRows = [
+      ['三情况', wsm['case'] || '未命中典型'],
+      ['三得道', wsm.dedao.length + ' 条' + (wsm.dedao.length ? '：' + wsm.dedao.join('、') : '')],
+      ['财官喜忌', wsm.cai_is_ji ? '忌神 · 先守后攻' : '喜神 · 担得起']
+    ];
+    if (wsm.deep) { wRows.push(['格局', wsm.deep.geju.txt]); wRows.push(['财库', wsm.deep.ku.txt]); }
+    else wRows.push(['财星形态', wsm.form]);
+    out['财务使用守则'] = card('财富', '财', '财富定档 · ' + (wsm.tier || '工薪级'), wRows);
+    var ms = ds.marriage.summary;
+    var mRows = [
+      ['缘分定', ms.zaowan + '婚'],
+      ['段数', ms.segments],
+      ['桃花', ms.taohua ? '占上了 · 两透' : '不泛滥']
+    ];
+    if (ms.taboos && ms.taboos.length) mRows.push(['忌讳属相', ms.taboos.join('、')]);
+    out['感情使用说明'] = card('感情', '情', ms.case5, mRows);
+    var ts = dom.taohua.summary;
+    out['桃花说明'] = card('桃花', '桃', '桃花 · ' + ts.level, [
+      ['咸池', ts.xianchi],
+      ['烂桃花', ts.lan.length ? ts.lan.join('；') : '无'],
+      ['劫', ts.jie.length ? ts.jie.join('；') : '无'],
+      ['煞', ts.sha.length ? ts.sha.join('；') : '无']
+    ]);
+    out['子女说明'] = card('子女', '子', '子女星 · ' + s2.children.star_total + ' 处', [
+      ['子女星', pan.input.gender === 'M' ? '正官 · 偏官' : '食神 · 伤官'],
+      ['透干', s2.children.toutai ? s2.children.toutai + ' 透出' : '不透干 · 力在暗处']
+    ]);
+    out['家庭关系说明'] = card('家庭关系', '家',
+      '父星 ' + (s2.parents.father || '不现') + ' · 母星 ' + (s2.parents.mother || '不现'), [
+        ['父星', s2.parents.father || '不现'],
+        ['母星', s2.parents.mother || '不现'],
+        ['这一章看', '父母 · 兄弟 · 家宅聚离']
+      ]);
+    var lqRules = (dom.liuqin.meta || []).map(function (m) { return m.rule; });
+    out['六亲说明'] = card('六亲', '亲', '六亲逐亲定位', [
+      ['逐亲', '父 · 母 · 兄弟姐妹 · 配偶 · 子女'],
+      ['克应', lqRules.some(function (r) { return r.indexOf('克应引动年·不成立') >= 0; }) ? '不成立' : '有成立项 · 见正文'],
+      ['引动年', '逐年扫过 · 点名在正文']
+    ]);
+    var cur = currentStep(pan);
+    var hiN = ds.dayun_marks.filter(function (mk) { return mk.tags.indexOf('财运高点') >= 0; }).length;
+    var pressN = ds.dayun_marks.filter(function (mk) { return mk.tags.indexOf('财来压身') >= 0; }).length;
+    out['人生阶段路线图'] = card('大运路线', '运', '当前 · ' + cur.step.pillar + '运', [
+      ['这步运', cur.step.start_year + ' 年至 ' + cur.end + ' 年'],
+      ['起运', pan.dayun.info.qiyun_age_years + ' 岁起运'],
+      ['财运高点', hiN + ' 步'],
+      ['要守的运', pressN + ' 步']
+    ]);
+    var nowY = new Date().getFullYear();
+    var fut = pan.dayun.steps.filter(function (s) { return s.start_year >= nowY; }).slice(0, 3);
+    if (!fut.length) fut = pan.dayun.steps.slice(-3);
+    out['关键年份提醒'] = card('关键年份', '年', '下个关口 · ' + fut[0].start_year + ' 年',
+      fut.map(function (s) { return [s.start_year + ' 年', '进 ' + s.pillar + ' 运（' + yearGanzhi(s.start_year) + '年）']; }));
+    out['故障预警'] = card('故障预警', '警',
+      pan.flags.length ? '存疑 ' + pan.flags.length + ' 项 · 先核时' : '排盘无存疑', [
+        ['空亡 · 日旬', (pan.kongwang.by_day_pillar || []).join('、') || '无'],
+        ['空亡 · 年旬', (pan.kongwang.by_year_pillar || []).join('、') || '无'],
+        ['七杀', ds.qisha.controlled ? '有制' : '无制 · 见正文']
+      ]);
+    return out;
+  }
+  function coreCardHepan(panA, codeA, panB, codeB) {
+    var a2 = Object.assign({}, panA, { _codename: codeA });
+    var b2 = Object.assign({}, panB, { _codename: codeB });
+    var hp = R.runHepan(a2, b2);
+    var out = {};
+    out['合盘总断'] = {
+      module: '合盘总断', seal: '合',
+      headline: hp.verdict.band + ' · ' + hp.verdict.score + ' 分',
+      rows: [
+        ['甲方', codeA + ' · ' + panA.day_master + '日主'],
+        ['乙方', codeB + ' · ' + panB.day_master + '日主']
+      ],
+      quads: [{ label: '甲', chars: quadOf(panA) }, { label: '乙', chars: quadOf(panB) }]
+    };
+    return out;
   }
 
   // ---------------- 合盘报告 ----------------
@@ -1165,6 +1287,7 @@
     generate: generate, generateWithMeta: generateWithMeta,
     generateBook: generateBook, generateBookWithMeta: generateBookWithMeta,
     generateHepan: generateHepan, generateHepanWithMeta: generateHepanWithMeta,
+    coreCards: coreCards, coreCardHepan: coreCardHepan,
     validateReport: validateReport, validateBook: validateBook, validateHepan: validateHepan,
     validateWenda: validateWenda, validateCrossChart: validateCrossChart,
     yearGanzhi: yearGanzhi

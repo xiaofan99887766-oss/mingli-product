@@ -1706,6 +1706,208 @@
     return html;
   }
 
+  // ---------- 类目核心图＋官话/大白话分层（2026-12-31 用户定版） ----------
+  // 每章顺序：核心图（canvas 画成图片）→ 官话（原文层）→ 大白话（断语＋依据层）。
+  // 图数据只读 report.js 的 coreCards（模块现成定档结果），这里只负责画与排版。
+  var WX_COLOR = { '木': '#3eb06f', '火': '#e2483d', '土': '#c9852f', '金': '#e6c34d', '水': '#4390dc' };
+  var coreImgJobs = [];
+
+  function wrapLines(ctx, text, maxW) {
+    var lines = [], cur = '';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (cur && ctx.measureText(cur + ch).width > maxW) { lines.push(cur); cur = ch; }
+      else cur += ch;
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [''];
+  }
+  function fitLines(ctx, text, base, min, weight, family, maxW, maxLines) {
+    var size = base, lines = [];
+    while (size > min) {
+      ctx.font = weight + ' ' + size + 'px ' + family;
+      lines = wrapLines(ctx, text, maxW);
+      if (lines.length <= maxLines) break;
+      size -= 2;
+    }
+    ctx.font = weight + ' ' + size + 'px ' + family;
+    return { size: size, lines: wrapLines(ctx, text, maxW) };
+  }
+
+  function drawCoreCanvas(data, codeLabel) {
+    var W = 1080, MX = 64, CW = W - MX * 2;
+    var scratch = document.createElement('canvas').getContext('2d');
+    var SANS = '"Noto Sans CJK SC", "PingFang SC", sans-serif';
+    var SERIF = 'MaShanZheng, "Kaiti SC", "STKaiti", KaiTi, serif';
+    // ---- 量尺寸 ----
+    var head = fitLines(scratch, data.headline, 56, 36, '600', SANS, CW, 2);
+    var rows = data.rows.map(function (r) {
+      var v = fitLines(scratch, String(r[1]), 34, 28, '400', SANS, CW - 190, 2);
+      return { k: r[0], lines: v.lines, size: v.size };
+    });
+    var y = 48;                       // 顶栏（品牌＋印）
+    y += 118;                         // 顶栏块
+    y += 88;                          // 类目名块
+    var headH = head.lines.length * Math.round(head.size * 1.32);
+    y += headH + 24;                  // 结论大字
+    y += 34;                          // 朱砂线
+    rows.forEach(function (r) { y += r.lines.length * 48 + 30; });
+    y += 8;
+    var quads = data.quads || [];
+    y += quads.length * 118;          // 四柱条
+    y += 62;                          // 页脚
+    var H = y + 10;
+    // ---- 正式画 ----
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    var grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#FCF8EE'); grad.addColorStop(0.55, '#F9F3E4'); grad.addColorStop(1, '#F6EFDD');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#E2D5B8'; ctx.lineWidth = 2;
+    ctx.strokeRect(14, 14, W - 28, H - 28);
+    var cy = 48;
+    // 顶栏：品牌名（左）＋朱砂印（右，印文＝类目单字）
+    ctx.fillStyle = '#2E3B33';
+    ctx.font = '46px ' + SERIF; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    var brand = (($('site-name') && $('site-name').getAttribute('data-name')) || '天机');
+    ctx.fillText(brand.split('').join(' '), MX, cy + 42);
+    var sealTxt = data.seal || '衡';
+    ctx.fillStyle = '#B03A30';
+    var sx = W - MX - 62, sy = cy - 2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(sx, sy, 62, 62, 10); else ctx.rect(sx, sy, 62, 62);
+    ctx.fill();
+    ctx.fillStyle = '#FBF6E9'; ctx.font = '38px ' + SERIF; ctx.textAlign = 'center';
+    ctx.fillText(sealTxt, sx + 31, sy + 45);
+    ctx.textAlign = 'left';
+    cy += 118;
+    // 类目名
+    ctx.fillStyle = '#2E3B33'; ctx.font = '64px ' + SERIF; ctx.textAlign = 'center';
+    ctx.fillText(data.module.split('').join(' '), W / 2, cy + 58);
+    ctx.textAlign = 'left';
+    cy += 88;
+    // 结论大字
+    ctx.fillStyle = '#2E3B33';
+    ctx.font = '600 ' + head.size + 'px ' + SANS; ctx.textAlign = 'center';
+    head.lines.forEach(function (ln, i) { ctx.fillText(ln, W / 2, cy + head.size + i * Math.round(head.size * 1.32)); });
+    ctx.textAlign = 'left';
+    cy += headH + 24;
+    // 朱砂线
+    ctx.fillStyle = '#B03A30';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(W / 2 - 60, cy, 120, 5, 3); else ctx.fillRect(W / 2 - 60, cy, 120, 5);
+    ctx.fill();
+    cy += 34;
+    // 条目行
+    rows.forEach(function (r, ri) {
+      ctx.fillStyle = '#9A8757'; ctx.font = '30px ' + SANS;
+      ctx.fillText(r.k, MX, cy + 36);
+      ctx.fillStyle = '#3D3A31'; ctx.font = r.size + 'px ' + SANS;
+      r.lines.forEach(function (ln, i) { ctx.fillText(ln, MX + 190, cy + 36 + i * 48); });
+      cy += r.lines.length * 48 + 30;
+      if (ri < rows.length - 1) {
+        ctx.strokeStyle = '#DCCFA9'; ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(MX, cy - 16); ctx.lineTo(W - MX, cy - 16); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    });
+    cy += 8;
+    // 四柱条：干支按五行上色
+    var CAPS = ['年柱', '月柱', '日柱', '时柱'];
+    quads.forEach(function (q) {
+      var cellW = 76, totalW = cellW * 8, x0 = (W - totalW) / 2;
+      if (q.label) {
+        ctx.fillStyle = '#B03A30'; ctx.font = '28px ' + SANS; ctx.textAlign = 'center';
+        ctx.fillText(q.label, x0 - 44, cy + 78);
+        ctx.textAlign = 'left';
+      }
+      ctx.font = '20px ' + SANS; ctx.fillStyle = '#8B8574'; ctx.textAlign = 'center';
+      for (var p = 0; p < 4; p++) ctx.fillText(CAPS[p], x0 + cellW * (p * 2 + 1), cy + 24);
+      ctx.font = '700 48px ' + SANS;
+      q.chars.forEach(function (c, i) {
+        ctx.fillStyle = WX_COLOR[c.wx] || '#2E3B33';
+        ctx.fillText(c.ch, x0 + cellW * i + cellW / 2, cy + 82);
+      });
+      ctx.textAlign = 'left';
+      cy += 118;
+    });
+    // 页脚
+    ctx.strokeStyle = '#DCCFA9'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(MX, cy + 6); ctx.lineTo(W - MX, cy + 6); ctx.stroke();
+    ctx.fillStyle = '#9A8757'; ctx.font = '24px ' + SANS;
+    ctx.fillText(brand + ' · 一人一盘，讲透一生', MX, cy + 44);
+    if (codeLabel) {
+      ctx.textAlign = 'right';
+      ctx.fillText(codeLabel, W - MX, cy + 44);
+      ctx.textAlign = 'left';
+    }
+    return cv;
+  }
+
+  function makeCoreImg(data, codeLabel) {
+    var img = document.createElement('img');
+    img.className = 'core-img';
+    img.alt = data.module + '核心图：' + data.headline;
+    img.src = drawCoreCanvas(data, codeLabel).toDataURL('image/png');
+    coreImgJobs.push({ img: img, data: data, code: codeLabel });
+    return img;
+  }
+
+  function decorateReport() {
+    var rep = $('report');
+    if (!rep) return;
+    coreImgJobs = [];
+    var cards = null;
+    try {
+      if (currentBook === 'hepan') {
+        if (currentHepan) cards = REP.coreCardHepan(currentHepan.panA, currentHepan.codeA, currentHepan.panB, currentHepan.codeB);
+      } else if (currentPan) cards = REP.coreCards(currentPan);
+    } catch (e) { cards = null; }
+    var codeLabel = currentBook === 'hepan'
+      ? (currentHepan ? currentHepan.codeA + ' × ' + currentHepan.codeB : '')
+      : (currentCodename ? '代号 · ' + currentCodename : '');
+    rep.querySelectorAll('h3').forEach(function (h3) {
+      var sibs = [], n = h3.nextSibling;
+      while (n && !(n.nodeType === 1 && n.tagName === 'H3')) { var nx = n.nextSibling; sibs.push(n); n = nx; }
+      var markIdx = -1;
+      sibs.forEach(function (s, i) {
+        if (s.nodeType === 1 && s.tagName === 'P' && s.textContent.trim() === REP.PLAIN_MARK) markIdx = i;
+      });
+      var title = h3.textContent.trim();
+      var anchor = h3;
+      if (cards && cards[title]) {
+        var img = makeCoreImg(cards[title], codeLabel);
+        h3.parentNode.insertBefore(img, h3.nextSibling);
+        anchor = img;
+      }
+      if (markIdx >= 0) {
+        var tech = document.createElement('div'); tech.className = 'layer layer-tech';
+        var ttag = document.createElement('p'); ttag.className = 'layer-tag'; ttag.textContent = '官话';
+        tech.appendChild(ttag);
+        var plain = document.createElement('div'); plain.className = 'layer layer-plain';
+        var ptag = document.createElement('p'); ptag.className = 'layer-tag'; ptag.textContent = '大白话';
+        plain.appendChild(ptag);
+        anchor.parentNode.insertBefore(tech, anchor.nextSibling);
+        sibs.slice(0, markIdx).forEach(function (s) { tech.appendChild(s); });
+        tech.parentNode.insertBefore(plain, tech.nextSibling);
+        sibs.slice(markIdx + 1).forEach(function (s) { plain.appendChild(s); });
+        var mark = sibs[markIdx];
+        if (mark.parentNode) mark.parentNode.removeChild(mark);
+      }
+    });
+    // 书法字体晚到时重画一遍核心图（字体没就位先用衬线兜底，不阻塞正文）
+    if (document.fonts && document.fonts.ready) {
+      var jobs = coreImgJobs;
+      document.fonts.ready.then(function () {
+        jobs.forEach(function (j) {
+          if (j.img.isConnected) j.img.src = drawCoreCanvas(j.data, j.code).toDataURL('image/png');
+        });
+      });
+    }
+  }
+
   function renderBook(bookId) {
     currentBook = bookId;
     document.querySelectorAll('.book-tab').forEach(function (t) {
@@ -1726,6 +1928,7 @@
           ? '本册（' + esc(book.title) + '）已过自动校验：双盘数据完整、每章断语非空、无禁忌表述、无 hedging 词。'
           : '校验未过：' + hv.violations.map(esc).join('；');
         $('report').innerHTML = mdToHtml(currentHepan.md);
+        decorateReport();
         $('btn-print').disabled = false;
         $('btn-md').disabled = false;
       } else {
@@ -1749,6 +1952,7 @@
       ? '本册（' + esc(book.title) + '）已过自动校验：年份与大运逐字对应、流年干支复算无误、无禁忌表述、健康声明齐全。'
       : '校验未过：' + v.violations.map(esc).join('；');
     $('report').innerHTML = mdToHtml(md);
+    decorateReport();
   }
 
   function renderReport(pan, codename) {
