@@ -1155,19 +1155,46 @@ function moduleWealth(pillars, dayunSteps, gender) {
   basis = basis.concat(deepR.basis); meta = meta.concat(deepR.meta);
   if (tierDefer) {
     var d7 = tierDefer;
-    // 忌神处理（2026-12-31 新口径）：四样齐坏（忌神＋身弱＋四环最底＋财官合分<8）才判负债，否则只降一档
-    var jiDebt = !!(d7.caiIsJi && !fv.strong && d7.finalLv === 0 && d7.starScore < 8);
+    var shiScore = scores['食神'] + scores['伤官'];
+    var caiScore = scores['正财'] + scores['偏财'];
+    // 成格通道（2026-12-31 晚实证补漏，与 PY module_wealth 逐字同口径）：定档层原先
+    // 完全不认格局——深解析自判「食伤生财格·成、破格因素无、生财链通、根位上限
+    // 亿级、得道 2 条」的盘，仍被担财环封顶＋财为忌 −1 压到工薪级；做功保底通道
+    // 也接不住它：卡在「食伤合分 ≥8 且 ≥财星合分」——财星坐月令＋坐下双高位带
+    // 倍率时，食伤双透的平面分反被财星分量反超（实测食伤 7.0 分对财星 11.25 分）。
+    // 按《十神做功与宾主》口径：生财类格局成格（state=成即破格因素为空）＋生财链
+    // 通＝有效做功已经成立，不再回头用静态担财口径压量级。两处联动：①忌神 −1
+    // 与负债判定对成格生财盘不触发——忌神口径是给静态担财盘的，成格盘里财是做功
+    // 的果子，护财段自有官压比劫、官印护身的制衡；其他情形照旧，不动忌神总口径。
+    // ②成格保底：定档下限按根位上限走——根位上限亿级且得道 ≥2 条保底千万级
+    // （LV2），根位上限亿级得道不足保底百万级（LV1），根位上限千万级保底百万级
+    // （LV1）；与四环、做功保底三路取高。食伤成势在成格情形下放宽为「透干 ≥2
+    // 处，或合分 ≥8」，不许再被财星的月令/坐下倍率反超卡死。
+    var gejuS = deepR.summary.geju;
+    var chainS = deepR.summary.chain;
+    var shiTou = counts['食神'].stem + counts['伤官'].stem;
+    var geAlive = gejuS.name.indexOf('生财') >= 0 && gejuS.state === '成' && chainS.state === '通';
+    var geFloor = 0;
+    if (geAlive && (shiTou >= 2 || shiScore >= 8)) {
+      if (d7.baseLv >= 3) geFloor = d7.dedaoN >= 2 ? 2 : 1;
+      else if (d7.baseLv === 2) geFloor = 1;
+    }
+    // 忌神处理（2026-12-31 新口径）：四样齐坏（忌神＋身弱＋四环最底＋财官合分<8）才判负债，否则只降一档；成格生财盘不走忌神口径（见上成格通道）
+    var jiDebt = !!(d7.caiIsJi && !fv.strong && d7.finalLv === 0 && d7.starScore < 8 && !geAlive);
     if (d7.caiIsJi && !jiDebt) {
-      if (d7.finalLv > 0) d7.finalLv -= 1;
-      d7.caps = d7.caps.concat(['忌神这一环：财官在你盘里归忌神，钱来得费劲、留不住，定档降一档']);
+      if (geAlive) {
+        d7.caps = d7.caps.concat(['忌神这一环：生财格已成、生财链已通，财是做功生出来的果子，不按静态担财的忌神口径降档']);
+      } else {
+        if (d7.finalLv > 0) d7.finalLv -= 1;
+        d7.caps = d7.caps.concat(['忌神这一环：财官在你盘里归忌神，钱来得费劲、留不住，定档降一档']);
+      }
     }
     // 做功保底通道（2026-12-31 业务型盘专项审计，与 PY module_wealth 逐字同口径）：
     // 四环是静态担财口径，身弱/中和先被担财环封顶、再叠忌神降档，食伤生财做功盘被
     // 系统性压到工薪级。按《十神做功与宾主》课件口径单开做功通道与四环取高：生财链
     // 真通、食伤合分 ≥8 且不弱于财星合分、财官合分 ≥10、财有根且得道 ≥1 条才成立，
     // 保底 LV1；食伤 ≥12、财官 ≥16、得道 ≥2 保底 LV2；不得令 LV2 不开；根位照封。
-    var shiScore = scores['食神'] + scores['伤官'];
-    var caiScore = scores['正财'] + scores['偏财'];
+    // （shiScore/caiScore 已在成格通道处算好）
     var caiRooted = d7.rootHits.some(function (rh) { return rh[1] === '正财' || rh[1] === '偏财'; });
     var gongFloor = 0;
     if (deepR.summary.chain.state === '通' && shiScore >= 8 && shiScore >= caiScore &&
@@ -1180,6 +1207,10 @@ function moduleWealth(pillars, dayunSteps, gender) {
     if (gongFloor > d7.finalLv) {
       d7.finalLv = gongFloor;
       d7.caps = d7.caps.concat(['做功这一环：食伤生财链通，食伤合分 ' + fmt1(shiScore) + ' 分、生得动财星合分 ' + fmt1(caiScore) + ' 分，财有根、得道占 ' + d7.dedaoN + ' 条——这盘的财是靠本事生出来的，不按身弱担财一刀切，量级按做功保底抬到「' + LV7_BASE[gongFloor] + '」']);
+    }
+    if (geFloor > d7.finalLv) {
+      d7.finalLv = geFloor;
+      d7.caps = d7.caps.concat(['成格这一环：' + gejuS.name + '已成、破格因素一条没占，生财链又通，食伤' + (shiTou >= 2 ? '透干 ' + shiTou + ' 处成势' : '合分 ' + fmt1(shiScore) + ' 分成势') + '——格成的财不按静态担财压量级，根位上限「' + LV7_BASE[d7.baseLv] + '」、得道占 ' + d7.dedaoN + ' 条，量级按成格保底抬到「' + LV7_BASE[geFloor] + '」']);
     }
     if (jiDebt) {
       var caiPlacesTxt = zc.places.concat(pc.places).join('、') || '一位不现';
@@ -1249,7 +1280,7 @@ function moduleWealth(pillars, dayunSteps, gender) {
     var lst = rich.slice(0, 10).map(function (r) { return r[0] + '年（' + r[1] + '年）'; }).join('、');
     var rooted = rich.filter(function (r) { return r[2]; }).map(function (r) { return r[0]; });
     var tail = rooted.length ? '其中' + rooted[0] + '年财星在流年落了根，是最实的一年。' : '';
-    tech.push('流年发财年扫描（' + y0 + '–' + y1 + '年）：' + rich.map(function (r) { return r[0] + '年' + r[1] + (r[2] ? '·得地' : ''); }).join('、') + '。（实现口径：流年干或支本气为财星，且身担得起）');
+    tech.push('流年发财年扫描（' + y0 + '–' + y1 + '年）：' + rich.map(function (r) { return r[0] + '年' + r[1] + (r[2] ? '·得地' : ''); }).join('、') + '。（实现口径：流年干或支本气为财星、或支藏财（中气以上）逢食伤引动，且身担得起）');
     var yFirst = rich[0][0], gzFirst = rich[0][1], rootedFirst = rich[0][2];
     var stepFirst = null, markFirst = null;
     for (var fi = 0; fi < dayunSteps.length; fi++) {
@@ -1273,7 +1304,7 @@ function moduleWealth(pillars, dayunSteps, gender) {
       moneyTxt = '金额这一块按你的档算：你定档' + tier7 + '，打头这一年引动强度' + strengthWord(sFirst) + '，单次大进账的量级在' + bandFirst + '这个数；进账最大的一年是' + yMax + '年（' + gzMax + '年），' + (rootedMax ? '财星在流年落了根、干支同气' : '引动面数最全') + '，量级在' + bandMax + '这个数。金额是按你这一档的量级加这次引动的轻重推出来的区间，不是空口报数。';
     }
     plain.push('发财的年份给你钉死：' + lst + '。打头阵的是' + yFirst + '年（' + gzFirst + '年）：流年天干' + gzFirst[0] + '是你的' + shishen(dm, gzFirst[0]) + '，' + (rootedFirst ? '财星在流年地支里落了根，根气实' : '财星在流年地支里不落根，靠天干透出来发力') + '，正落在' + (stepFirst ? stepFirst.pillar : '起运前') + '运里，' + tagTxt + '。这些年财星到、身又担得起——你身定档' + fv.ws.band + '、财星落在' + caiPlaces + '，钱是往你兜里走的。' + tail + '年份提前摆明，到点把劲使足。' + moneyTxt);
-    var bRich = '因为从' + y0 + '年逐年扫到' + y1 + '年，逐年看流年的干和地支本气是不是财星、身担不担得起：你身在' + (fv.strong ? '强' : '弱') + '的一边，财星到、又担得起的年份一共扫出 ' + rich.length + ' 个，最靠前的就是上面点名的这些年，所以发财年照这个单子下；金额按七档带宽推：你定档' + tier7 + '，单次大进账的带宽随引动强度分三段，打头年强度 ' + sFirst + ' 取「' + bandFirst + '」，进账最大年 ' + yMax + ' 年强度 ' + sMax + ' 取「' + bandMax + '」';
+    var bRich = '因为从' + y0 + '年逐年扫到' + y1 + '年，逐年看流年的干、支本气与支藏干（中气以上）是不是财星、藏财有没有被食伤引动，身担不担得起：你身在' + (fv.strong ? '强' : '弱') + '的一边，财星到、又担得起的年份一共扫出 ' + rich.length + ' 个，最靠前的就是上面点名的这些年，所以发财年照这个单子下；金额按七档带宽推：你定档' + tier7 + '，单次大进账的带宽随引动强度分三段，打头年强度 ' + sFirst + ' 取「' + bandFirst + '」，进账最大年 ' + yMax + ' 年强度 ' + sMax + ' 取「' + bandMax + '」';
     basis.push(bRich);
     meta.push({ module: '看财', rule: '发财年份（必出）', source: '实现口径（法门九大运口径下推流年）', basis: bRich, must_out: true, rings: 3 });
   } else {
@@ -1370,6 +1401,19 @@ function liunianWealth(pillars, dayunSteps, fv, counts) {
     var gGod = shishen(dm, gy);
     var zGod = dsBenqiShishen(dm, yz);
     var caiArrive = ['正财', '偏财'].indexOf(gGod) >= 0 || ['正财', '偏财'].indexOf(zGod) >= 0;
+    // 藏干带财补漏（2026-12-31 晚实证，与 PY _liunian_wealth 逐字同口径）：旧口径
+    // 只认流年干/支本气为财星，支藏干带财的年份整批漏掉——如己亥年，亥藏甲木
+    // （中气）对庚金是偏财、本气壬水又是食神，食伤正好引动所藏之财，实证是大进
+    // 财年却不在发财年名单里。补：流年支藏干本气/中气含财星、且当年有生财链引动
+    // （流年干、支本气或支藏干本气/中气见食伤来生所藏之财）时，同样算财到，仍走
+    // 身担得起的同一道门（担得起进发财单、担不起落财来压身，与明财年同规）。破财
+    // 侧核查过无对称漏项：藏财未被食伤引动时，财不透明处，既不算财到、也不成财
+    // 来压身；财星逢冲本就按支位判，不藏不漏。
+    var topCang = E.CANGGAN[yz].slice(0, 2);
+    var hiddenCai = topCang.some(function (cg) { return ['正财', '偏财'].indexOf(shishen(dm, cg[0])) >= 0; });
+    var chainHit = ['食神', '伤官'].indexOf(gGod) >= 0 || ['食神', '伤官'].indexOf(zGod) >= 0 ||
+      topCang.some(function (cg) { return ['食神', '伤官'].indexOf(shishen(dm, cg[0])) >= 0; });
+    if (hiddenCai && chainHit) caiArrive = true;
     var support = ['正印', '偏印', '比肩', '劫财'].indexOf(gGod) >= 0 || ['正印', '偏印', '比肩', '劫财'].indexOf(zGod) >= 0;
     var bijieArrive = ['比肩', '劫财'].indexOf(gGod) >= 0 || ['比肩', '劫财'].indexOf(zGod) >= 0;
     if (caiArrive && (strong || support)) {
@@ -3363,6 +3407,14 @@ function runDuanshi(pan) {
       var gz = wdYearGanzhi(y), gy = gz.charAt(0), yz = gz.charAt(1);
       var gGod = shishen(dm, gy), zGod = dsBenqiShishen(dm, yz);
       var caiArrive = gGod === '正财' || gGod === '偏财' || zGod === '正财' || zGod === '偏财';
+      // 藏干带财补漏（2026-12-31 晚实证，与 PY _liunian_wealth 逐字同口径）：流年
+      // 支藏干本气/中气含财星、且当年有生财链引动（流年干、支本气或支藏干本气/
+      // 中气见食伤来生所藏之财）时，同样算财到，仍走身担得起的同一道门。
+      var topCang = E.CANGGAN[yz].slice(0, 2);
+      var hiddenCai = topCang.some(function (cg) { return ['正财', '偏财'].indexOf(shishen(dm, cg[0])) >= 0; });
+      var chainHit = ['食神', '伤官'].indexOf(gGod) >= 0 || ['食神', '伤官'].indexOf(zGod) >= 0 ||
+        topCang.some(function (cg) { return ['食神', '伤官'].indexOf(shishen(dm, cg[0])) >= 0; });
+      if (hiddenCai && chainHit) caiArrive = true;
       var support = ['正印', '偏印', '比肩', '劫财'].indexOf(gGod) >= 0 || ['正印', '偏印', '比肩', '劫财'].indexOf(zGod) >= 0;
       var bijieArrive = gGod === '比肩' || gGod === '劫财' || zGod === '比肩' || zGod === '劫财';
       if (caiArrive && (strong || support)) {
