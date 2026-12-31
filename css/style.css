@@ -263,6 +263,21 @@ table.ledger td.same { color: var(--gold-light); }
 #report p { margin: 6px 0; font-size: 15.5px; }
 #report ul { margin: 6px 0; padding-left: 22px; }
 #report li { margin: 3px 0; font-size: 15.5px; }
+/* 类目核心图＋官话/大白话分层（2026-12-31 定版）：图在最上，官话在前、大白话在后 */
+#report img.core-img {
+  display: block; width: 100%; max-width: 680px; height: auto;
+  margin: 10px auto 14px; border-radius: 6px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+#report .layer { margin: 8px 0 4px; padding-left: 12px; }
+#report .layer-tech { border-left: 2px solid rgba(201, 162, 39, 0.35); }
+#report .layer-plain { border-left: 2px solid rgba(200, 64, 42, 0.45); }
+#report .layer-tag {
+  display: inline-block; font-size: 12.5px; letter-spacing: 4px; text-indent: 4px;
+  padding: 2px 10px; margin: 2px 0 4px; border: 1px solid; border-radius: 999px;
+}
+#report .layer-tech .layer-tag { color: var(--gold-light); border-color: var(--gold-dim); }
+#report .layer-plain .layer-tag { color: var(--vermillion-light); border-color: var(--vermillion); }
 .actions { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
 .btn-sub {
   flex: 1; min-width: 150px; padding: 11px 0; cursor: pointer;
