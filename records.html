@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230d0c14'/%3E%3Cpath d='M32 8 L56 32 L32 56 L8 32 Z' fill='none' stroke='%23c9a227' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23c9a227'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天机 · 我的记录</title>
+<meta name="description" content="天机 · 我的记录：排过的盘都存在这台设备上，点一条调出来重看。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page-frame">
+  <span class="fc fc-tl" aria-hidden="true"></span>
+  <span class="fc fc-tr" aria-hidden="true"></span>
+  <span class="fc fc-bl" aria-hidden="true"></span>
+  <span class="fc fc-br" aria-hidden="true"></span>
+  <header class="site-head">
+    <div class="seal" aria-hidden="true">天机</div>
+    <h1 class="site-title">天 机</h1>
+    <div class="orn-divider" aria-hidden="true"><span class="orn-line"></span><span class="orn-diamond"></span><span class="orn-line"></span></div>
+    <p class="free-badge">测 试 期 间 免 费</p>
+  </header>
+
+  <main>
+    <nav class="records-nav" aria-label="返回">
+      <a class="records-back" href="index.html">‹ 返回主页</a>
+    </nav>
+
+    <section class="card records-card" id="records-sec" aria-label="我的记录">
+      <div class="records-head">
+        <h2 class="card-title">我的记录</h2>
+        <span class="records-count" id="records-count"></span>
+      </div>
+      <p class="records-note">排过的盘自动存到这台设备上，不用注册。点一条就跳回主页调出来重看。</p>
+      <div class="records-search">
+        <input id="records-q" type="search" placeholder="输入姓名搜索" autocomplete="off">
+      </div>
+      <div id="records-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <p class="foot-brand">天机 · 一人一盘，讲透一生</p>
+    <p>测试期间免费 · 本站不设购买入口</p>
+    <p>出生信息只在本机计算，排过的盘只存这台设备的「我的记录」，不上传。</p>
+  </footer>
+</div>
+
+<script src="js/lunar.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/records.js"></script>
+</body>
+</html>
