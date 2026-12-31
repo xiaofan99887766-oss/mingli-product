@@ -512,8 +512,8 @@
       '</div>' +
       '<div id="auth-step-code" hidden>' +
         '<p class="auth-hint">验证码已发到 <b id="auth-sent-to"></b>，10 分钟内有效。</p>' +
-        '<label class="auth-lab" for="auth-code">6 位验证码</label>' +
-        '<input id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······">' +
+        '<label class="auth-lab" for="auth-code">8 位验证码</label>' +
+        '<input id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="········">' +
         '<button type="button" class="btn-main auth-go" id="auth-verify">登录</button>' +
         '<button type="button" class="auth-link" id="auth-back">换个邮箱</button>' +
       '</div>' +
@@ -567,7 +567,7 @@
   });
   $('auth-verify').addEventListener('click', function () {
     var token = $('auth-code').value.trim();
-    if (!/^\d{6}$/.test(token)) { msg(authMsg, '验证码是 6 位数字。'); return; }
+    if (!/^\d{8}$/.test(token)) { msg(authMsg, '验证码是 8 位数字。'); return; }
     var btn = $('auth-verify'); btn.disabled = true; msg(authMsg, '正在登录……');
     // 登录码一般是 email 型；万一该邮箱还在待确认状态，码是 signup 型，
     // 错型不消耗验证码，报错自动换另一型再试一次。
