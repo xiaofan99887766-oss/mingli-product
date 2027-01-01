@@ -1109,6 +1109,7 @@ function moduleWealth(pillars, dayunSteps, gender) {
     Object.keys(starGan).some(function (k) { return dsZhiHasGan(pillars.month[1], starGan[k]); });
   var tier = null, tierCol = topTier ? topTier[0] : null, tierGate = '';
   var tierDefer = null, tierIdx = null, tierLv = null;
+  var wealthTopFlag = false;
   if (topTier) {
     var tcol = topTier[0], tgs = topTier[1];
     var baseLv = LV_OF_COL[tcol];
@@ -1118,16 +1119,16 @@ function moduleWealth(pillars, dayunSteps, gender) {
       // （忌神＋身弱担不起＋四环本就落最底档＋财官合分不到 8 分）才判。
       var cap = 3, caps = [];
       var c1 = starScore < 5 ? 0 : (starScore < 10 ? 1 : (starScore < 16 ? 2 : 3));
-      if (c1 < 3) { cap = Math.min(cap, c1); caps.push('透藏这一环：财官四星合分只有 ' + fmt1(starScore) + ' 分，力量封顶到「' + LV_TXT[c1] + '」'); }
+      if (c1 < 3) { cap = Math.min(cap, c1); caps.push('透藏这一环：财官四星合分只有 ' + fmt1(starScore) + ' 分，财的力量本身就薄，撑不起大财'); }
       var wsVerdict = fv.ws.verdict;
       var c4 = wsVerdict === '身强' ? 3 : (wsVerdict === '中和' ? 2 : (dedao.length >= 2 ? 1 : 0));
-      if (c4 < 3) { cap = Math.min(cap, c4); caps.push('担财这一环：旺衰定档' + fv.ws.band + '、身在' + (fv.strong ? '强' : '弱') + '的一边，封顶到「' + LV_TXT[c4] + '」'); }
-      if (dedao.length === 0) { cap = Math.min(cap, 1); caps.push('得道这一环：三条道一条没占，封顶到「百万级财富」'); }
-      if (yunOk === false) { cap = Math.min(cap, 1); caps.push('运配这一环：大运里没有补运的步，封顶到「百万级财富」'); }
-      if (yunOk === null) { cap = Math.min(cap, 2); caps.push('运配这一环：本盘未带大运数据、未验，封顶到「千万级财富」'); }
-      if (baseLv === 3 && caseName !== '身强财旺') { cap = Math.min(cap, 2); caps.push('格这一环：不是身强财旺格，最高档不开'); }
+      if (c4 < 3) { cap = Math.min(cap, c4); caps.push('担财这一环：旺衰定档' + fv.ws.band + '、身在' + (fv.strong ? '强' : '弱') + '的一边，钱多了先压身，担不到顶'); }
+      if (dedao.length === 0) { cap = Math.min(cap, 1); caps.push('得道这一环：三条道一条没占，钱到手边也留不住'); }
+      if (yunOk === false) { cap = Math.min(cap, 1); caps.push('运配这一环：大运里没有补运的步，财全靠原局硬撑'); }
+      if (yunOk === null) { cap = Math.min(cap, 2); caps.push('运配这一环：本盘未带大运数据、未验，运这一层先空着'); }
+      if (baseLv === 3 && caseName !== '身强财旺') { cap = Math.min(cap, 2); caps.push('格这一环：不是身强财旺格，最大的财格不开'); }
       var finalLv = Math.min(baseLv, cap);
-      if (!deling && finalLv > 1) { finalLv -= 1; caps.push('得令这一环：财官不在月柱透干、也不在月柱落根，不得令，高档再降一档'); }
+      if (!deling && finalLv > 1) { finalLv -= 1; caps.push('得令这一环：财官不在月柱透干、也不在月柱落根，不得令，根基浅，大财要降一等看'); }
       tierDefer = { finalLv: finalLv, baseLv: baseLv, caps: caps, starScore: starScore, caiIsJi: caiIsJi,
         deling: deling, yunOk: yunOk, tcol: tcol, tgs: tgs, rootHits: rootHits, dedaoN: dedao.length, dedao: dedao.slice() };
       tierIdx = plain.length;
@@ -1135,9 +1136,9 @@ function moduleWealth(pillars, dayunSteps, gender) {
       tierLv = finalLv;
     }
   } else {
-    tech.push('财官根定量级：正偏财、正偏官四星在四支藏干中均无根，七档定「工薪级」。（第112、114张）');
-    plain.push('钱这一块先看根：你' + dm + '日主、身定档' + fv.ws.band + '，财星看' + starGan['正财'] + starGan['偏财'] + '、官星看' + starGan['正官'] + starGan['偏官'] + '——这四个星在你四个地支里一个根都没有。无根的财就是浮财，来得快、走得也快，落袋的量级起不来，收入主要靠出卖时间换，财气薄。等运年把根送进门，钱才留得住。');
-    basis.push('因为正财' + starGan['正财'] + '、偏财' + starGan['偏财'] + '、正官' + starGan['正官'] + '、偏官' + starGan['偏官'] + '四个星干，在年月日时四支的藏干里逐个对过，一个都找不着落点，财官在盘里扎不下根；七档映射对过：财官无根与量级最底档同路，收入靠出卖时间、财气薄，所以定档「工薪级」');
+    tech.push('财官根：正偏财、正偏官四星在四支藏干中均无根，财官在盘里扎不下根。（第112、114张）');
+    plain.push('钱这一块先看根：你' + dm + '日主、身定档' + fv.ws.band + '，财星看' + starGan['正财'] + starGan['偏财'] + '、官星看' + starGan['正官'] + starGan['偏官'] + '——这四个星在你四个地支里一个根都没有。无根的财就是浮财，来得快、走得也快，落袋难，收入主要靠出卖时间和工夫换，财气薄。等运年把根送进门，钱才留得住。');
+    basis.push('因为正财' + starGan['正财'] + '、偏财' + starGan['偏财'] + '、正官' + starGan['正官'] + '、偏官' + starGan['偏官'] + '四个星干，在年月日时四支的藏干里逐个对过，一个都找不着落点，财官在盘里扎不下根——无根之财就是浮财，收入靠出卖时间、财气薄，所以你的钱先天留不住，要等运年送根');
     meta.push({ module: '看财', rule: '财官根定量级', source: '第112、114张', basis: '四星均无藏干根', rings: 1, weak: true });
     tier = '工薪级';
     tierLv = 0;
@@ -1186,7 +1187,7 @@ function moduleWealth(pillars, dayunSteps, gender) {
         d7.caps = d7.caps.concat(['忌神这一环：生财格已成、生财链已通，财是做功生出来的果子，不按静态担财的忌神口径降档']);
       } else {
         if (d7.finalLv > 0) d7.finalLv -= 1;
-        d7.caps = d7.caps.concat(['忌神这一环：财官在你盘里归忌神，钱来得费劲、留不住，定档降一档']);
+        d7.caps = d7.caps.concat(['忌神这一环：财官在你盘里归忌神，钱来得费劲、留不住，先守后攻']);
       }
     }
     // 做功保底通道（2026-12-31 业务型盘专项审计，与 PY module_wealth 逐字同口径）：
@@ -1206,20 +1207,20 @@ function moduleWealth(pillars, dayunSteps, gender) {
     }
     if (gongFloor > d7.finalLv) {
       d7.finalLv = gongFloor;
-      d7.caps = d7.caps.concat(['做功这一环：食伤生财链通，食伤合分 ' + fmt1(shiScore) + ' 分、生得动财星合分 ' + fmt1(caiScore) + ' 分，财有根、得道占 ' + d7.dedaoN + ' 条——这盘的财是靠本事生出来的，不按身弱担财一刀切，量级按做功保底抬到「' + LV7_BASE[gongFloor] + '」']);
+      d7.caps = d7.caps.concat(['做功这一环：食伤生财链通，食伤合分 ' + fmt1(shiScore) + ' 分、生得动财星合分 ' + fmt1(caiScore) + ' 分，财有根、得道占 ' + d7.dedaoN + ' 条——这盘的财是靠本事生出来的，不按身弱担财一刀切']);
     }
     if (geFloor > d7.finalLv) {
       d7.finalLv = geFloor;
-      d7.caps = d7.caps.concat(['成格这一环：' + gejuS.name + '已成、破格因素一条没占，生财链又通，食伤' + (shiTou >= 2 ? '透干 ' + shiTou + ' 处成势' : '合分 ' + fmt1(shiScore) + ' 分成势') + '——格成的财不按静态担财压量级，根位上限「' + LV7_BASE[d7.baseLv] + '」、得道占 ' + d7.dedaoN + ' 条，量级按成格保底抬到「' + LV7_BASE[geFloor] + '」']);
+      d7.caps = d7.caps.concat(['成格这一环：' + gejuS.name + '已成、破格因素一条没占，生财链又通，食伤' + (shiTou >= 2 ? '透干 ' + shiTou + ' 处成势' : '合分 ' + fmt1(shiScore) + ' 分成势') + '——格成的财不按静态担财压，根扎得深、得道占 ' + d7.dedaoN + ' 条，财是格里生出来的']);
     }
     if (jiDebt) {
       var caiPlacesTxt = zc.places.concat(pc.places).join('、') || '一位不现';
       tier = '负债';
       tierLv = -1;
       tierGate = '根位上限' + LV7_BASE[d7.baseLv] + '；财官合分' + fmt1(d7.starScore) + '；财官为忌，身弱担不起，四环落最底档，定负债';
-      tech.splice(tierIdx, 0, '财官根定量级：根落' + POS_CN[d7.tcol] + '（' + pillars[d7.tcol] + '），对应星' + d7.tgs.join('、') + '；财官为忌、身弱担不起、四环落最底档，定负债。（第112、114张）');
+      tech.splice(tierIdx, 0, '财官根：根落' + POS_CN[d7.tcol] + '（' + pillars[d7.tcol] + '），对应星' + d7.tgs.join('、') + '；财官为忌、身弱担不起、财官力量薄——欠债的险四样占全。（第112、114张）');
       plain.splice(tierIdx, 0, '钱这一块先说最重的一句：你有欠债的险。不是见忌神就下这个断——是你这盘几样坏事占全了：财官在你盘里是忌神，钱进门就变成压力；身又在弱的一边，担不起；四环逐环判下来，财官四星合分只有 ' + fmt1(d7.starScore) + ' 分，财星落点只有' + caiPlacesTxt + '。这种底子，钱一紧就容易靠借贷撑场面，窟窿越撑越大。最险的是破财年份单子上的那些年，这一章后面逐年摆着，到年提前把钱包看死。守法就一条：不借钱、不担保、不重仓，先守后攻，先把窟窿堵上再谈挣钱。');
-      basis.splice(tierIdx, 0, '因为负债这一档要四样齐坏才下：财官归忌神（正财' + starGan['正财'] + '在你盘里是忌）；旺衰定档' + fv.ws.band + '、身在弱的一边担不起财；四环封顶后量级落到最底档、财官四星合分 ' + fmt1(d7.starScore) + ' 分不到 8 分，力量薄。四样对齐了，才照负债断');
+      basis.splice(tierIdx, 0, '因为欠债这个断要四样齐坏才下：财官归忌神（正财' + starGan['正财'] + '在你盘里是忌）；旺衰定档' + fv.ws.band + '、身在弱的一边担不起财；四环逐环对下来财官的根基落到最底一层、财官四星合分 ' + fmt1(d7.starScore) + ' 分不到 8 分，力量薄。四样对齐了，才照欠债的险断');
       meta.splice(tierIdx, 0, { module: '看财', rule: '财官根定量级', source: '第112、114张', basis: '根落点 ' + pyReprPairs(d7.rootHits) + '；财官为忌，身弱担不起，四环落最底档、财官合分 ' + fmt1(d7.starScore) + '，定负债', rings: 4 });
     }
     var s7 = jiDebt ? { name: '负债', extra: [], gate: '三样齐坏定负债' } : sevenTierName(d7.finalLv, deepR.summary.geju.state, deepR.summary.chain.state,
@@ -1229,30 +1230,31 @@ function moduleWealth(pillars, dayunSteps, gender) {
       tierLv = d7.finalLv;
     }
     if (!jiDebt) {
-    var reasons7 = d7.caps.concat(s7.extra);
+    var reasons7 = d7.caps.slice();
     tierGate = '根位上限' + LV7_BASE[d7.baseLv] + '；财官合分' + fmt1(d7.starScore) + '；得令=' + (d7.deling ? 'True' : 'False') + '；封顶因素：' + (d7.caps.length ? d7.caps.join('；') : '无') + '；七档映射：' + s7.gate;
-    var tTech = '财官根定量级：根落' + POS_CN[d7.tcol] + '（' + pillars[d7.tcol] + '），对应星' + d7.tgs.join('、') + '，根位上限「' + LV7_BASE[d7.baseLv] + '」；四环逐环判后定档「' + tier + '」。（第112、114张）';
+    // 财富呈现口径（2027-01-01 改版，用户亲定）：终身档位全撤，正文改断事体；
+    // 唯一例外是顶配盘（内部档位到亿级/十亿级）：直讲财运很大、量级看到亿级。
+    var tTech = '财官根：根落' + POS_CN[d7.tcol] + '（' + pillars[d7.tcol] + '），对应星' + d7.tgs.join('、') + '；四环逐环对——透藏、根气、得令、担财，短板在' + (reasons7.length ? reasons7.join('；') : '无，四环全过') + '。（第112、114张）';
     var tPlain;
-    // 财富呈现口径（2026-12-31 晚定版，与 report.js 同款）：工薪级/金领级不贴档位名，
-    // 定档句改走财运形态叙述，依据（四环、得道）照旧交代；百万级及以上保留定档句。
-    var lowTier = (tier === '工薪级' || tier === '金领级');
     var formPhrase = caiIsJi ? '财官是忌神，钱来得费劲、留不住，先守后攻'
       : (form === '正财' ? '财走正财的路，靠工夫和本事一分分挣，胜在稳'
       : (form === '偏财' ? '财走偏财的路，来得猛、去得快，守得住才是真本事'
       : (form === '正偏财两现' ? '正偏财两条路都占，抓钱的口子多，漏钱的口子也多'
       : '原局财星不现，钱这一块全看大运流年往里送')));
-    if (tier === '十亿级') {
-      tPlain = '量级档钉死：十亿级。定档从财星的实际力量起算，四环逐环判：透藏，财官合分 ' + fmt1(d7.starScore) + ' 分满格；根气，根落' + POS_CN[d7.tcol] + '、坐的是' + d7.tgs.join('、') + '，上限本是亿级；得令，财官在月柱有透有根；担财，身强担得起。四环全过，再验十亿级的四样——格局成、财气满格、身强担得起、大运有补运步，四样一样不缺，定档抬到「十亿级」。门槛就这么严，齐了才是实数。';
-    } else if (lowTier && reasons7.length) {
-      tPlain = '钱这一块从财星的实际力量起算，四环逐环判、缺环就降档——根落在' + POS_CN[d7.tcol] + '、坐的是' + d7.tgs.join('、') + '，上限本是「' + LV7_BASE[d7.baseLv] + '」，但' + reasons7.join('；') + '。得道这一关占上' + d7.dedaoN + '条（' + (d7.dedao.length ? d7.dedao.join('、') : '一条未占') + '）。' + formPhrase + '，量级就落在这一层，不往高里说。';
+    // 顶配门槛（2027-01-01 校对关补，与 PY module_wealth 同口径）：内部档位
+    // 到亿级/十亿级，或结构四样齐（生财格成＋链通＋根位上限亿级＋得道 ≥2）。
+    var topDisk = (tier === '亿级' || tier === '十亿级') ||
+      (geAlive && d7.baseLv >= 3 && d7.dedaoN >= 2 && d7.starScore >= 16);
+    wealthTopFlag = topDisk;
+    var caiPlacesAll = zc.places.concat(pc.places).join('、') || '一位不现';
+    if (topDisk) {
+      tPlain = '钱这一块先把最大的实话给你：你这盘的财运是真大。不是捧你——格局、财气、根位、担财四样占全了才敢这么断：财官合分 ' + fmt1(d7.starScore) + ' 分满格，根落在' + POS_CN[d7.tcol] + '、坐的是' + d7.tgs.join('、') + '，扎的是最深的那一层根；得令，财官在月柱有透有根；担财，身强担得起；得道又占上' + d7.dedaoN + '条（' + (d7.dedao.length ? d7.dedao.join('、') : '一条未占') + '）。这种盘的财运，量级看到亿级——钱在你这儿不是小打小闹的进出，是成规模地来。往下看哪年是峰值年、钱靠什么事进来，后面逐年摆着。';
     } else if (reasons7.length) {
-      tPlain = '量级档钉死：' + tier + '。定档从财星的实际力量起算，四环逐环判、缺环就降档——根落在' + POS_CN[d7.tcol] + '、坐的是' + d7.tgs.join('、') + '，上限本是「' + LV7_BASE[d7.baseLv] + '」，但' + reasons7.join('；') + '，所以定档落在「' + tier + '」。得道这一关占上' + d7.dedaoN + '条（' + (d7.dedao.length ? d7.dedao.join('、') : '一条未占') + '）。这一档是实数，不往高里说。';
-    } else if (lowTier) {
-      tPlain = '钱这一块从财星的实际力量起算，四环逐环判：透藏，财官合分 ' + fmt1(d7.starScore) + ' 分；根气，根落' + POS_CN[d7.tcol] + '、坐的是' + d7.tgs.join('、') + '，上限就是这一层；得令，财官在月柱有透有根；担财，身担得起。四环全过，得道占上' + d7.dedaoN + '条（' + (d7.dedao.length ? d7.dedao.join('、') : '一条未占') + '）。' + formPhrase + '——原局的量级就到这一层，往上走靠运年。';
+      tPlain = '担财的底给你交清：你的财根落在' + POS_CN[d7.tcol] + '、坐的是' + d7.tgs.join('、') + '，根先天能扎到深处——但四环逐环对下来，短板摆着：' + reasons7.join('；') + '。得道这一关占上' + d7.dedaoN + '条（' + (d7.dedao.length ? d7.dedao.join('、') : '一条未占') + '）。格局定在「' + deepR.summary.geju.name + '」、生财链定在「' + deepR.summary.chain.state + '」，财星落在' + caiPlacesAll + '。结论照实说：' + formPhrase + '。钱接得住多少，全看这几环的短板，进财的年份和量级后面逐年摆着，不在这儿给你贴标签。';
     } else {
-      tPlain = '量级档钉死：' + tier + '。定档从财星的实际力量起算，四环逐环判：透藏，财官合分 ' + fmt1(d7.starScore) + ' 分，力量够；根气，根落' + POS_CN[d7.tcol] + '、坐的是' + d7.tgs.join('、') + '，上限就是这一档；得令，财官在月柱有透有根；担财，身担得起。四环全过，得道占上' + d7.dedaoN + '条（' + (d7.dedao.length ? d7.dedao.join('、') : '一条未占') + '），定档「' + tier + '」——这是四环齐了的实数。';
+      tPlain = '担财的底给你交清：四环逐环对过，没有一环短——透藏，财官合分 ' + fmt1(d7.starScore) + ' 分，力量够；根气，根落' + POS_CN[d7.tcol] + '、坐的是' + d7.tgs.join('、') + '，根扎得深；得令，财官在月柱有透有根；担财，身担得起。得道占上' + d7.dedaoN + '条（' + (d7.dedao.length ? d7.dedao.join('、') : '一条未占') + '）。格局定在「' + deepR.summary.geju.name + '」、生财链定在「' + deepR.summary.chain.state + '」，财星落在' + caiPlacesAll + '。结论照实说：' + formPhrase + '。你的钱是接得住的盘，往上走靠运年把峰值年送到。';
     }
-    var tBasis = '因为定档四环逐环对过：透藏——财官四星合分 ' + fmt1(d7.starScore) + ' 分（正财 ' + fmt1(scores['正财']) + '、偏财 ' + fmt1(scores['偏财']) + '、正官 ' + fmt1(scores['正官']) + '、偏官 ' + fmt1(scores['偏官']) + '）；根气——最高的根落在' + POS_CN[d7.tcol] + '（' + pillars[d7.tcol] + '藏' + d7.tgs.join('、') + '），根位上限「' + LV7_BASE[d7.baseLv] + '」；得令——财官' + (d7.deling ? '有' : '没') + '在月柱透干落根；担财——旺衰定档' + fv.ws.band + '、得道 ' + d7.dedaoN + ' 条；运配——' + (d7.yunOk ? '大运里有补运的步' : (d7.yunOk === false ? '大运里没有补运的步' : '未带大运数据未验')) + '。四环对完，七档映射对过：' + s7.gate + '，所以定档「' + tier + '」' + (reasons7.length ? '，降档与定档因素是：' + reasons7.join('；') : '，四环没一环封顶');
+    var tBasis = '因为担财四环逐环对过：透藏——财官四星合分 ' + fmt1(d7.starScore) + ' 分（正财 ' + fmt1(scores['正财']) + '、偏财 ' + fmt1(scores['偏财']) + '、正官 ' + fmt1(scores['正官']) + '、偏官 ' + fmt1(scores['偏官']) + '）；根气——最高的根落在' + POS_CN[d7.tcol] + '（' + pillars[d7.tcol] + '藏' + d7.tgs.join('、') + '），根扎在高位；得令——财官' + (d7.deling ? '有' : '没') + '在月柱透干落根；担财——旺衰定档' + fv.ws.band + '、得道 ' + d7.dedaoN + ' 条；运配——' + (d7.yunOk ? '大运里有补运的步' : (d7.yunOk === false ? '大运里没有补运的步' : '未带大运数据未验')) + '。四环对完，短板是' + (reasons7.length ? reasons7.join('；') : '无，四环没一环短') + '，所以担财照这个下';
     var tMeta = { module: '看财', rule: '财官根定量级', source: '第112、114张', basis: '根落点 ' + pyReprPairs(d7.rootHits) + '；' + tierGate, rings: 4 };
     tech.splice(tierIdx, 0, tTech); plain.splice(tierIdx, 0, tPlain);
     basis.splice(tierIdx, 0, tBasis); meta.splice(tierIdx, 0, tMeta);
@@ -1276,6 +1278,103 @@ function moduleWealth(pillars, dayunSteps, gender) {
     return Math.min(3, s);
   }
   function strengthWord(s) { return s === 3 ? '三面叠满' : (s === 2 ? '两面叠上' : '单面引动'); }
+  function richKind(y, gz, rooted) {
+    var mk = stepOf(y)[1];
+    var tags = mk ? mk.tags : [];
+    var gy = gz[0], yz = gz[1];
+    var benqiCai = ['正财', '偏财'].indexOf(dsBenqiShishen(dm, yz)) >= 0 || ['正财', '偏财'].indexOf(shishen(dm, gy)) >= 0;
+    var topCang = E.CANGGAN[yz].slice(0, 2);
+    var hiddenCai = !benqiCai && topCang.some(function (cg) { return ['正财', '偏财'].indexOf(shishen(dm, cg[0])) >= 0; });
+    if (tags.indexOf('财运高点') >= 0 && rooted) return ['运里带财、财又在流年落了根，靠的是生意盘子放大、项目单子落袋', '大运标记财运高点，流年财星落根'];
+    if (hiddenCai) return ['财藏在流年地支里、被食伤引动，靠的是本事和资源变现——手艺、点子、人脉兑现成钱', '流年支藏财逢食伤引动'];
+    if (rooted) return ['财在流年落了根，靠的是手里攒下的项目和单子实打实落袋', '流年财星落根'];
+    if (tags.indexOf('财运高点') >= 0) return ['运里带财推着走，靠的是生意扩张、盘子放大', '大运标记财运高点'];
+    return ['财星透在流年明面上，靠的是一笔明面上的单子、外快进账', '流年财星透干'];
+  }
+  function peakSentence(y, gz, rooted, whenTxt) {
+    var s = richStrength(y, rooted);
+    var mg = yearMagnitude(tier7, s);
+    var kind = richKind(y, gz, rooted)[0];
+    if (mg[1] >= 2) return whenTxt + '是' + y + '年（' + gz + '年）——那一年的进账是' + mg[0] + '，' + kind + '。';
+    return whenTxt + '是' + y + '年（' + gz + '年）——那一年的进账是小进小出的量，' + kind + '。';
+  }
+  // --- 求财方式定断（2027-01-01 新增，与 PY module_wealth 逐字同口径） ---
+  var chainState = deepR.summary.chain.state;
+  var wayPlain, wayWhy;
+  if (chainState === '通') {
+    wayPlain = '求财方式给你钉死：适合靠本事挣钱——技术、手艺、口才、点子变现，自己做生意、跑业务都对路；不适合死守一份固定工资熬年头，你的钱是生出来的，不是熬出来的。';
+    wayWhy = '食伤生财链通，本事能直接变现';
+  } else if (chainState === '泄身') {
+    wayPlain = '求财方式给你钉死：适合靠本事挣钱，但只能细水长流——接得动多少接多少；不适合一上来就铺大摊子、自己全扛，身先垮，钱随后散。';
+    wayWhy = '食伤生财链通但泄身，本事变现要限量';
+  } else if (chainState === '被夺') {
+    wayPlain = '求财方式给你钉死：适合靠本事挣钱，卡点在想太多、动太慢；不适合在合伙里当只出钱不出面的人，钱出了手就由不得你。';
+    wayWhy = '生财链被偏印夺食，变现卡在动手与出资方式上';
+  } else if (chainState === '无源') {
+    wayPlain = '求财方式给你钉死：适合靠平台和单位挣钱——大机构、好平台、稳定职位的稳收是你的路；不适合自己白手起家硬创，源头活水不在你手里，创出来的多半是给别人做嫁衣。';
+    wayWhy = '财星有果无源，钱靠势送不靠手生';
+  } else if (chainState === '无果') {
+    wayPlain = '求财方式给你钉死：适合先靠资历和平台稳收，本事攒着，等运年把财星送进门再变现；不适合现在就辞职下海赌变现，果子没到，赌的是本钱。';
+    wayWhy = '食伤有源无果，变现窗口在运年';
+  } else {
+    wayPlain = '求财方式给你钉死：适合靠资历、靠平台、靠人托举挣钱，稳收是你的路；不适合靠手艺点子变现，盘里没这条链，硬走是白费劲。';
+    wayWhy = '食伤财星双断，得财走印比托举';
+  }
+  if (form === '正财' && ['通', '泄身', '被夺'].indexOf(chainState) < 0) {
+    wayPlain += '财又走正财的路：劳动型、稳定型的收入是正道，赌博、股票、期货那类高风险的事不适合你。';
+  }
+  tech.push('求财方式定断：生财链「' + chainState + '」、财星形态「' + form + '」。（实现口径）');
+  plain.push(wayPlain);
+  var bWay = '因为求财方式看生财链和财星形态两样：生财链定在「' + chainState + '」（' + wayWhy + '），财星形态是「' + form + '」，两样对下来，适合与不适合照这个下';
+  basis.push(bWay);
+  meta.push({ module: '看财', rule: '求财方式定断', source: '实现口径', basis: bWay, rings: 2 });
+  // --- 破财形式定断（2027-01-01 新增） ---
+  var rsAll = {};
+  poor.forEach(function (pr) { pr[2].forEach(function (r) { rsAll[r] = (rsAll[r] || 0) + 1; }); });
+  var formsArr = [
+    ['合伙分账、借钱不还', (rsAll['比劫夺财'] || 0) * 2 + ((dsIsDuo(counts['比肩']) || dsIsDuo(counts['劫财'])) ? 2 : 0), '破财年里占的是比劫夺财这一路，比劫就是盘里别人伸手的位子'],
+    ['投资被套、存量动荡', (rsAll['财星逢冲'] || 0) * 2, '破财年里占的是财星逢冲这一路，财的根被流年冲动，存量先晃'],
+    ['贪大扩张、周转压身', (rsAll['财来压身'] || 0) * 2, '破财年里占的是财来压身这一路，钱压在担不动的身子上'],
+    ['为人担保、替人兜底', caiIsJi ? 2 : 0, '财星归忌神，钱一多就变成替人扛的担子']
+  ];
+  var formsSorted = formsArr.slice().sort(function (a, b) { return b[1] - a[1]; });
+  var topForm = formsSorted[0][0], topScore = formsSorted[0][1], topWhy = formsSorted[0][2];
+  var restForms = formsSorted.slice(1).filter(function (f) { return f[1] > 0; }).map(function (f) { return f[0]; });
+  tech.push('破财形式定断：' + (topScore > 0 ? '头号是「' + topForm + '」' : '无命门形式') + '。（实现口径：破财年原因计数＋漏财口子信号）');
+  var bForm;
+  if (topScore > 0) {
+    plain.push('破财形式给你钉死：你最容易栽的是「' + topForm + '」。' + topWhy + '。这一路在你的破财年份单子里反复出现，钱出事就出在这上头。' + (restForms.length ? '排在后面的还有：' + restForms.map(function (f) { return '「' + f + '」'; }).join('、') + '。' : '') + '钱出门之前，先过这一关。');
+    bForm = '因为破财形式按破财年的原因计数和漏财口子两边对：比劫夺财 ' + (rsAll['比劫夺财'] || 0) + ' 次、财星逢冲 ' + (rsAll['财星逢冲'] || 0) + ' 次、财来压身 ' + (rsAll['财来压身'] || 0) + ' 次，比劫多现' + ((dsIsDuo(counts['比肩']) || dsIsDuo(counts['劫财'])) ? '占上' : '不占') + '、财星为忌' + (caiIsJi ? '占上' : '不占') + '——加权对下来「' + topForm + '」占第一，所以破财形式照这个下';
+  } else {
+    plain.push('破财形式给你钉死：逐项查过，你没有哪一种破财形式是命门——流年破财年一个没扫出来，漏财口子也堵着。真要破，只会破在盘外的人情面子上，规矩立住就不破。');
+    bForm = '因为破财形式四路逐项对过：比劫夺财、财星逢冲、财来压身在破财年里一次没占，比劫不成多现、财星不归忌，四路全空，所以没有命门形式可点';
+  }
+  basis.push(bForm);
+  meta.push({ module: '看财', rule: '破财形式定断', source: '实现口径', basis: bForm, rings: topScore > 0 ? 3 : 2 });
+  // --- 守财断语（2027-01-01 新增） ---
+  var kuState2 = deepR.summary.ku.state;
+  var guardTxt, guardWhy;
+  if (caiIsJi && !fv.strong) {
+    guardTxt = '守法钉死：不借钱、不担保、不重仓——先把窟窿堵上，再谈挣钱。';
+    guardWhy = '财星为忌又身弱，钱进门先成压力';
+  } else if (topScore > 0 && topForm === '合伙分账、借钱不还') {
+    guardTxt = '守法钉死：钱过手先分账，合伙先写条，借钱先立据——亲兄弟，明算账。';
+    guardWhy = '头号破财形式是合伙分账、借钱不还';
+  } else if (kuState2 === '冲开') {
+    guardTxt = '守法钉死：钱到手先落袋锁底，留一笔谁都不许动的底，其余的才许动。';
+    guardWhy = '财库冲开，库门先天开着，存不住整';
+  } else if (!fv.strong) {
+    guardTxt = '守法钉死：不扩张、不担保、不重仓——机会再大，接不住的一律放过。';
+    guardWhy = '身在弱的一边，担财先看接不接得住';
+  } else {
+    guardTxt = '守法钉死：到手的钱先留底再花，规矩立在钱前面。';
+    guardWhy = '护财耗财两面不显，守靠规矩';
+  }
+  tech.push('守财断语：' + guardWhy + '（实现口径）');
+  plain.push(guardTxt);
+  var bGuard = '因为守法按本盘的头号漏点下：' + guardWhy + '；盘面事实摆着——财库是' + deepR.summary.ku.zhi + '、定在「' + kuState2 + '」，旺衰定档' + fv.ws.band + '，财星归' + (caiIsJi ? '忌' : '喜') + '神，破财形式头号是「' + (topScore > 0 ? topForm : '无命门') + '」，所以守财照这一句下';
+  basis.push(bGuard);
+  meta.push({ module: '看财', rule: '守财断语', source: '实现口径', basis: bGuard, rings: 2 });
   if (rich.length) {
     var lst = rich.slice(0, 10).map(function (r) { return r[0] + '年（' + r[1] + '年）'; }).join('、');
     var rooted = rich.filter(function (r) { return r[2]; }).map(function (r) { return r[0]; });
@@ -1287,24 +1386,83 @@ function moduleWealth(pillars, dayunSteps, gender) {
       if (dayunSteps[fi].start_year <= yFirst && yFirst <= dayunSteps[fi].start_year + 9) { stepFirst = dayunSteps[fi]; markFirst = marks0[fi]; break; }
     }
     var tagTxt = (markFirst && markFirst.tags.length) ? ('这步运的标记是' + markFirst.tags.join('、')) : '这步运没有单独的财运标记，靠流年自己发力';
-    var sFirst = richStrength(yFirst, rootedFirst);
-    var bandFirst = moneyBand(tier7, '进账', sFirst);
+    function caiFace(gz) {
+      return E.CANGGAN[gz[1]].slice(0, 2).some(function (cg) { return ['正财', '偏财'].indexOf(shishen(dm, cg[0])) >= 0; }) ? 1 : 0;
+    }
     var scored = rich.slice().sort(function (a, b) {
-      var sa = richStrength(a[0], a[2]) + (['正财', '偏财'].indexOf(dsBenqiShishen(dm, a[1][1])) >= 0 ? 1 : 0);
-      var sb = richStrength(b[0], b[2]) + (['正财', '偏财'].indexOf(dsBenqiShishen(dm, b[1][1])) >= 0 ? 1 : 0);
+      var sa = richStrength(a[0], a[2]) + caiFace(a[1]);
+      var sb = richStrength(b[0], b[2]) + caiFace(b[1]);
       return sb !== sa ? sb - sa : a[0] - b[0];
     });
-    var yMax = scored[0][0], gzMax = scored[0][1], rootedMax = scored[0][2];
-    var sMax = richStrength(yMax, rootedMax);
-    var bandMax = moneyBand(tier7, '进账', sMax);
-    var moneyTxt;
-    if (yMax === yFirst) {
-      moneyTxt = '金额这一块按你的档算：你定档' + tier7 + '，打头这一年也就是进账最大的一年，引动强度' + strengthWord(sMax) + '，单次大进账的量级在' + bandMax + '这个数。金额是按你这一档的量级加这次引动的轻重推出来的区间，不是空口报数。';
-    } else {
-      moneyTxt = '金额这一块按你的档算：你定档' + tier7 + '，打头这一年引动强度' + strengthWord(sFirst) + '，单次大进账的量级在' + bandFirst + '这个数；进账最大的一年是' + yMax + '年（' + gzMax + '年），' + (rootedMax ? '财星在流年落了根、干支同气' : '引动面数最全') + '，量级在' + bandMax + '这个数。金额是按你这一档的量级加这次引动的轻重推出来的区间，不是空口报数。';
+    function peakScore(t) { return richStrength(t[0], t[2]) + caiFace(t[1]); }
+    function peakTies(items) {
+      if (!items.length) return [];
+      var t0 = items[0];
+      var s0 = richStrength(t0[0], t0[2]);
+      var m0 = yearMagnitude(tier7, s0)[1];
+      var sc0 = peakScore(t0);
+      return items.filter(function (t) {
+        var s = richStrength(t[0], t[2]);
+        return peakScore(t) === sc0 && s === s0 && yearMagnitude(tier7, s)[1] === m0;
+      });
     }
-    plain.push('发财的年份给你钉死：' + lst + '。打头阵的是' + yFirst + '年（' + gzFirst + '年）：流年天干' + gzFirst[0] + '是你的' + shishen(dm, gzFirst[0]) + '，' + (rootedFirst ? '财星在流年地支里落了根，根气实' : '财星在流年地支里不落根，靠天干透出来发力') + '，正落在' + (stepFirst ? stepFirst.pillar : '起运前') + '运里，' + tagTxt + '。这些年财星到、身又担得起——你身定档' + fv.ws.band + '、财星落在' + caiPlaces + '，钱是往你兜里走的。' + tail + '年份提前摆明，到点把劲使足。' + moneyTxt);
-    var bRich = '因为从' + y0 + '年逐年扫到' + y1 + '年，逐年看流年的干、支本气与支藏干（中气以上）是不是财星、藏财有没有被食伤引动，身担不担得起：你身在' + (fv.strong ? '强' : '弱') + '的一边，财星到、又担得起的年份一共扫出 ' + rich.length + ' 个，最靠前的就是上面点名的这些年，所以发财年照这个单子下；金额按七档带宽推：你定档' + tier7 + '，单次大进账的带宽随引动强度分三段，打头年强度 ' + sFirst + ' 取「' + bandFirst + '」，进账最大年 ' + yMax + ' 年强度 ' + sMax + ' 取「' + bandMax + '」';
+    function peakNames(items) {
+      var ns = items.map(function (t) { return t[0] + '年（' + t[1] + '年）'; });
+      if (ns.length === 2) return ns.join('和');
+      return ns.slice(0, -1).join('、') + '和' + ns[ns.length - 1];
+    }
+    function peakBlock(items, whenTxt) {
+      var ties = peakTies(items);
+      if (ties.length === 1) {
+        var t = ties[0];
+        var s1 = richStrength(t[0], t[2]);
+        return [peakSentence(t[0], t[1], t[2], whenTxt),
+          t[0] + ' 年引动强度 ' + s1 + '、量级阶 ' + yearMagnitude(tier7, s1)[1] + '（' + richKind(t[0], t[1], t[2])[1] + '）'];
+      }
+      var shown = ties;
+      var s0 = richStrength(shown[0][0], shown[0][2]);
+      var mg = yearMagnitude(tier7, s0);
+      var kindGroups = [];
+      shown.forEach(function (t) {
+        var k = richKind(t[0], t[1], t[2])[0];
+        var g = null;
+        for (var gi = 0; gi < kindGroups.length; gi++) if (kindGroups[gi][0] === k) { g = kindGroups[gi]; break; }
+        if (g) g[1].push(t[0]); else kindGroups.push([k, [t[0]]]);
+      });
+      function kindPhrase(ys, k) {
+        if (ys.length === 1) return ys[0] + '年这一笔，' + k;
+        return ys.map(function (y) { return y + '年'; }).join('、') + '这几笔，' + k;
+      }
+      var kindTxt = kindGroups.length === 1 ? kindGroups[0][0] : kindGroups.map(function (g) { return kindPhrase(g[1], g[0]); }).join('；');
+      var amt = mg[1] >= 2 ? ('进账量级都在' + mg[0]) : '进账都是小进小出的量';
+      var txt = whenTxt + '是' + peakNames(shown) + '——这' + ties.length + '年同分并列、都是峰值年，' + amt + '。' + kindTxt + '。';
+      var facts = shown.map(function (t) { return t[0] + ' 年'; }).join('、');
+      var factSet = [], seenF = {};
+      shown.forEach(function (t) { var f = richKind(t[0], t[1], t[2])[1]; if (!seenF[f]) { seenF[f] = 1; factSet.push(f); } });
+      factSet.sort();
+      var fact = facts + '并列峰值，引动强度 ' + s0 + '、量级阶 ' + mg[1] + '（' + factSet.join('；') + '）';
+      return [txt, fact];
+    }
+    var nowYear = new Date().getFullYear();
+    var birthYear = null;
+    if (dayunSteps.length && dayunSteps[0].start_age != null) birthYear = dayunSteps[0].start_year - dayunSteps[0].start_age;
+    var pastAll = scored.filter(function (t) { return t[0] < nowYear; });
+    var pastL = pastAll.filter(function (t) { return birthYear === null || t[0] - birthYear >= 18; });
+    if (!pastL.length) pastL = pastAll;
+    var futureL = scored.filter(function (t) { return t[0] >= nowYear; });
+    var peakTxt = '', peakFacts = [];
+    if (pastL.length) {
+      var pb = peakBlock(pastL, '过去赚过大钱的年份');
+      peakTxt += pb[0];
+      peakFacts.push('过去峰值年 ' + pb[1]);
+    }
+    if (futureL.length) {
+      var fb = peakBlock(futureL, '往后能赚大钱的年份');
+      peakTxt += fb[0];
+      peakFacts.push('未来峰值年 ' + fb[1]);
+    }
+    plain.push('发财的年份给你钉死：' + lst + '。打头阵的是' + yFirst + '年（' + gzFirst + '年）：流年天干' + gzFirst[0] + '是你的' + shishen(dm, gzFirst[0]) + '，' + (rootedFirst ? '财星在流年地支里落了根，根气实' : '财星在流年地支里不落根，靠天干透出来发力') + '，正落在' + (stepFirst ? stepFirst.pillar : '起运前') + '运里，' + tagTxt + '。这些年财星到、身又担得起——你身定档' + fv.ws.band + '、财星落在' + caiPlaces + '，钱是往你兜里走的。' + tail + peakTxt + '年份提前摆明，到点把劲使足。');
+    var bRich = '因为从' + y0 + '年逐年扫到' + y1 + '年，逐年看流年的干、支本气与支藏干（中气以上）是不是财星、藏财有没有被食伤引动，身担不担得起：你身在' + (fv.strong ? '强' : '弱') + '的一边，财星到、又担得起的年份一共扫出 ' + rich.length + ' 个，最靠前的就是上面点名的这些年，所以发财年照这个单子下；关键年份的量级按同一套峰值年口径推（内部量级底＋该年引动强度，过去回推、未来前推）：' + (peakFacts.length ? peakFacts.join('；') : '无峰值年可推');
     basis.push(bRich);
     meta.push({ module: '看财', rule: '发财年份（必出）', source: '实现口径（法门九大运口径下推流年）', basis: bRich, must_out: true, rings: 3 });
   } else {
@@ -1333,9 +1491,11 @@ function moduleWealth(pillars, dayunSteps, gender) {
       return d !== 0 ? d : a[0] - b[0];
     })[0];
     var sWorst = poorStrength(worst);
-    var bandWorst = moneyBand(tier7, '破财', sWorst);
-    plain.push('破财的年份给你钉死：' + lstP + '。这些年提前把钱包看住：不借钱、不担保、不冲动投资——破财年破的从来不是行情，是人情和冲动。金额这一块按你的档算：最重的是' + worst[0] + '年（' + worst[1] + '年），' + worst[2].join('、') + '，这一刀按你定档' + tier7 + '的量级在' + bandWorst + '这个数；其余年份引动轻些，照这个数往下减。金额是按你这一档的量级加这次引动的轻重推出来的区间，不是空口报数。');
-    var bPoor = '因为破财就三条路：流年带比劫来夺财、流年地支冲掉财星落脚的地支、身弱又逢财年压身上。从' + y0 + '年逐年扫到' + y1 + '年，这三条占上的年份一共 ' + poor.length + ' 个，所以破财年照这个单子下，跟发财年分开算；金额按七档带宽推：最重的 ' + worst[0] + ' 年占了 ' + worst[2].length + ' 条破财路、强度 ' + sWorst + '，取本档' + tier7 + '单次大破财带宽「' + bandWorst + '」';
+    var RS_KIND = { '比劫夺财': '栽在合伙分账、借钱不还上', '财星逢冲': '栽在投资被套、存量资产动荡上', '财来压身': '栽在贪大扩张、周转压身上' };
+    var worstKind = worst[2].filter(function (r) { return RS_KIND[r]; }).map(function (r) { return RS_KIND[r]; }).join('、');
+    var worstGrade = sWorst >= 3 ? '伤筋动骨的破财年' : (sWorst === 2 ? '破得不轻的破财年' : '破财年');
+    plain.push('破财的年份给你钉死：' + lstP + '。这些年提前把钱包看住：不借钱、不担保、不冲动投资——破财年破的从来不是行情，是人情和冲动。最重的是' + worst[0] + '年（' + worst[1] + '年），' + worst[2].join('、') + '——这一年是' + worstGrade + '，' + worstKind + '。其余年份引动轻些，照这个轻重往下排。');
+    var bPoor = '因为破财就三条路：流年带比劫来夺财、流年地支冲掉财星落脚的地支、身弱又逢财年压身上。从' + y0 + '年逐年扫到' + y1 + '年，这三条占上的年份一共 ' + poor.length + ' 个，所以破财年照这个单子下，跟发财年分开算；轻重按引动面数分：最重的 ' + worst[0] + ' 年占了 ' + worst[2].length + ' 条破财路、大运标记又同向叠上，强度 ' + sWorst + '，定在「' + worstGrade + '」';
     basis.push(bPoor);
     meta.push({ module: '看财', rule: '破财年份（必出）', source: '实现口径（法门九大运口径下推流年）', basis: bPoor, must_out: true, rings: 3 });
   } else {
@@ -1352,9 +1512,8 @@ function moduleWealth(pillars, dayunSteps, gender) {
       var d = b[2] - a[2];
       return d !== 0 ? d : a[0] - b[0];
     })[0];
-    var bandLk = moneyBand(tier7, '漏财', lkWorst[2]);
-    plain.push('漏财的年份给你点名：' + lstL + '。这些年不是大破财，是小口子漏：钱被合作、人情牵着走，借出去难回、垫出去难收。漏得最明显的是' + lkWorst[0] + '年（' + lkWorst[1] + '年），按你定档' + tier7 + '的量级，单次漏财量级在' + bandLk + '这个数——小钱慢慢漏，比一次大破更磨人，这些年借钱、垫资、合伙分账先把规矩立在前头。');
-    var bLeak = '因为漏财跟破财分开算：破财是冲、夺、压的重口子，漏财是流年天干合住财星、或流年地支合住财星落脚的地支，钱被牵走的小口子。从' + y0 + '年逐年扫到' + y1 + '年，合财的年份一共 ' + leak.length + ' 个（已在发财、破财名单里的不重复计）；金额按七档带宽推：最重的 ' + lkWorst[0] + ' 年合的面数最多、强度 ' + lkWorst[2] + '，取本档' + tier7 + '单次漏财带宽「' + bandLk + '」';
+    plain.push('漏财的年份给你点名：' + lstL + '。这些年不是大破财，是小口子漏：钱被合作、人情牵着走，借出去难回、垫出去难收。漏得最明显的是' + lkWorst[0] + '年（' + lkWorst[1] + '年）——小钱慢慢漏，比一次大破更磨人，这些年借钱、垫资、合伙分账先把规矩立在前头。');
+    var bLeak = '因为漏财跟破财分开算：破财是冲、夺、压的重口子，漏财是流年天干合住财星、或流年地支合住财星落脚的地支，钱被牵走的小口子。从' + y0 + '年逐年扫到' + y1 + '年，合财的年份一共 ' + leak.length + ' 个（已在发财、破财名单里的不重复计）；最重的 ' + lkWorst[0] + ' 年合的面数最多、强度 ' + lkWorst[2] + '，所以漏得最明显';
     basis.push(bLeak);
     meta.push({ module: '看财', rule: '漏财年份', source: '实现口径（法门九大运口径下推流年）', basis: bLeak, rings: 3 });
   } else {
@@ -1379,7 +1538,7 @@ function moduleWealth(pillars, dayunSteps, gender) {
   }
   var gf = guanfei(pillars, dayunSteps, gender, fv, counts);
   tech = tech.concat(gf.tech); plain = plain.concat(gf.plain); basis = basis.concat(gf.basis); meta = meta.concat(gf.meta);
-  var summary = { case: caseName, tier: tier, tier_col: tierCol, tier_lv: tierLv, cai_is_ji: caiIsJi, dedao: dedao, form: form,
+  var summary = { case: caseName, tier: tier, tier_col: tierCol, tier_lv: tierLv, cai_is_ji: caiIsJi, dedao: dedao, form: form, top_disk: wealthTopFlag,
     deep: deepR.summary, deep_uncovered: deepR.uncovered };
   return { tech: tech, plain: plain, basis: basis, meta: meta, summary: summary, form: form, tier: tier, dedao: dedao,
     rich_years: rich.map(function (r) { return r[0]; }), poor_years: poor.map(function (r) { return r[0]; }), guanfei: gf.hit };
@@ -1447,6 +1606,20 @@ function bandTier(tier) {
 function moneyBand(tier, kind, strength) {
   var s = Math.max(1, Math.min(3, parseInt(strength, 10) || 1));
   return TIER_BANDS[bandTier(tier)][kind][s - 1];
+}
+
+// 年份量级（2027-01-01 新口径，与 PY money.py year_magnitude 同表同口径）：
+// 只给关键年份，不做终身标签。返回 [量级词, 阶数]。
+var MAGNITUDE_LADDER = ['万量级', '十万量级', '百万量级', '千万量级', '亿量级', '十亿量级'];
+var TIER_MAG_BASE = { '负债': 0, '工薪级': 1, '金领级': 2, '百万级财富': 2, '千万级财富': 3, '亿级': 4, '十亿级': 4 };
+function yearMagnitude(tier, strength) {
+  var t = bandTier(tier);
+  var base = TIER_MAG_BASE[t];
+  var s = Math.max(1, Math.min(3, parseInt(strength, 10) || 1));
+  var idx = base + (s - 2);
+  if (t !== '十亿级') idx = Math.min(idx, 4);
+  idx = Math.max(0, Math.min(5, idx));
+  return [MAGNITUDE_LADDER[idx], idx];
 }
 
 function liunianLeak(pillars, dayunSteps, fv, counts, rich, poor) {
@@ -4034,58 +4207,48 @@ function runDuanshi(pan) {
     var yearBijieWhich = ['比肩', '劫财'].indexOf(ln.gan_god) >= 0 ? ln.gan_god : ln.zhi_god;
     if (tags.indexOf('财运高点') >= 0 && yearCaiXi) {
       var tier7a = bandTier(moduleWealth(C.pillars, C.steps, C.gender).summary.tier);
-      var bandYa = moneyBand(tier7a, '进账', 2);
+      var mgYa = yearMagnitude(tier7a, 2);
+      var magTxtYa = mgYa[1] >= 2 ? ('今年是能赚大钱的年份，单次大进账的量级在' + mgYa[0] + '。') : '今年进账是小进小出的量，胜在稳。';
       var v = '今年财运旺，是几年里难得的好年。运在高点、流年又送财——钱是往你兜里走的节奏。' +
-        '该投的投、该扩的扩，今年手软，年底算账就后悔。' +
-        '金额按你的档算：你定档' + tier7a + '，今年运年两面叠上，单次大进账的量级在' + bandYa + '这个数。';
+        '该投的投、该扩的扩，今年手软，年底算账就后悔。' + magTxtYa;
       var b = '为什么这么断：财运看运和年两层。运这一层，你眼下走' + stepTxt + '，干支带财、身又担得起，' +
         '运的标记是财运高点，十年的底色是进账。年这一层，今年流年' + ln.gz + '干支带财星（' + yearCaiWhich +
         '），财星还是你的喜神——喜神带财到，这叫双层同向。两层都往进里走，所以断你今年旺，把劲使足。' +
-        '金额按七档带宽推：你定档' + tier7a + '，运年两面叠加、强度 2，取本档单次大进账带宽「' + bandYa + '」。';
+        '量级按关键年份口径推：内部量级底＋今年运年两面叠加的引动强度，对到' + mgYa[0] + '这一阶。';
       return wdAns('wealth_year', v, b, '运高点＋流年喜财到位',
         ['课程·法门九大运标记', '课程·喜神到位则顺'], '课程', '');
     }
     if (tags.indexOf('财运高点') >= 0 && yearBijie) {
-      var tier7b = bandTier(moduleWealth(C.pillars, C.steps, C.gender).summary.tier);
-      var bandYb = moneyBand(tier7b, '漏财', 2);
       var v2 = '今年有财来，但守财是重点。运在高点，钱进得来；偏偏今年流年带比劫，' +
         '钱一进门就有人惦记——借钱的、拉你入伙的、请客买单的，全在这一年排队。' +
         '进账归进账，年底剩多少，看你今年手紧不紧。' +
-        '金额按你的档算：你定档' + tier7b + '，今年漏出去的口子，单次漏财量级在' + bandYb + '这个数——进账再多，漏口堵不住，到年底还是空欢喜。';
+        '漏出去的不会是小钱——进账再多，漏口堵不住，到年底还是空欢喜。';
       var b2 = '为什么这么断：运这一层是财运高点（' + stepTxt + '），底子是进账的运，这一点先认。' +
         '年这一层翻脸：今年流年' + ln.gz + '干支带' + yearBijieWhich + '，比劫在盘里就是分财的手——原局财星落在' +
-        caiPlaces + '，有财才有人分。所以今年的断法是：财路开着，漏口也开着，赚多少是运说了算，留多少是你说了算。' +
-        '金额按七档带宽推：你定档' + tier7b + '，运年两面叠加、强度 2，取本档单次漏财带宽「' + bandYb + '」。';
+        caiPlaces + '，有财才有人分。所以今年的断法是：财路开着，漏口也开着，赚多少是运说了算，留多少是你说了算。';
       return wdAns('wealth_year', v2, b2, '运高点＋流年比劫分财',
         ['课程·法门九大运标记', '盲派·宾主（比劫为宾分主财）'], '课程', '');
     }
     if (tags.indexOf('财来压身') >= 0 || (yearCai && !yearCaiXi && !fv.strong)) {
-      var tier7c = bandTier(moduleWealth(C.pillars, C.steps, C.gender).summary.tier);
-      var bandYc = moneyBand(tier7c, '破财', 2);
       var v3 = '今年财运差，是守财年。财来压身——钱看着有，就是落不到你兜里，还容易因为钱惹事、' +
         '垫钱、赔钱。今年一条铁律：不投新项目、不借钱出去、不担保，把现有的守住就是赚。' +
-        '金额按你的档算：你定档' + tier7c + '，今年这种压身的破财，单次量级在' + bandYc + '这个数。';
+        '这种压身的破财，破起来不是小数目，别拿侥幸赌。';
       var b3 = '为什么这么断：你旺衰定档' + fv.ws.verdict + '、身在弱的一边，' +
         (tags.indexOf('财来压身') >= 0 ? '眼下这步运' + stepTxt + '正是财来压身' : '身弱是原局的底子') +
         '。弱身最怕财多，财多就是担子。今年流年' + ln.gz + '又带财星（' + yearCaiWhich +
         '）——财往一个担不动的人身上压，结果不是发财，是破财。' +
-        '所以断你今年差，断法就一个字：守。守住了，今年就是平年；守不住，就是破财年。' +
-        '金额按七档带宽推：你定档' + tier7c + '，运年两面叠加、强度 2，取本档单次大破财带宽「' + bandYc + '」。';
+        '所以断你今年差，断法就一个字：守。守住了，今年就是平年；守不住，就是破财年。';
       return wdAns('wealth_year', v3, b3, '财来压身（守财年）',
         ['课程·法门九三情况（第112–114张）', '盲派·体用（用压体）'], '课程', '');
     }
     if (yearBijie && !fv.strong) {
-      var tier7d = bandTier(moduleWealth(C.pillars, C.steps, C.gender).summary.tier);
-      var sYd = 1 + ((['比肩', '劫财'].indexOf(ln.gan_god) >= 0 && ['比肩', '劫财'].indexOf(ln.zhi_god) >= 0) ? 1 : 0);
-      var bandYd = moneyBand(tier7d, '破财', sYd);
       var v4 = '今年财运防破。流年比劫当道，你身又弱——今年破财的口子开在人情上：' +
         '借出去的钱、抹不开面子的单、跟风投的钱，都是今年的漏点。今年不求进账，求不漏。' +
-        '金额按你的档算：你定档' + tier7d + '，今年这种人情破财，单次量级在' + bandYd + '这个数。';
+        '这种人情破财，破的都是实打实的钱，不是小数目。';
       var b4 = '为什么这么断：今年流年' + ln.gz + '干支带' + yearBijieWhich +
         '。比劫对弱身的人不是帮手，是分财的手——原局财星落在' + (caiPlaces || '盘里') +
         '，有财可分，分的就是你的。运这一层今年又不在高点上帮你，' +
-        '所以断你今年防破：钱出门之前，先问三遍。' +
-        '金额按七档带宽推：你定档' + tier7d + '，流年引动强度 ' + sYd + '，取本档单次大破财带宽「' + bandYd + '」。';
+        '所以断你今年防破：钱出门之前，先问三遍。';
       return wdAns('wealth_year', v4, b4, '流年比劫夺财（弱身）',
         ['盲派·宾主', '课程·法门一劫财口径'], '盲派', '');
     }
@@ -4093,16 +4256,13 @@ function runDuanshi(pan) {
       var seenZ = {}, uniqZ = [];
       caiZhis.forEach(function (z) { if (!seenZ[z]) { seenZ[z] = 1; uniqZ.push(z); } });
       uniqZ.sort();
-      var tier7e = bandTier(moduleWealth(C.pillars, C.steps, C.gender).summary.tier);
-      var bandYe = moneyBand(tier7e, '破财', 2);
       var v5 = '今年财运动荡。流年正冲你藏财的地支——财位被冲开，钱是进进出出的大年：' +
         '有大进账的机会，也有大出血的口子。今年大钱过手要留痕，冲动投资和大额借贷，一律等明年。' +
-        '金额按你的档算：你定档' + tier7e + '，今年冲开的口子，单次大出血量级在' + bandYe + '这个数。';
+        '冲开的口子一旦出血，不会是小钱。';
       var b5 = '为什么这么断：你的财星藏在' + uniqZ.join('、') + '里，财位就定在这些地支上。今年流年地支' +
         ln.zhi + '，正冲' + chongCaiCols.map(function (c) { return POS_CN[c]; }).join('、') + '的' +
         p[chongCaiCols[0]].charAt(1) + '——冲就是动、就是开：财位一动，钱必然大进大出，安稳不了。' +
-        '所以断你今年动荡：不是没钱，是钱坐不住，守法只有一个，慢。' +
-        '金额按七档带宽推：你定档' + tier7e + '，流年冲财位加原局落根、强度 2，取本档单次大破财带宽「' + bandYe + '」。';
+        '所以断你今年动荡：不是没钱，是钱坐不住，守法只有一个，慢。';
       return wdAns('wealth_year', v5, b5, '流年冲财位',
         ['子平·流年冲原局财位', '课程·法门九财位口径'], '子平', '');
     }
@@ -4136,21 +4296,46 @@ function runDuanshi(pan) {
       var lst = years.slice(0, 5).map(function (y) { return y + '年（' + wdYearGanzhi(y) + '年）'; }).join('、');
       var mc = wdMoneyCtx(C);
       var rf = mc.rich[0];
-      var bandF = moneyBand(mc.tier7, '进账', mc.richStrength(rf[0], rf[2]));
+      var mgF = yearMagnitude(mc.tier7, mc.richStrength(rf[0], rf[2]));
+      var cfR = function (t) {
+        return E.CANGGAN[t[1].charAt(1)].slice(0, 2).some(function (cg) { return ['正财', '偏财'].indexOf(shishen(C.dm, cg[0])) >= 0; }) ? 1 : 0;
+      };
       var scoredR = mc.rich.slice().sort(function (a, b) {
-        var sa = mc.richStrength(a[0], a[2]) + (['正财', '偏财'].indexOf(dsBenqiShishen(C.dm, a[1].charAt(1))) >= 0 ? 1 : 0);
-        var sb = mc.richStrength(b[0], b[2]) + (['正财', '偏财'].indexOf(dsBenqiShishen(C.dm, b[1].charAt(1))) >= 0 ? 1 : 0);
+        var sa = mc.richStrength(a[0], a[2]) + cfR(a);
+        var sb = mc.richStrength(b[0], b[2]) + cfR(b);
         return sb !== sa ? sb - sa : a[0] - b[0];
       });
-      var bandM = moneyBand(mc.tier7, '进账', mc.richStrength(scoredR[0][0], scoredR[0][2]));
+      var mgM = yearMagnitude(mc.tier7, mc.richStrength(scoredR[0][0], scoredR[0][2]));
+      var topScR = mc.richStrength(scoredR[0][0], scoredR[0][2]) + cfR(scoredR[0]);
+      var sTopR = mc.richStrength(scoredR[0][0], scoredR[0][2]);
+      var tiesR = scoredR.filter(function (t) {
+        var s = mc.richStrength(t[0], t[2]);
+        return s + cfR(t) === topScR && s === sTopR && yearMagnitude(mc.tier7, s)[1] === mgM[1];
+      });
+      var tieYearsR = function (ts) {
+        var ns = ts.map(function (t) { return t[0] + '年'; });
+        if (ns.length === 2) return ns.join('和');
+        return ns.slice(0, -1).join('、') + '和' + ns[ns.length - 1];
+      };
+      var magTxtR;
+      if (mgM[1] >= 2) {
+        if (tiesR.length === 1) magTxtR = '进账最大的是' + scoredR[0][0] + '年，单次大进账的量级在' + mgM[0] + '——那一年该扩就扩、该收就收。';
+        else if (tiesR.length <= 3) magTxtR = '进账最大的是' + tieYearsR(tiesR) + '，单次大进账的量级都在' + mgM[0] + '——这几年该扩就扩、该收就收。';
+        else magTxtR = '进账最大的是并列的几年——' + tiesR[0][0] + '年到' + tiesR[tiesR.length - 1][0] + '年一共' + tiesR.length + '年同分，单次大进账的量级都在' + mgM[0] + '——这几年该扩就扩、该收就收。';
+      }
+      else if (mgF[1] >= 2) magTxtR = '最靠前的' + rf[0] + '年单次大进账的量级在' + mgF[0] + '。';
+      else magTxtR = '这些年份的进账是小进小出的量，胜在稳，别指望一笔翻身。';
+      var peakBR;
+      if (tiesR.length === 1) peakBR = scoredR[0][0] + '年对到' + mgM[0] + '这一阶';
+      else if (tiesR.length <= 3) peakBR = tieYearsR(tiesR) + '并列峰值、都对到' + mgM[0] + '这一阶';
+      else peakBR = tiesR[0][0] + '年到' + tiesR[tiesR.length - 1][0] + '年共' + tiesR.length + '年并列峰值、都对到' + mgM[0] + '这一阶';
       var v = '发财的年份给你钉死：' + lst + '。' +
         (years.length > 5 ? '一共扫出' + years.length + '个发财年，先点最靠前的几个。' : '') +
-        '这些年财星到、身又担得起，钱是往你兜里走的——年份提前摆明，到点把劲使足，该扩就扩、该收就收。' +
-        '金额按你的档算：你定档' + mc.tier7 + '，最靠前的' + rf[0] + '年单次大进账的量级在' + bandF + '这个数，进账最大的' + scoredR[0][0] + '年量级在' + bandM + '这个数。';
+        '这些年财星到、身又担得起，钱是往你兜里走的——年份提前摆明，到点把劲使足。' + magTxtR;
       var b = '为什么这么断：从' + y0 + '年逐年扫到' + y1 + '年，每一年都对同一条标准——流年干或地支本气是财星，' +
         '同时你担得起这笔财（身在强的一边，或流年同带印比扶身）。占齐两条的年份一共' + years.length +
         '个，就是上面点名的这些。哪年不在名单上，哪年就不是你的发财年，别听别人忽悠提前冲。' +
-        '金额按七档带宽推：你定档' + mc.tier7 + '，' + rf[0] + '年取「' + bandF + '」、' + scoredR[0][0] + '年取「' + bandM + '」，都是本档单次大进账的带宽按引动强度取的段。';
+        '量级按关键年份口径推：内部量级底＋该年引动强度，' + rf[0] + '年对到' + mgF[0] + '这一阶、' + peakBR + '。';
       return wdAns('wealth_rich', v, b, '流年逐年扫描·发财年（必出8）',
         ['课程·法门九大运口径下推流年（实现口径，精度边界见对账表）'], '课程', '');
     }
@@ -4172,15 +4357,16 @@ function runDuanshi(pan) {
         var d = mc2.poorStrength(b) - mc2.poorStrength(a);
         return d !== 0 ? d : a[0] - b[0];
       })[0];
-      var bandW = moneyBand(mc2.tier7, '破财', mc2.poorStrength(worstL));
+      var sW = mc2.poorStrength(worstL);
+      var gradeW = sW >= 3 ? '伤筋动骨的破财年' : (sW === 2 ? '破得不轻的破财年' : '破财年');
       var v = '破财的年份给你钉死：' + lst + '。' +
         (years.length > 5 ? '一共扫出' + years.length + '个破财年，先点最靠前的几个。' : '') +
         '这些年提前把钱包看住：不借钱、不担保、不冲动投资——破财年破的不是行情，就是人情和冲动。' +
-        '金额按你的档算：你定档' + mc2.tier7 + '，最重的是' + worstL[0] + '年，这一刀的量级在' + bandW + '这个数；其余年份引动轻些，照这个数往下减。';
+        '最重的是' + worstL[0] + '年——' + gradeW + '，这一年的钱包看死；其余年份引动轻些，照这个轻重往下排。';
       var b = '为什么这么断：从' + y0 + '年逐年扫到' + y1 + '年，破财年就认三样——比劫来夺财、财星被流年冲、财来压身。' +
         '占上任何一样的年份就是破财年，一共扫出' + years.length + '个，就是上面点名的这些。' +
         '名单之外的年份，钱包是稳的；名单之内的年份，钱出门先过三道关。' +
-        '金额按七档带宽推：你定档' + mc2.tier7 + '，最重的' + worstL[0] + '年取本档单次大破财带宽「' + bandW + '」。';
+        '轻重按引动面数分：最重的' + worstL[0] + '年强度 ' + sW + '，定在「' + gradeW + '」。';
       return wdAns('wealth_lose', v, b, '流年逐年扫描·破财年（必出10）',
         ['课程·法门九大运口径下推流年（实现口径，精度边界见对账表）'], '课程', '');
     }
@@ -4205,19 +4391,16 @@ function runDuanshi(pan) {
     var bijiePlaces = counts['比肩'].places.concat(counts['劫财'].places).slice(0, 3).join('、');
     var which = ['比肩', '劫财'].indexOf(ln.gan_god) >= 0 ? ln.gan_god : ln.zhi_god;
     if (tags.indexOf('防比劫分财') >= 0 || yearBijie) {
-      var tier7L = bandTier(moduleWealth(C.pillars, C.steps, C.gender).summary.tier);
-      var bandL = moneyBand(tier7L, '漏财', tags.indexOf('防比劫分财') >= 0 ? 2 : 1);
       var v = '今年不能借，钉死。' +
         (tags.indexOf('防比劫分财') >= 0 ? '眼下这步运是防比劫分财的运' : '今年流年把比劫带进来了') +
         '——借出去的钱，今年就是肉包子打狗。谁来借都一样：没钱、钱在货上、钱要还贷款，三句话轮着用，今年一分不外借。' +
         '真亲近的人有急事，直接给小钱当送的，不写借。' +
-        '金额也给你交底：按你定档' + tier7L + '的量级，这种年份借出去收不回的单笔，量级在' + bandL + '这个数——不是小钱，更不能借。';
+        '交底一句：这种年份借出去收不回的，不会是小钱——更不能借。';
       var b = '为什么这么断：借钱看比劫——比劫就是盘里「别人伸手」的位置。' +
         (tags.indexOf('防比劫分财') >= 0 ? '你眼下走' + wdStepDesc(step) + '，干支带比劫当值，运的标记就是防比劫分财——运里比劫围着你的财转'
                                          : '今年流年' + ln.gz + '干支带' + which + '，比劫进年就是伸手进年') +
         '。比劫当道之年把钱借出去，盘面写得直白：借的时候是恩人，要的时候是仇人。' +
-        '所以断你今年不借，这一格不讲交情，讲盘面。' +
-        '金额按七档带宽推：你定档' + tier7L + '，取本档单次漏财带宽「' + bandL + '」。';
+        '所以断你今年不借，这一格不讲交情，讲盘面。';
       return wdAns('lend', v, b, '比劫分财之时禁借',
         ['盲派·宾主（比劫为宾伸手）', '课程·法门九大运标记'], '盲派', '');
     }
@@ -5178,7 +5361,7 @@ function runDuanshi(pan) {
     return { tech: tech, plain: plain, basis: basis, meta: meta };
   }
 
-  function domLiuqin(pan, ds) {
+  function domLiuqin(pan, ds, excludeChildren) {
     var base = ds.family;
     var pillars = pan.pillars, gender = pan.input.gender;
     var pos = dsPositions(pillars);
@@ -5186,18 +5369,24 @@ function runDuanshi(pan) {
     var fv = dsFavor(pillars);
     var ke = {};
     base.ke.forEach(function (k) { ke[k] = 1; });
-    var tech = base.tech.concat(ds.children.tech), plain = base.plain.concat(ds.children.plain),
-        basis = base.basis.concat(ds.children.basis), meta = base.meta.concat(ds.children.meta);
+    var tech = base.tech.slice(), plain = base.plain.slice(),
+        basis = base.basis.slice(), meta = base.meta.slice();
+    if (!excludeChildren) {
+      tech = tech.concat(ds.children.tech); plain = plain.concat(ds.children.plain);
+      basis = basis.concat(ds.children.basis); meta = meta.concat(ds.children.meta);
+    }
     var quad = COLS.map(function (c) { return pillars[c]; }).join(' ');
     var dg = gender === 'M' ? '正官' : '食神', sg = gender === 'M' ? '偏官' : '伤官';
     var bothAbsent = !domPlaces(pos, dg).length && !domPlaces(pos, sg).length;
     plain = plain.map(function (ln) {
+      if (excludeChildren) return ln;
       if (ln.indexOf('子女先定位：') === 0) return ln + '你四柱是' + quad + '。';
       if (bothAbsent && ln.indexOf('子女缘的硬伤没有') === 0) return '子女缘先摆明：克子女那一条没占上，没有硬伤这一说；子女星（女儿星' + dg + '、儿子星' + sg + '）在你盘里落在不现，缘分厚薄看子女章的定位和子女宫。你四柱是' + quad + '。';
       if (ln.indexOf('子女缘的硬伤没有') === 0) return ln + '女儿星' + dg + '落在' + domPlaceTxt(domPlaces(pos, dg)) + '、儿子星' + sg + '落在' + domPlaceTxt(domPlaces(pos, sg)) + '。';
       return ln;
     });
     basis = basis.map(function (ln) {
+      if (excludeChildren) return ln;
       if (ln.indexOf('因为子女星的定位分男女') === 0) return ln + '；你四柱是' + quad;
       if (bothAbsent && ln.indexOf('两个子女星都有落点') >= 0) return ln.replace('两个子女星都有落点', '子女星落在不现，硬伤看的是克应、不是星的落点') + '；你四柱是' + quad;
       return ln;
@@ -5209,6 +5398,7 @@ function runDuanshi(pan) {
       ['配偶', gender === 'M' ? ['正财', '偏财'] : ['正官', '偏官'], '克配偶'],
       ['子女', gender === 'M' ? ['正官', '偏官'] : ['食神', '伤官'], '克子女']
     ];
+    if (excludeChildren) rels = rels.filter(function (r) { return r[0] !== '子女'; });
     var keYearTargets = [];
     rels.forEach(function (rel3) {
       var label = rel3[0], gods = rel3[1], keName = rel3[2];
@@ -6206,6 +6396,7 @@ function runDuanshi(pan) {
       health_extra: domHealthExtra(pan, s2),
       family: domFamily(pan, ds, s2),
       liuqin: domLiuqin(pan, ds),
+      liuqin_nc: domLiuqin(pan, ds, true),
       mangpai: domainMangpai(pan, ds, s2)
     };
   }
