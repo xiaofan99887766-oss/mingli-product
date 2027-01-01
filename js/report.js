@@ -158,27 +158,34 @@
 
     var dom = R.runDomains(pan, ds, s2);
 
-    // 身体保养手册（四板块·法门二双通道＋健康域深化分项）
-    sec('身体保养手册', s2.health.tech.concat(dom.health_extra.tech),
-      s2.health.plain.concat(dom.health_extra.plain), s2.health.basis.concat(dom.health_extra.basis));
+    var mp = dom.mangpai;
 
-    // 学业事业（断事＋事业域深化分项） / 财务 / 感情（桃花行移出，独立成桃花章）
-    sec('学业事业使用说明', ds.career.tech.concat(dom.career_extra.tech),
-      ds.career.plain.concat(dom.career_extra.plain), ds.career.basis.concat(dom.career_extra.basis));
+    // 身体保养手册（四板块·法门二双通道＋健康域深化分项＋盲派相穿对应）
+    sec('身体保养手册', s2.health.tech.concat(dom.health_extra.tech).concat(mp.chuan_health.tech),
+      s2.health.plain.concat(dom.health_extra.plain).concat(mp.chuan_health.plain), s2.health.basis.concat(dom.health_extra.basis).concat(mp.chuan_health.basis));
+
+    // 学业事业（断事＋事业域深化分项＋盲派伤官伤尽与偏门财路） / 财务 / 感情（桃花行移出，独立成桃花章）
+    sec('学业事业使用说明', ds.career.tech.concat(dom.career_extra.tech).concat(mp.shangguan.tech).concat(mp.huise.tech),
+      ds.career.plain.concat(dom.career_extra.plain).concat(mp.shangguan.plain).concat(mp.huise.plain), ds.career.basis.concat(dom.career_extra.basis).concat(mp.shangguan.basis).concat(mp.huise.basis));
     sec('财务使用守则', ds.wealth.tech, ds.wealth.plain, ds.wealth.basis);
     var marPairs = ds.marriage.plain.map(function (p2, i2) { return [p2, ds.marriage.basis[i2]]; })
       .filter(function (pr) { return pr[0].indexOf('桃花') !== 0; });
-    sec('感情使用说明', ds.marriage.tech,
-      marPairs.map(function (pr) { return pr[0]; }), marPairs.map(function (pr) { return pr[1]; }));
+    var mpMarTech = mp.anhe.tech.concat(mp.qingjie.tech).concat(mp.gudu.tech).concat(mp.spouse.tech).concat(mp.lianai.tech).concat(mp.chuan_marriage.tech);
+    var mpMarPlain = mp.anhe.plain.concat(mp.qingjie.plain).concat(mp.gudu.plain).concat(mp.spouse.plain).concat(mp.lianai.plain).concat(mp.chuan_marriage.plain);
+    var mpMarBasis = mp.anhe.basis.concat(mp.qingjie.basis).concat(mp.gudu.basis).concat(mp.spouse.basis).concat(mp.lianai.basis).concat(mp.chuan_marriage.basis);
+    sec('感情使用说明', ds.marriage.tech.concat(mpMarTech),
+      marPairs.map(function (pr) { return pr[0]; }).concat(mpMarPlain), marPairs.map(function (pr) { return pr[1]; }).concat(mpMarBasis));
 
-    // 桃花（独立成域）
-    sec('桃花说明', dom.taohua.tech, dom.taohua.plain, dom.taohua.basis);
+    // 桃花（独立成域＋盲派四正桃花）
+    sec('桃花说明', dom.taohua.tech.concat(mp.taohua4.tech), dom.taohua.plain.concat(mp.taohua4.plain), dom.taohua.basis.concat(mp.taohua4.basis));
 
-    // 子女（四板块＋子女域深化分项） / 家庭（父母兄弟＋家宅＋聚离） / 六亲（逐亲定位＋克应）
+    // 子女（四板块＋子女域深化分项） / 家庭（父母兄弟＋家宅＋聚离） / 六亲（逐亲定位＋克应＋盲派入墓、小人、相穿）
     sec('子女说明', s2.children.tech.concat(dom.children_extra.tech),
       s2.children.plain.concat(dom.children_extra.plain), s2.children.basis.concat(dom.children_extra.basis));
     sec('家庭关系说明', dom.family.tech, dom.family.plain, dom.family.basis);
-    sec('六亲说明', dom.liuqin.tech, dom.liuqin.plain, dom.liuqin.basis);
+    sec('六亲说明', dom.liuqin.tech.concat(mp.rumu.tech).concat(mp.xiaoren.tech).concat(mp.chuan_family.tech),
+      dom.liuqin.plain.concat(mp.rumu.plain).concat(mp.xiaoren.plain).concat(mp.chuan_family.plain),
+      dom.liuqin.basis.concat(mp.rumu.basis).concat(mp.xiaoren.basis).concat(mp.chuan_family.basis));
 
     // 人生阶段路线图
     t = []; p = []; b = [];
@@ -266,6 +273,7 @@
     ['qisha', 'kongwang', 'jishen', 'hanzao', 'risk'].forEach(function (k) {
       p = p.concat(ds[k].plain); b = b.concat(ds[k].basis);
     });
+    t = t.concat(mp.chuan_risk.tech); p = p.concat(mp.chuan_risk.plain); b = b.concat(mp.chuan_risk.basis);
     sec('故障预警', t, p, b);
 
     // 一页纸总结
