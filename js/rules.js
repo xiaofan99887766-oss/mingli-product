@@ -5301,6 +5301,903 @@ function runDuanshi(pan) {
     return { tech: tech, plain: plain, basis: basis, meta: meta };
   }
 
+
+  // ================= 盲派深化层（森垚师兄系列，2027-01-01 并入，镜像 domains.py domain_mangpai） =================
+  var MP_SRC = '森垚师兄盲派系列（2027-01-01 并入）';
+  var MP_SRC2 = '盲派/龙虎山口径补（2027-01-01）';
+  var MP_MU = { '木': '未', '火': '戌', '金': '丑', '水': '辰', '土': '辰' };
+  var MP_CHUAN_INFO = {
+    '丑午': ['克穿', '恩怨纠缠、利益反目，多因钱财家产旧怨生恨，明面和气、背地算计', '心脏、脾胃、皮肤', '六穿里最缠人的一组，怨念深、爱翻旧账，事情过了很久也难翻篇'],
+    '子未': ['克穿', '隔阂、背叛、分离，六亲上主长辈与晚辈代沟极深，钱财上暗地破财、被人算计分走利益', '肾、膀胱、脾胃', '力量悬殊大，是一边倒的伤害：未土旺则子水被穿干，子水旺则未土被穿崩'],
+    '寅巳': ['克穿', '突发灾祸、官司是非、车祸磕碰，做事反复无常，好事容易变坏事', '肝胆、神经、四肢', '六穿里烈性最强的一组，突发、猛烈，容易出硬伤、出大事'],
+    '卯辰': ['生穿', '细碎是非、内部矛盾，家人同事窝里斗，鸡毛蒜皮的事互相内耗，事业根基不稳', '肠胃、筋骨', '破坏力不大，但特别磨人，小事不断'],
+    '申亥': ['生穿', '表面和谐、内里算计，朋友合伙人面和心不和、各打各的算盘，财运明赚暗亏', '呼吸系统、肾脏', '慢刀子割肉，不知不觉中被掏空'],
+    '酉戌': ['生穿', '流言猜忌、熟人反目，越亲近的人越容易有隔阂，好心被误解、好事多磨', '肺部、口腔、皮肤', '专伤熟人，伤人于无形']
+  };
+  var MP_TH_ZHENG = {
+    '子': ['寒桃花（智桃花）', '心思细腻敏感，情商高，擅长暗中揣摩人心，外表温柔随和、骨子里清冷孤傲', '暗动型情缘，不直白示好，习惯默默付出、暗中试探，重精神共鸣', '主策划斡旋，适合文案、方案、运筹类工作，口才婉转，擅长私下沟通促成事'],
+    '午': ['烈桃花（气桃花）', '外向热烈，表现力强，爱憎分明、气场足，容易成为人群焦点，脾气来得快去得也快', '热烈型情缘，喜欢就主动追求，表达直接，但容易三分钟热度，情绪起伏大', '主名气感染力，适合销售、宣讲、演艺、对外对接，靠个人魅力拉资源，审美出众'],
+    '卯': ['文桃花（温桃花）', '气质温润儒雅，脾气温和，有书卷气，审美佳，不喜冲突，骨子里有主见、软中带韧', '细腻型情缘，注重仪式感和精神契合，浪漫体贴，但容易优柔寡断、被动纠结', '主文才与设计天赋，适合写作、设计、教育、文职，做事稳当细致，靠口碑与人品积累人脉'],
+    '酉': ['武桃花（财桃花）', '清醒理智，杀伐果断，自带锋芒，社交能力强，处事圆滑通透，感情里偏理性、现实感强', '清醒型情缘，有边界感，看重双方价值匹配，魅力外放但不轻易动心', '主财运与社交办事能力，适合经商、管理、公关，靠人脉换资源，盲派叫桃花带财，桃花旺往往带动财运上涨']
+  };
+  var MP_ANHE_INFO = {
+    '丑寅': ['寅丑暗合（通合）', '寅藏甲丙戊、丑藏己辛癸，甲己合、丙辛合、戊癸合三组全合，是完全意义上的暗合，力量第一', '私下感情极深、暗中合作牢不可破、暗财丰厚隐秘，心思深沉、城府不外露'],
+    '午亥': ['午亥暗合（水火暗契）', '午藏丁己、亥藏壬甲，丁壬合、甲己合两组五合，表面水火相冲、内里隐秘相合，亦合亦战', '爱恨交织，明面吵得凶、背地里关系近，主隐秘桃花、私下利益交换，内心情绪拉扯重'],
+    '卯申': ['卯申暗合（金克木暗合）', '卯藏乙、申藏庚，乙庚合成一组五合，表面金克木、立场对立，实则暗中利益契合', '表面冤家、私下盟友，主暗禄、副业收入、暗中得贵人提携，感情上是欢喜冤家、越吵越分不开']
+  };
+  var MP_ANHE_PAIRS = [['寅', '丑'], ['午', '亥'], ['卯', '申']];
+  var MP_ANHE_COL = {
+    'year': '祖上有隐秘家底或往事，少年时期得暗中贵人相助，也主早年有不公开的心思、懵懂的隐秘情愫',
+    'month': '事业上有私下合作、副业收入，人际里有隐藏盟友，职场暗斗中有人暗中站你这边',
+    'day': '婚姻易有隐秘情事，夫妻表面平和实则各有心事，也主本人城府深，有不为人知的副业、心思与执念',
+    'hour': '晚年有暗财、积蓄，暗中得子女助力，下属里有心腹之人，也主子女有私下的发展路径'
+  };
+  var MP_SANHE = [['申', '子', '辰'], ['寅', '午', '戌'], ['巳', '酉', '丑'], ['亥', '卯', '未']];
+
+  function mpBlock() { return { tech: [], plain: [], basis: [], meta: [] }; }
+  function mpAdd(blk, t, p, b, rule, rings, weak, src) {
+    blk.tech.push(t); blk.plain.push(p); blk.basis.push(b);
+    var m = { module: '盲派', rule: rule, source: src || MP_SRC, basis: b, rings: rings };
+    if (weak) m.weak = true;
+    blk.meta.push(m);
+  }
+  function mpSortedPair(a, b) {
+    return E.ZHI.indexOf(a) <= E.ZHI.indexOf(b) ? [a, b] : [b, a];
+  }
+  function mpIsChuan(a, b) { return dsDamageBetween(a, b).indexOf('穿') >= 0; }
+
+  function domainMangpai(pan, ds, s2) {
+    var pillars = pan.pillars;
+    var gender = pan.input.gender;
+    var dm = pillars.day.charAt(0);
+    var pos = dsPositions(pillars);
+    var counts = dsGodCounts(pillars);
+    var gs = dsGodScores(pillars), scores = gs[0], ws = gs[1];
+    var fv = dsFavor(pillars);
+    var strong = fv.strong, band = ws.band;
+    var zhis = {}; COLS.forEach(function (c) { zhis[c] = pillars[c].charAt(1); });
+    var dayZhi = zhis.day, monthZhi = zhis.month;
+    var kongwang = (pan.kongwang || {}).by_day_pillar || [];
+    var steps = pan.dayun.steps;
+    var rng = stepsRange(steps), y0 = rng[0], y1 = rng[1];
+    var birthYear = parseInt(pan.input.clock_time.slice(0, 4), 10);
+    var shaRules = (s2.shensha && s2.shensha.meta) ? s2.shensha.meta.map(function (m) { return m.rule; }) : [];
+    var quad = COLS.map(function (c) { return pillars[c]; }).join(' ');
+    var mainGod = gender === 'M' ? '正财' : '正官';
+    var sideGod = gender === 'M' ? '偏财' : '偏官';
+    var mainGan = dsGanOfGod(dm, mainGod), sideGan = dsGanOfGod(dm, sideGod);
+    function godN(g) { return counts[g].stem + counts[g].branch; }
+    function placesOf(gods) { var o = []; gods.forEach(function (g) { o = o.concat(domPlaces(pos, g)); }); return o; }
+    function rooted(gods) {
+      var gans = gods.map(function (g) { return dsGanOfGod(dm, g); });
+      return pos.some(function (p) { return p.kind === '藏干' && gans.indexOf(p.gan) >= 0; });
+    }
+    function stemColsOf(gods) { return placesOf(gods).filter(function (p) { return p.kind === '天干'; }).map(function (p) { return p.where; }); }
+    var out = {};
+
+    // ---------- 1. 地支相穿细化 ----------
+    var chuanHits = [];
+    COLS.forEach(function (ca, i) {
+      COLS.slice(i + 1).forEach(function (cb) {
+        if (mpIsChuan(zhis[ca], zhis[cb])) chuanHits.push([ca, cb, mpSortedPair(zhis[ca], zhis[cb])]);
+      });
+    });
+    var bMar = mpBlock(), bFam = mpBlock(), bHea = mpBlock(), bRisk = mpBlock();
+    var seenHealth = [];
+    chuanHits.forEach(function (h) {
+      var ca = h[0], cb = h[1], key = h[2];
+      var info = MP_CHUAN_INFO[key[0] + key[1]];
+      var kind = info[0], xiang = info[1], organ = info[2], feat = info[3];
+      var pairTxt = POS_CN[ca] + pillars[ca] + '与' + POS_CN[cb] + pillars[cb] + '相穿';
+      var b = '因为相穿看两支的藏干生克：' + pairTxt + '（' + key[0] + key[1] + '穿，' + kind + '），这一组落在' + POS_CN[ca] + '和' + POS_CN[cb] + '——支、藏干、柱位三面摆齐了，所以这一穿照「' + xiang.split('，')[0] + '」下';
+      if (ca === 'day' || cb === 'day') {
+        var other = ca === 'day' ? cb : ca;
+        mpAdd(bMar,
+          '分项·婚姻宫相穿：' + pairTxt + '，属' + kind + '。' + feat,
+          '分项·婚姻宫带穿给你钉死：' + zhis[other] + '穿的是你的婚姻宫' + dayZhi + '。穿主' + xiang + '。这一穿是暗耗——不吵明架，专磨感情：' + feat + '。宫里的这一位，平时多让一步、把话说开，就是对这一穿的解法。',
+          b, '相穿·' + key[0] + key[1] + '穿宫', 2);
+      } else {
+        mpAdd(bFam,
+          '分项·相穿：' + pairTxt + '，属' + kind + '。' + feat,
+          '分项·相穿给你钉死：' + pairTxt + '——这是' + kind + '。穿的伤害是内伤、暗耗：' + xiang + '。落在' + POS_CN[ca] + '和' + POS_CN[cb] + '之间，这两头的人和事，平时把账算在明处、把话说在前头，暗耗就少一半。',
+          b, '相穿·' + key[0] + key[1], 2);
+      }
+      if (seenHealth.indexOf(key[0] + key[1]) < 0) {
+        seenHealth.push(key[0] + key[1]);
+        var colsTxt = chuanHits.filter(function (hh) { return hh[2][0] === key[0] && hh[2][1] === key[1]; }).map(function (hh) { return POS_CN[hh[0]] + pillars[hh[0]] + '、' + POS_CN[hh[1]] + pillars[hh[1]]; }).join('、');
+        mpAdd(bHea,
+          '分项·相穿对应：' + key[0] + key[1] + '穿（' + kind + '），对应' + organ + '。',
+          '分项·相穿的对应给你摆明：' + key[0] + key[1] + '穿，对应的是' + organ + '。穿是暗耗，耗在哪儿先摆出来：这一组的日子久了，' + organ.split('、')[0] + '先受累——按课上对应留心，不当诊断，真不舒服去正规医疗机构看。',
+          '因为相穿的对应按两支五行与藏干对：' + key[0] + key[1] + '是' + kind + '，对应' + organ + '；你盘里这一穿落在' + colsTxt + '，支与对应两面齐了，所以对应照这个摆',
+          '相穿对应·' + key[0] + key[1], 2);
+      }
+      if (key[0] === '寅' && key[1] === '巳') {
+        mpAdd(bRisk,
+          '分项·寅巳穿：' + pairTxt + '，六穿烈性最强。',
+          '分项·寅巳穿给你钉死：这一穿在你盘里占上了——寅巳穿是六穿里烈性最强的一组，主突发灾祸、官司是非、车祸磕碰，肝胆、神经、四肢的硬伤都走这一穿。开车、运动、动刀动电的活儿，格外留神；跟人起争执，先退一步，这组穿不经激。',
+          b, '相穿·寅巳穿硬伤', 2);
+      }
+    });
+    if (!chuanHits.length) {
+      mpAdd(bFam,
+        '分项·相穿：六组相穿（子未、丑午、寅巳、卯辰、申亥、酉戌）逐组查过，无一组占上。',
+        '分项·相穿给你钉死：一组没占上。六组穿逐组对过——子未、丑午、寅巳、卯辰、申亥、酉戌，你四柱 ' + quad + ' 里一组都不成对。暗耗、内伤这一路，你盘里没有，关系里的损耗都摆在明处，好处理。',
+        '因为相穿逐组对：你四柱 ' + quad + ' 的六对支里，子未、丑午、寅巳、卯辰、申亥、酉戌六组穿一组都没凑齐，所以相穿下「全无」这一断',
+        '相穿·全无', 2);
+    }
+    out.chuan_marriage = bMar; out.chuan_family = bFam; out.chuan_health = bHea; out.chuan_risk = bRisk;
+
+    // ---------- 2. 地支暗合 ----------
+    var bAnhe = mpBlock();
+    var anheHits = [];
+    MP_ANHE_PAIRS.forEach(function (pair) {
+      var cols = COLS.filter(function (c) { return pair.indexOf(zhis[c]) >= 0; });
+      cols.forEach(function (ca, i) {
+        cols.slice(i + 1).forEach(function (cb) {
+          if (zhis[ca] !== zhis[cb]) anheHits.push([ca, cb, mpSortedPair(zhis[ca], zhis[cb])]);
+        });
+      });
+    });
+    var anheGans = [];
+    anheHits.forEach(function (h) {
+      var ca = h[0], cb = h[1], key = h[2];
+      var info = MP_ANHE_INFO[key[0] + key[1]];
+      var name = info[0], yuanli = info[1], xiang = info[2];
+      [ca, cb].forEach(function (c) {
+        E.CANGGAN[zhis[c]].forEach(function (cg) { if (anheGans.indexOf(cg[0]) < 0) anheGans.push(cg[0]); });
+      });
+      var benqiGods = [dsBenqiShishen(dm, zhis[ca]), dsBenqiShishen(dm, zhis[cb])];
+      var jiSide = benqiGods.filter(function (g) { return fv.ji[g]; });
+      var xiSide = benqiGods.filter(function (g) { return fv.xi[g]; });
+      var yongTxt = xiSide.length === 2 ? ('两头本气' + benqiGods.join('、') + '都归你的喜神——暗合的是用神，主暗中得福')
+        : (jiSide.length === 2 ? ('两头本气' + benqiGods.join('、') + '都归你的忌神——暗合的是忌神，主暗中招祸')
+          : ('两头本气' + benqiGods.join('、') + '一喜一忌——这一合吉凶参半，得看岁运往哪边引'));
+      var colList = []; [ca, cb].forEach(function (c) { if (colList.indexOf(c) < 0) colList.push(c); });
+      var colTxt = colList.map(function (c) { return POS_CN[c] + '：' + MP_ANHE_COL[c]; }).join('；');
+      var b = '因为暗合看藏干五合：' + yuanli + '；这一组落在' + POS_CN[ca] + pillars[ca] + '和' + POS_CN[cb] + pillars[cb] + '，本气是' + benqiGods.join('、') + '——藏干、柱位、喜忌三面摆齐了，所以这一暗合照实情下';
+      mpAdd(bAnhe,
+        '分项·暗合：' + name + '，落在' + POS_CN[ca] + pillars[ca] + '与' + POS_CN[cb] + pillars[cb] + '。' + yongTxt,
+        '分项·暗合给你钉死：' + name + '占上了——' + yuanli + '。象义是：' + xiang + '。柱位定领域：' + colTxt + '。用忌这一面：' + yongTxt + '。暗合是伏笔，原局只算埋下，岁运透出对应藏干的年份才落地显形。',
+        b, '暗合·' + name.slice(0, 4), 3);
+      var chonged = [];
+      [ca, cb].forEach(function (c) {
+        COLS.forEach(function (oc) {
+          if (oc !== ca && oc !== cb && dsChongPair(zhis[oc], zhis[c])) chonged.push(POS_CN[oc] + pillars[oc] + '冲' + POS_CN[c] + pillars[c]);
+        });
+      });
+      if (chonged.length) {
+        mpAdd(bAnhe,
+          '分项·暗合逢明冲：' + chonged.join('；') + '。',
+          '分项·暗合的破口给你摆明：暗合怕明冲不怕暗刑——你盘里' + chonged.join('；') + '。这一冲把暗合摆到明面上，一旦撕破，反噬比明合更重：暗中的合作、感情、钱财，逢冲的年份和场合都要防突然翻脸。平时把暗线里的账留个凭据，就是防这一手。',
+          '因为暗合的破口看明冲：' + name + '这一组暗合的两头里，' + chonged.join('；') + '——暗合与明冲两面齐了，所以破口照这个摆',
+          '暗合逢明冲·' + name.slice(0, 4), 2);
+      }
+    });
+    if (anheHits.length) {
+      var spGans = [mainGan, sideGan];
+      var darkCols = [];
+      anheHits.forEach(function (h) { [h[0], h[1]].forEach(function (c) { if (darkCols.indexOf(c) < 0) darkCols.push(c); }); });
+      darkCols.sort(function (a, b) { return COLS.indexOf(a) - COLS.indexOf(b); });
+      var spDark = darkCols.filter(function (c) {
+        return E.CANGGAN[zhis[c]].some(function (cg) { return spGans.indexOf(cg[0]) >= 0; });
+      });
+      if (spDark.length) {
+        var spSorted = spGans.slice().sort();
+        mpAdd(bAnhe,
+          '分项·感情暗合象：配偶星' + spSorted.join('、') + '藏在暗合之支' + spDark.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、') + '。',
+          '分项·感情暗合象给你钉死：占上了。' + (gender === 'M' ? '妻星' : '夫星') + '的星（' + spSorted.join('、') + '）藏在暗合的地支里——感情上主有不公开的牵绊：地下关系、难见光的情愫，或是心里装着一个人不往外说。星藏得深，外人看不出来，自己心里最清楚。这一象摆在这儿，往哪边走是你的事，盘只负责把暗线挑明。',
+          '因为感情暗合象看配偶星的藏处：' + mainGod + mainGan + '在你盘里藏在' + spDark.map(function (c) { return POS_CN[c] + pillars[c] + '藏' + E.CANGGAN[zhis[c]].filter(function (cg) { return spGans.indexOf(cg[0]) >= 0; }).map(function (cg) { return cg[0]; }).join('、'); }).join('、') + '，这几支正参与暗合——星与暗合两面齐了，所以感情暗合象照「占上」下',
+          '暗合·感情暗合象', 2);
+      }
+      var trig = [];
+      for (var y = y0; y <= y1; y++) { if (anheGans.indexOf(yearGanzhi(y).charAt(0)) >= 0) trig.push(y); }
+      if (trig.length) {
+        var named = trig.slice(0, 6);
+        mpAdd(bAnhe,
+          '分项·暗合引动年扫描（' + y0 + '–' + y1 + ' 年）：流年透出暗合藏干 ' + trig.length + ' 年。',
+          '分项·暗合引动年给你点名：' + domFmtYears(named) + '。这些年流年天干透出你暗合里藏着的干——暗事在这些年份摆到明面上：暗中的合作浮出水面、暗财见光、隐秘的感情也容易挑明。是吉是凶，回去对上面那条用忌：合用神的年份是得福，合忌神的年份是招祸。',
+          '因为暗合的引动看流年透干：你暗合里藏的干是' + anheGans.slice().sort().join('、') + '，从 ' + y0 + ' 年逐年扫到 ' + y1 + ' 年，流年天干透出这些干的年份一共 ' + trig.length + ' 个，点名的这 ' + named.length + ' 年都在单子上——伏笔与引动两面齐了，所以引动年照这个单子下',
+          '暗合引动年', 2);
+      }
+    } else {
+      mpAdd(bAnhe,
+        '分项·暗合：正统三组（寅丑、午亥、卯申）逐组查过，无一组占上。',
+        '分项·暗合给你钉死：一组没占上。寅丑、午亥、卯申三组正统暗合逐组对过，你四柱 ' + quad + ' 里一组都不成对。你的合都是明合，摆在台面上——关系、合作、感情都走明路，没有藏在骨子里的暗线。',
+        '因为暗合逐组对藏干五合：你四柱 ' + quad + ' 的支里，寅丑、午亥、卯申三组一组都没凑齐，藏干五合的底层契合无从谈起，所以暗合下「全无」这一断',
+        '暗合·全无', 2);
+    }
+    out.anhe = bAnhe;
+
+    // ---------- 3. 四正桃花 ----------
+    var bTh4 = mpBlock();
+    var zhengCols = COLS.filter(function (c) { return ['子', '午', '卯', '酉'].indexOf(zhis[c]) >= 0; });
+    var zhengDistinct = [];
+    zhengCols.forEach(function (c) { if (zhengDistinct.indexOf(zhis[c]) < 0) zhengDistinct.push(zhis[c]); });
+    var nZheng = zhengDistinct.length;
+    zhengDistinct.forEach(function (z) {
+      var info = MP_TH_ZHENG[z];
+      var cols = zhengCols.filter(function (c) { return zhis[c] === z; });
+      var god = dsBenqiShishen(dm, z);
+      var wall = cols.every(function (c) { return c === 'year' || c === 'month'; }) ? '墙内（年月柱）'
+        : (cols.every(function (c) { return c === 'day' || c === 'hour'; }) ? '墙外（日时柱）' : '墙内墙外都有');
+      mpAdd(bTh4,
+        '分项·四正桃花·' + z + '：' + info[0] + '，落在' + cols.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、') + '，属' + wall + '，本气' + god + '归' + (fv.xi[god] ? '喜' : '忌') + '神。',
+        '分项·' + z + info[0] + '给你钉死：' + cols.map(function (c) { return POS_CN[c]; }).join('、') + '。性情：' + info[1] + '。感情：' + info[2] + '。事业才气：' + info[3] + '。这一支落在' + cols.map(function (c) { return POS_CN[c]; }).join('、') + '——' + (wall.indexOf('墙内（') === 0 ? '墙内桃花主婚前正缘、夫妻恩爱，怕逢冲，冲则墙门大开、外人易介入' : (wall.indexOf('墙外') === 0 ? '墙外桃花主婚后外缘，为用神反主婚后靠异性贵人得助力，带忌神逢刑冲则易因情惹祸' : '内外都有，婚前婚后两头都占')) + '。',
+        '因为四正桃花逐支对：' + z + '在你盘里落在' + cols.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、') + '，本气' + god + '归' + (fv.xi[god] ? '喜' : '忌') + '神，柱位属' + wall + '——支、柱位、喜忌三面摆齐了，所以这一支桃花照实情下',
+        '四正桃花·' + z, 3);
+    });
+    var cntTxt, cntPlain;
+    if (nZheng === 0) { cntTxt = '一位不占'; cntPlain = '四正桃花一位不占——子午卯酉在你四柱里一个不见。你不是靠魅力气场吃饭的人，桃花这一路走咸池那条正路，盘面在桃花章里摆着。'; }
+    else if (nZheng === 1) { cntTxt = '带 1 个，正常水平'; cntPlain = '带 1 个正桃花，属正常水平：长相端正、异性缘尚可，有某一方面才情，感情经历平稳，不逢冲刑多为正缘。'; }
+    else if (nZheng <= 3) { cntTxt = '带 ' + nZheng + ' 个，魅力强'; cntPlain = '带 ' + nZheng + ' 个正桃花：魅力强、异性缘旺、多才多艺、人际关系好；但感情选择多，心思容易分散——桃花里的那一支若为忌神，则多情易滥、因情内耗重。'; }
+    else { cntTxt = '四正全见'; cntPlain = '子午卯酉四正全见，盲派叫「四正全」格局：聪明绝顶、风情万种、人缘极广；但心性浮动、定力差，感情多波折，一生情感丰富但难安稳，古诀「子午卯酉全，男多风流女多妍」，多主半生情债。这一格的解法不在躲桃花，在定心性。'; }
+    mpAdd(bTh4,
+      '四正桃花定断：' + cntTxt + '（子午卯酉见 ' + (zhengDistinct.join('、') || '无') + '）。',
+      '四正桃花定断给你钉死：' + cntPlain,
+      '因为四正桃花数的是子午卯酉在四柱的见支：你四柱 ' + quad + ' 里见的是' + (zhengDistinct.join('、') || '无') + '，一共 ' + nZheng + ' 支——支与个数两面摆齐了，所以四正桃花照「' + cntTxt + '」下',
+      '四正桃花·定断', 2);
+    var zhen = [];
+    MP_SANHE.forEach(function (grp) {
+      var th = DOM_XIANCHI[grp[0]];
+      var allIn = grp.every(function (z) { return COLS.some(function (c) { return zhis[c] === z; }); });
+      if (allIn && zhengDistinct.indexOf(th) >= 0) zhen.push(grp.join('') + '局带' + th);
+    });
+    if (zhen.length) {
+      mpAdd(bTh4,
+        '分项·真桃花：' + zhen.join('；') + '。',
+        '分项·真桃花给你钉死：占上了——' + zhen.join('；') + '。四正桃花遇上对应的三合局才算真桃花，力量加倍、应事更明显：这一支桃花在你身上不是虚的，缘分、名气、才气都跟着它动。',
+        '因为真桃花看三合引动：' + zhen.join('；') + '——局与桃花支两面齐了，所以真桃花照「占上」下',
+        '四正桃花·真桃花', 2);
+    }
+    var jieSha = [];
+    zhengDistinct.forEach(function (z) {
+      var cols = zhengCols.filter(function (c) { return zhis[c] === z; });
+      var dmg = [];
+      cols.forEach(function (c) {
+        COLS.forEach(function (oc) {
+          if (oc !== c) {
+            if (dsChongPair(zhis[oc], z) && dmg.indexOf('冲') < 0) dmg.push('冲');
+            if (mpIsChuan(zhis[oc], z) && dmg.indexOf('穿') < 0) dmg.push('穿');
+            if (dsDamageBetween(zhis[oc], z).indexOf('刑') >= 0 && dmg.indexOf('刑') < 0) dmg.push('刑');
+          }
+        });
+      });
+      var god = dsBenqiShishen(dm, z);
+      if (dmg.length) jieSha.push(z + '桃花逢' + dmg.sort().join('、') + '，桃花变煞，主感情破裂、因情生怨、因情破财');
+      if (cols.some(function (c) { return zhis[c] === REN[dm] || god === '劫财'; })) jieSha.push(z + '桃花遇羊刃、劫财，为桃花劫，易因色招灾、惹是非');
+      if (god === '偏官') jieSha.push(z + '桃花本气是七杀，为桃花煞，易因色招灾、惹是非官司');
+    });
+    if (jieSha.length) {
+      mpAdd(bTh4,
+        '分项·桃花劫煞：' + jieSha.join('；') + '。',
+        '分项·桃花劫煞给你钉死：占上了——' + jieSha.join('；') + '。桃花逢冲穿刑就变煞，带刃带杀就成劫成煞：这一路桃花来的时候，先把人看清再动心，钱和名声都别先交出去。',
+        '因为桃花劫煞看桃花支的受损与带煞：' + jieSha.join('；') + '——桃花支与冲穿刑、羊刃劫财、七杀逐项对过，占上的摆在这儿，所以劫煞照这个单子下',
+        '四正桃花·劫煞', 2);
+    }
+    var thGods = zhengDistinct.map(function (z) { return dsBenqiShishen(dm, z); });
+    var yjPlain, yjRule;
+    if (nZheng && thGods.every(function (g) { return fv.xi[g]; })) {
+      yjPlain = '桃花为用神：吉。魅力大、贵人多，靠异性缘得助力，事业财运随桃花旺而上涨，夫妻感情和睦，生活有情趣。' + (strong ? '你身又担得起——身旺能担，桃花是福气。' : '只是你身偏弱，担桃花要留三分力，别让桃花反过来耗你。');
+      yjRule = '四正桃花·为用';
+    } else if (nZheng && thGods.every(function (g) { return fv.ji[g]; })) {
+      yjPlain = '桃花为忌神：凶。多情滥情、沉迷酒色这一路，是你盘里桃花的底色——容易因情破财、败坏名声，招惹是非。' + (!strong ? '你身担不住，桃花是拖累：这一格要守心，墙外桃花尤其要收。' : '好在你身担得起，忌神桃花压不垮你，管住分寸就是。');
+      yjRule = '四正桃花·为忌';
+    } else if (nZheng) {
+      yjPlain = '桃花喜忌参半：有的支是喜神、有的是忌神——喜的那一支是人缘才气，忌的那一支是情债内耗，分开看，别一锅烩。';
+      yjRule = '四正桃花·喜忌参半';
+    } else {
+      yjPlain = '四正桃花不占，用忌无从谈起——桃花这一块看咸池那条线。';
+      yjRule = '四正桃花·无';
+    }
+    mpAdd(bTh4,
+      '分项·桃花用忌：四正桃花本气 ' + (zhengDistinct.map(function (z) { return z + dsBenqiShishen(dm, z); }).join('、') || '无') + '。',
+      '分项·桃花用忌给你钉死：' + yjPlain,
+      '因为桃花的吉凶看用忌：四正桃花各支本气是' + (zhengDistinct.map(function (z) { var g = dsBenqiShishen(dm, z); return z + '本气' + g + '归' + (fv.xi[g] ? '喜' : '忌') + '神'; }).join('、') || '无') + '，归喜归忌逐支对过，你定档' + band + '、身' + (strong ? '强' : '弱') + '——支、喜忌、旺衰三面摆齐了，所以桃花用忌照这个下',
+      yjRule, nZheng ? 3 : 1, nZheng === 0);
+    out.taohua4 = bTh4;
+
+    // ---------- 4. 伤官伤尽 ----------
+    var bSg = mpBlock();
+    var sgGan = dsGanOfGod(dm, '伤官');
+    var sgN = godN('伤官');
+    var guanN = godN('正官') + godN('偏官');
+    var guanScore = scores['正官'] + scores['偏官'];
+    var yinScore = scores['正印'] + scores['偏印'];
+    var caiScore = scores['正财'] + scores['偏财'];
+    var sgWx = E.GAN_WUXING[E.GAN.indexOf(sgGan)];
+    var dmWx = E.GAN_WUXING[E.GAN.indexOf(dm)];
+    var wxNote = ({ '火|土': '火土伤官宜伤尽——你这一路正是宜伤尽的五行，伤尽取贵对路。',
+      '金|水': '金水伤官喜见官——你这一路反以见官为美，官星不是敌人，是点睛的那一位，伤尽反而不是最优解。',
+      '木|火': '木火伤官宜显达——你这一路宜显达，才华要亮出来，藏着掖着反而埋没。',
+      '水|土': '水土伤官宜顺境——你这一路宜顺境，顺势而为比硬破局更得利。' })[dmWx + '|' + sgWx] || '';
+    if (sgN === 0) {
+      mpAdd(bSg,
+        '分项·伤官伤尽：伤官不现，伤尽无从谈起。',
+        '分项·伤官伤尽先记象：伤官在你盘里不现——这一格没有星，制官得官的局无从谈起。你的贵不走伤官这条路，看格局那一条钉死的路走。',
+        '因为伤官伤尽先看伤官这颗星：你四柱 ' + quad + ' 里伤官透藏全无，只有「不现」这一面，第二面印证没占齐，所以伤官伤尽只记象、不下死断',
+        '伤官伤尽·无星', 1, true);
+    } else if (guanN === 0) {
+      mpAdd(bSg,
+        '分项·伤官伤尽：伤官现 ' + sgN + ' 处，全局无一点官星气。',
+        '分项·伤官伤尽给你摆明：假伤官——你盘里伤官现 ' + sgN + ' 处，但全局天干地支一点官星气都没有，这叫「无官可伤」，绝非伤官伤尽。没有官可制，就没有制官得官那份贵。你的伤官是才华本身，往食伤生财那条路上使，别拿它当破格上位的局。',
+        '因为伤官伤尽的前提是有官可伤：你四柱 ' + quad + ' 里伤官落 ' + domPlaceTxt(placesOf(['伤官'])) + '、共 ' + sgN + ' 处，官星正官偏官透藏全无——伤官与官星两面只占伤官一面，所以下「假伤官、无官可伤」这一断',
+        '伤官伤尽·假伤官', 2);
+    } else {
+      var sgTypes = [];
+      var yinGuard = (godN('正印') + godN('偏印')) >= 1 && yinScore >= Math.max(2.0, guanScore * 0.5);
+      if (counts['伤官'].stem >= 1 && scores['伤官'] >= guanScore * 1.5 && !yinGuard) sgTypes.push('制伏型（伤官透干有根、力量压过官星，官星又无印护卫，被制得干净）');
+      var zgGan = dsGanOfGod(dm, '正官');
+      if (HE_PAIR[sgGan] === zgGan && counts['正官'].stem >= 1 && counts['正官'].branch === 0) sgTypes.push('合尽型（伤官' + sgGan + '合正官' + zgGan + '，官星只透干无根，被合得本气消失）');
+      var sgCols = stemColsOf(['伤官']);
+      if (sgCols.indexOf('month') >= 0 && guanScore < 3.0) sgTypes.push('远上型（伤官居月柱官位，官星势弱、离得远，无力管束伤官）');
+      if (sgTypes.length) {
+        var verdict, vplain;
+        if (strong) {
+          verdict = '真伤官成格';
+          vplain = '分项·伤官伤尽给你钉死：真伤官成格——' + sgTypes.join('；') + '。伤官伤尽是制官得官的做功局：官星是目标，伤官是武器，你靠真本事把规则、资源与权力握在手里，是逆势破局、破格上位的贵。你身又担得起这个局——制官得贵这条路，你走得通。事业上靠专业、口才、才华或创意得地位，适合创业、技术研发、文化艺术、律师、咨询、自媒体。' + wxNote;
+        } else {
+          verdict = '伤尽架子成、身担不起';
+          vplain = '分项·伤官伤尽给你摆明：架子是伤尽的架子——' + sgTypes.join('；') + '；但你定档' + band + '、身担不起这个局。身弱伤官旺，是聪明反被聪明误：才华压过官星，身子先受不了，体弱多事。这一格先补身，局才轮得到你担。' + wxNote;
+        }
+        mpAdd(bSg,
+          '分项·伤官伤尽：' + verdict + '——' + sgTypes.join('；') + '。伤官账 ' + fmt1(scores['伤官']) + ' 分，官星账 ' + fmt1(guanScore) + ' 分，印账 ' + fmt1(yinScore) + ' 分。',
+          vplain,
+          '因为伤官伤尽看三面：伤官落' + domPlaceTxt(placesOf(['伤官'])) + '、账 ' + fmt1(scores['伤官']) + ' 分，官星落' + domPlaceTxt(placesOf(['正官', '偏官'])) + '、账 ' + fmt1(guanScore) + ' 分，印星账 ' + fmt1(yinScore) + ' 分护卫' + (yinGuard ? '成势' : '不成势') + '；你定档' + band + '——伤官、官星、身旺三面摆齐了，所以伤官伤尽照「' + verdict + '」下',
+          '伤官伤尽·' + verdict, 3);
+        if (strong) {
+          var caiSteps = steps.filter(function (s) { return ['正财', '偏财'].indexOf(shishen(dm, s.pillar.charAt(0))) >= 0 || ['正财', '偏财'].indexOf(dsBenqiShishen(dm, s.pillar.charAt(1))) >= 0; });
+          if (caiSteps.length) {
+            mpAdd(bSg,
+              '分项·伤尽大运忌财：财运步 ' + caiSteps.map(function (s) { return s.pillar + '运（' + s.start_year + '–' + (s.start_year + 9) + '年）'; }).join('、') + '。',
+              '分项·伤尽的运给你钉死：原局伤官伤尽，大运走财运会「伤而不尽」——财一来就生官，官星复活，伤官制不住，应灾非轻。这几步财运（' + caiSteps.map(function (s) { return s.pillar + '运（' + s.start_year + '年起）'; }).join('、') + '）里，升职、签约、跟规则打交道的事格外收着，别在这些年硬碰硬。',
+              '因为伤尽怕财生官：你大运逐个对过，天干或地支本气带财的步是' + caiSteps.map(function (s) { return s.pillar + '运'; }).join('、') + '——成格与财运步两面齐了，所以伤而不尽的运照这个单子点',
+              '伤官伤尽·伤而不尽之运', 2);
+          }
+        }
+      } else {
+        mpAdd(bSg,
+          '分项·伤官伤尽：三型逐型查过，无一型成格。伤官账 ' + fmt1(scores['伤官']) + ' 分，官星账 ' + fmt1(guanScore) + ' 分，印账 ' + fmt1(yinScore) + ' 分。',
+          '分项·伤官伤尽给你摆明：没成格。制伏型差在' + (scores['伤官'] < guanScore * 1.5 ? '伤官力量压不过官星' : '官星有印护卫') + '；合尽型差在伤官' + sgGan + '合不到正官' + zgGan + '或官星有根；远上型差在伤官没居官位或官星不弱。三型都没占上——你的伤官是才华星，不是伤尽的局，才华往生财那条路上使最实在。',
+          '因为伤官伤尽三型逐型对：伤官落' + domPlaceTxt(placesOf(['伤官'])) + '、账 ' + fmt1(scores['伤官']) + ' 分，官星账 ' + fmt1(guanScore) + ' 分，印账 ' + fmt1(yinScore) + ' 分——制伏要伤官压官且官无印护、合尽要伤官合正官且官无根、远上要伤官居官位且官弱，三型的条件逐条对过都没占齐，所以伤官伤尽下「未成格」这一断',
+          '伤官伤尽·未成格', 2);
+      }
+      if (scores['伤官'] < guanScore && caiScore > 0) {
+        mpAdd(bSg,
+          '分项·伤官见官隐患：伤官账 ' + fmt1(scores['伤官']) + ' 分压不过官星账 ' + fmt1(guanScore) + ' 分，财账 ' + fmt1(caiScore) + ' 分又生官。',
+          '分项·伤官见官给你钉死：隐患占上了——伤官旺、有财生官，伤官又制不住官星，这就是伤官见官、为祸百端。事业上小人多、是非多，容易触犯规则，升职受阻，项目横生枝节；感情上矛盾激化。这一格的解法是印：读书、资质、靠山到位，伤官的锋芒才有处安放。',
+          '因为伤官见官看三面：伤官账 ' + fmt1(scores['伤官']) + ' 分、官星账 ' + fmt1(guanScore) + ' 分，伤官压不过官星；财星账 ' + fmt1(caiScore) + ' 分在中间生官——伤官、官星、财三面齐了，所以伤官见官照「隐患占上」下',
+          '伤官见官·隐患', 3);
+      }
+    }
+    out.shangguan = bSg;
+
+    // ---------- 5. 入墓 ----------
+    var bRumu = mpBlock();
+    var rumuGroups = [
+      ['官杀', ['正官', '偏官'], gender === 'M' ? '男命仕途压力大，遇事常被旧事重提' : '感情多波折，遇事常被旧事重提'],
+      ['财星', ['正财', '偏财'], '财运起伏大，投资易被套，钱财难聚'],
+      ['食伤', ['食神', '伤官'], '子女缘薄，或与子女沟通有隔阂，子女幼年体质偏弱，晚年子女帮扶不多' + (gender === 'F' ? '；女命另主生育易波折、得子晚' : '')],
+      ['手足星（比劫）', ['比肩', '劫财'], '兄弟姐妹助力少，手足多分散各地、联系不紧密，合伙共事易散伙'],
+      ['母星（正印）', ['正印'], '母亲助力弱，从小得到的母性照拂偏少，母亲体质欠佳，学业事业上长辈靠山不足'],
+      ['夫妻星', [mainGod], gender === 'M' ? '妻缘薄，婚姻不顺，妻子体质偏弱，夫妻易聚少离多，感情缘分趋淡，宜晚婚' : '夫缘偏弱，婚恋多波折，丈夫能力普通、体质偏弱，婚姻易长期被动、冷淡分居']
+    ];
+    var rumuFound = [];
+    rumuGroups.forEach(function (grp) {
+      var label = grp[0], gods = grp[1], yuyi = grp[2];
+      var ps = placesOf(gods);
+      if (!ps.length) return;
+      var gans = []; ps.forEach(function (p) { if (gans.indexOf(p.gan) < 0) gans.push(p.gan); });
+      gans.sort();
+      var mus = []; gans.forEach(function (g) { var m = MP_MU[E.GAN_WUXING[E.GAN.indexOf(g)]]; if (mus.indexOf(m) < 0) mus.push(m); });
+      mus.sort();
+      var meet = ps.filter(function (p) { return mus.indexOf(p.zhi) >= 0; });
+      if (!meet.length) return;
+      var gscore = gods.reduce(function (s, g) { return s + scores[g]; }, 0);
+      var isRooted = rooted(gods);
+      var weak = gscore < 4.0 || !isRooted;
+      var damaged = meet.some(function (p) { return COLS.some(function (oc) { return oc !== p.where && dsBadBetween(p.zhi, zhis[oc]).length > 0; }); });
+      var duo = gans.some(function (g) { return pos.filter(function (p) { return p.gan === g; }).length >= 2; });
+      var zhiSet = []; COLS.forEach(function (c) { if (zhiSet.indexOf(zhis[c]) < 0) zhiSet.push(zhis[c]); });
+      var changshengHit = gans.some(function (g) { return zhiSet.some(function (z) { return E.changsheng(g, z) === '长生'; }); });
+      var typeNames = [];
+      if (changshengHit && weak) typeNames.push('长生入墓');
+      if (duo && weak) typeNames.push('多而入墓（多则成墓，同墓藏库）');
+      if (damaged) typeNames.push('伤而入墓（伤则死，死则藏）');
+      if (!typeNames.length && weak) typeNames.push('弱而入墓');
+      var muZhi = meet[0].zhi;
+      var kai = COLS.some(function (oc) { return zhis[oc] !== muZhi && dsChongPair(zhis[oc], muZhi); });
+      var bi = COLS.some(function (oc) { return oc !== meet[0].where && zhis[oc] !== muZhi && dsLiuhePair(zhis[oc], muZhi); });
+      var kuState = kai ? '开墓（逢冲）' : (bi ? '闭墓（逢六合，死墓）' : '墓门未动');
+      var fact = gods.join('、') + '落' + domPlaceTxt(ps) + '，账 ' + fmt1(gscore) + ' 分，' + (isRooted ? '有根' : '无根') + '；见墓：' + gans.join('、') + '的墓支是' + mus.join('、') + '，落在' + meet.map(function (p) { return POS_CN[p.where] + pillars[p.where]; }).join('、');
+      if (typeNames.length) {
+        rumuFound.push([label, muZhi, kai]);
+        mpAdd(bRumu,
+          '分项·' + label + '入墓：' + fact + '。入墓类型：' + typeNames.join('、') + '。墓库状态：' + kuState + '。',
+          '分项·' + label + '入墓给你钉死：占上了——' + gods.join('、') + mus.map(function (m) { return '藏进' + m + '墓'; }).join('、') + '。入墓主困顿、封禁、缘分薄：' + yuyi + '。墓库现在是' + kuState + (kai && ['母星（正印）', '夫妻星', '手足星（比劫）', '食伤'].indexOf(label) >= 0 ? '；逢冲开墓是转机口，但六亲墓逢冲反主这位亲的健康风险升高，盲派叫「开墓收人」，逢冲的年份要多照应' : (kai ? '；逢冲开墓，能量释放，是这一星的转机口' : (bi ? '；墓门被六合锁死，凶性加倍' : ''))) + '。',
+          '因为入墓看三面：' + fact + '；入墓类型占上' + typeNames.join('、') + '——星、墓支、旺衰损伤三面摆齐了，所以' + label + '入墓照「占上」下',
+          '入墓·' + label, 3);
+      } else {
+        mpAdd(bRumu,
+          '分项·' + label + '入库：' + fact + '。墓库状态：' + kuState + '。',
+          '分项·' + label + '入库给你钉死：是入库不是入墓——这颗星旺衰有气、有根帮扶，见墓是积蓄、藏力、沉淀：' + (label === '财星' ? '钱财入库主积蓄、藏力，家底越攒越厚' : '这一星的力量沉得住、攒得下，是底子不是困局') + '。库是攒东西的地方，逢冲开库就是收获的时候。',
+          '因为入库与入墓只差旺衰一面：' + fact + '；这颗星有气有根、无伤无损——星、墓支、旺衰三面摆齐了，所以照「入库」下',
+          '入库·' + label, 3);
+      }
+    });
+    if (rumuFound.length) {
+      rumuFound.forEach(function (rf) {
+        var label = rf[0], muZhi = rf[1];
+        var years = [];
+        for (var y = y0; y <= y1; y++) { if (dsChongPair(yearGanzhi(y).charAt(1), muZhi)) years.push(y); }
+        if (years.length) {
+          var isQin = ['母星（正印）', '夫妻星', '手足星（比劫）', '食伤'].indexOf(label) >= 0;
+          mpAdd(bRumu,
+            '分项·' + label + '开墓年扫描（' + y0 + '–' + y1 + ' 年）：流年冲' + muZhi + '墓 ' + years.length + ' 年。',
+            '分项·' + label + '开墓年给你点名：' + domFmtYears(years.slice(0, 5)) + '。这些年流年冲开' + label + '的墓支' + muZhi + '——' + (isQin ? '入墓的六亲逢冲是「开墓收人」的年份，这位亲的健康与缘分最容易在这些年出波动，提前照应、主动联系' : '库开得财，被套住、压住的钱在这些年有松动的口子，该收的账、该解的套，盯着这些年办') + '。',
+            '因为开墓年看流年冲墓：' + label + '的墓支是' + muZhi + '，从 ' + y0 + ' 年逐年扫到 ' + y1 + ' 年，流年地支冲' + muZhi + '的年份一共 ' + years.length + ' 个，点名的这 ' + Math.min(5, years.length) + ' 年都在单子上——墓支与流年两面齐了，所以开墓年照这个单子下',
+            '入墓·' + label + '开墓年', 2);
+        }
+      });
+      var deList = ['天德贵人', '月德贵人'].filter(function (r) { return shaRules.indexOf(r) >= 0; });
+      if (deList.length) {
+        var deByCol = (s2.shensha || {}).by_col || {};
+        var deCols = deList.map(function (r) {
+          var cs = COLS.filter(function (c) { return (deByCol[c] || []).indexOf(r) >= 0; });
+          return cs.length ? r + '坐' + cs.map(function (c) { return POS_CN[c]; }).join('、') : r;
+        });
+        mpAdd(bRumu,
+          '分项·入墓减凶：原局带天月二德（' + deList.join('、') + '）。',
+          '分项·入墓减凶给你摆明：你原局带天月二德——入墓的凶性被贵人德星压下一大截。入墓的断照旧，但应事的轻重打折：困顿是暂时的，缘分薄也有人接应，别自己吓自己。',
+          '因为入墓减凶看德星：你盘里神煞带' + deCols.join('、') + '，入墓的星是' + rumuFound.map(function (x) { return x[0]; }).join('、') + '——入墓与德星两面齐了，所以减凶照这个摆',
+          '入墓·天月二德减凶', 2);
+      }
+    }
+    if (!bRumu.tech.length) {
+      mpAdd(bRumu,
+        '分项·入墓：六类星（官杀、财星、食伤、手足、母星、夫妻星）逐星对墓支，无一星见墓。',
+        '分项·入墓给你钉死：一星没占上。六类星逐星对过自己的墓支——木墓未、火墓戌、金墓丑、水土墓辰，你四柱 ' + quad + ' 里没有一颗星藏进自己的墓。缘分薄、困顿封禁这一路，你盘里没有。',
+        '因为入墓逐星对墓支：你四柱 ' + quad + ' 里六类星的落点与各自墓支逐个对过，见墓的是零个，所以入墓下「全无」这一断',
+        '入墓·全无', 2);
+    }
+    out.rumu = bRumu;
+
+    // ---------- 6. 情劫窗口 ----------
+    var bQj = mpBlock();
+    var scan0 = Math.max(y0, birthYear + 18);
+    var chongY = [], xingchuanY = [], starY = [];
+    var spGansAll = [mainGan, sideGan];
+    for (var yy = scan0; yy <= y1; yy++) {
+      var gz = yearGanzhi(yy), gy = gz.charAt(0), yz = gz.charAt(1);
+      if (dsChongPair(yz, dayZhi)) chongY.push(yy);
+      var dmgY = dsDamageBetween(yz, dayZhi);
+      if (dmgY.indexOf('刑') >= 0 || dmgY.indexOf('穿') >= 0 || dmgY.indexOf('绝') >= 0) xingchuanY.push(yy);
+      var godY = shishen(dm, gy), benqiY = dsBenqiShishen(dm, yz);
+      if ((godY === mainGod || godY === sideGod) && (benqiY === mainGod || benqiY === sideGod) && godY !== benqiY) starY.push([yy, '情缘星交会混杂']);
+      else if (spGansAll.indexOf(HE_PAIR[gy]) >= 0 && godY !== mainGod && godY !== sideGod) starY.push([yy, '情缘星被合走']);
+    }
+    var jiaojieSet = [];
+    steps.forEach(function (s) {
+      for (var y2 = s.start_year - 2; y2 <= s.start_year + 2; y2++) {
+        if (y2 >= scan0 && y2 <= y1 && jiaojieSet.indexOf(y2) < 0) jiaojieSet.push(y2);
+      }
+    });
+    jiaojieSet.sort(function (a, b) { return a - b; });
+    var qjParts = [];
+    if (chongY.length) qjParts.push('夫妻宫冲之年：' + domFmtYears(chongY.slice(0, 6)) + '——宫冲则散、宫冲则动，矛盾集中爆发、关系分离、异地变动，或新缘分介入打乱原有节奏，都走这些年');
+    if (xingchuanY.length) qjParts.push('夫妻宫刑穿之年：' + domFmtYears(xingchuanY.slice(0, 6)) + '——暗耗型的考验，猜忌、委屈、说不出的内耗，两个人拉扯却难分开，就是磨缘感');
+    if (starY.length) qjParts.push('情缘星混杂之年：' + starY.slice(0, 6).map(function (r) { return r[0] + ' 年（' + yearGanzhi(r[0]) + '年，' + r[1] + '）'; }).join('、') + '——多段缘分纠缠、选择摇摆，或第三个人的拉扯局面，剪不断理还乱');
+    if (jiaojieSet.length) qjParts.push('大运交接前后：' + domFmtYears(jiaojieSet.slice(0, 8)) + '——换运节点气场变动，感情格局跟着调整，取舍与变动多在这两年');
+    if (qjParts.length) {
+      mpAdd(bQj,
+        '情劫窗口扫描（' + scan0 + '–' + y1 + ' 年）：宫冲 ' + chongY.length + ' 年、宫刑穿 ' + xingchuanY.length + ' 年、情缘星混杂 ' + starY.length + ' 年、换运交接 ' + jiaojieSet.length + ' 年。',
+        '感情波动窗口给你钉死：盲派没有注定的情劫，只有窗口期——宫为体，星为用，窗口就是宫和星被岁运引动的年份。你的窗口摆在这儿：' + qjParts.join('；') + '。心法一句：宫动是缘，心执是劫——守住本心、有自己的生活重心，窗口过去反而更顺遂；内心空虚、一味讨好、失去边界，普通缘分才熬成情劫。',
+        '因为情劫窗口看宫与星的引动：你的夫妻宫是' + dayZhi + '（' + pillars.day + '），情缘星是' + mainGod + '与' + sideGod + '；从 ' + scan0 + ' 年逐年扫到 ' + y1 + ' 年，流年冲宫 ' + chongY.length + ' 年、刑穿宫 ' + xingchuanY.length + ' 年、情缘星交会混杂或被合走 ' + starY.length + ' 年，大运交接前后两年共 ' + jiaojieSet.length + ' 年——宫、星、岁运三面摆齐了，所以窗口照这个单子下',
+        '情劫窗口', 3);
+    } else {
+      mpAdd(bQj,
+        '情劫窗口扫描（' + scan0 + '–' + y1 + ' 年）：四类信号全无。',
+        '感情波动窗口给你钉死：没有窗口。从 ' + scan0 + ' 年逐年扫到 ' + y1 + ' 年，夫妻宫不逢冲、不逢刑穿，情缘星不混杂、不被合走，大运交接也平——感情的波动不走岁运引动这条路，日子是稳着过的。',
+        '因为情劫窗口逐年扫过：从 ' + scan0 + ' 年到 ' + y1 + ' 年，流年与夫妻宫' + dayZhi + '的冲、刑、穿逐年对过是零个，情缘星' + mainGod + '、' + sideGod + '的混杂与被合走是零个，大运交接年前后也无叠加，所以窗口下「全无」这一断',
+        '情劫窗口·全无', 2);
+    }
+    out.qingjie = bQj;
+
+    // ---------- 7. 婚后孤独机制 ----------
+    var bGd = mpBlock();
+    var msum = ds.marriage.summary;
+    var quality = msum.quality || '';
+    var mech = [];
+    var chongCols = COLS.filter(function (c) { return c !== 'day' && dsChongPair(zhis[c], dayZhi); });
+    if (chongCols.length) {
+      var pairSet = [dayZhi].concat(chongCols.map(function (c) { return zhis[c]; }));
+      var ct, ctTxt;
+      if (pairSet.every(function (z) { return '子午卯酉'.indexOf(z) >= 0; })) { ct = '四正冲'; ctTxt = '脾气相冲、硬碰硬，心越吵越远'; }
+      else if (pairSet.every(function (z) { return '寅申巳亥'.indexOf(z) >= 0; })) { ct = '四驿冲'; ctTxt = '主变动分居，外出谋生多，日子容易有单身感'; }
+      else { ct = '四库冲'; ctTxt = '主内耗较劲，冷暴力贯穿婚姻，精神压抑孤独'; }
+      mech.push(['宫逢冲（' + ct + '）', '婚姻宫' + dayZhi + '被' + chongCols.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、') + '正冲——' + ctTxt]);
+    }
+    var dmgDay = [];
+    COLS.forEach(function (c) {
+      if (c !== 'day') {
+        dsDamageBetween(zhis[c], dayZhi).forEach(function (t) {
+          if (t === '刑' || t === '穿') dmgDay.push(POS_CN[c] + zhis[c] + t);
+        });
+      }
+    });
+    if (dmgDay.length) mech.push(['宫逢刑穿', '婚姻宫被' + dmgDay.join('、') + '——情分磨尽、彼此消耗，夫妻互相猜忌，小事憋成大怨']);
+    if (kongwang.indexOf(dayZhi) >= 0) {
+      var deqi = monthZhi === dayZhi;
+      var heKw = COLS.some(function (c) { return c !== 'day' && dsLiuhePair(zhis[c], dayZhi); });
+      var kwTxt = (deqi || heKw) ? '假空（月令得气或逢合，空得不实，孤独感打折）' : (chongCols.length ? '真空（休囚无气又逢冲，空房煞应得实，孤独感最重）' : '空亡论空（不得气、不逢合也不逢冲，空在有名无实）');
+      mech.push(['宫空亡', '日支' + dayZhi + '落空亡，又叫空房煞，主婚姻有名无实、伴侣长期缺位或人在心不在——这一空是' + kwTxt]);
+    }
+    var heCols = COLS.filter(function (c) { return c !== 'day' && dsLiuhePair(zhis[c], dayZhi); });
+    if (heCols.length) mech.push(['宫闭阻', '婚姻宫' + dayZhi + '被' + heCols.map(function (c) { return POS_CN[c] + pillars[c]; }).join('、') + '六合合住——合闭婚姻宫，配偶的能量难进入，明明身在婚姻，却感觉对方走不进心里']);
+    var dayGod = dsBenqiShishen(dm, dayZhi);
+    if (gender === 'M' && (dayGod === '比肩' || dayGod === '劫财')) mech.push(['日坐忌神', '男命日坐' + dayGod + '——比劫克财，易争吵夺利、互不相让，感情越吵越淡']);
+    else if (gender === 'F' && dayGod === '伤官') mech.push(['日坐忌神', '女命日坐伤官——伤官克官，易挑剔伴侣，觉得对方不懂自己，精神孤独感强']);
+    else if (fv.ji[dayGod]) mech.push(['日坐忌神', '日支本气' + dayGod + '是你的忌神——配偶这一位在宫里就是耗你的，坐得越近耗得越明显']);
+    var spPlaces = placesOf([mainGod, sideGod]);
+    var starInPalace = E.CANGGAN[dayZhi].some(function (cg) { return spGansAll.indexOf(cg[0]) >= 0; });
+    var SHENG = { '木': '火', '火': '土', '土': '金', '金': '水', '水': '木' };
+    var spWx = E.GAN_WUXING[E.GAN.indexOf(mainGan)];
+    var hasSheng = SHENG[dmWx] === spWx || SHENG[spWx] === dmWx;
+    var hasHe = spGansAll.indexOf(HE_PAIR[dm]) >= 0;
+    if (spPlaces.length && !starInPalace && !hasHe && !hasSheng && spPlaces.every(function (p) { return p.where === 'year' || p.where === 'hour'; })) {
+      mech.push(['星不进宫', '配偶星' + mainGod + '只落在' + spPlaces.slice(0, 3).map(function (p) { return POS_CN[p.where] + pillars[p.where]; }).join('、') + '，不落婚姻宫，与日主无合无生——星飘门外，人在家、心在外，婚姻易成形式']);
+    }
+    var spStemN = counts[mainGod].stem + counts[sideGod].stem;
+    if (spStemN >= 1 && !rooted([mainGod, sideGod])) {
+      mech.push(['星虚无根', '配偶星只透天干、地支无强根，休囚无气，是虚浮配偶星——' + (gender === 'M' ? '妻子存在感弱，遇事多自担' : '丈夫担当不足，凡事要自己出头') + '，家庭重担多靠自己扛，婚后仍是孤军奋战']);
+    }
+    if (gender === 'M' && scores['比肩'] + scores['劫财'] >= scores['正财'] + scores['偏财'] && godN('正财') + godN('偏财') > 0) {
+      mech.push(['星被克制', '比劫账 ' + fmt1(scores['比肩'] + scores['劫财']) + ' 分压着财星账 ' + fmt1(scores['正财'] + scores['偏财']) + ' 分——财星被压制，妻子在婚姻中憋屈，矛盾频发，感情越磨越淡']);
+    }
+    if (gender === 'F' && godN('伤官') > 0 && godN('正官') + godN('偏官') > 0 && scores['伤官'] >= scores['正官'] + scores['偏官']) {
+      mech.push(['星被克制', '伤官账 ' + fmt1(scores['伤官']) + ' 分压着官星账 ' + fmt1(scores['正官'] + scores['偏官']) + ' 分——官星被克制，丈夫在婚姻中受压抑，情难伸，感情越磨越淡']);
+    }
+    if (mech.length) {
+      mpAdd(bGd,
+        '婚后孤独机制：占上 ' + mech.length + ' 项——' + mech.map(function (m) { return m[0]; }).join('；') + '。婚姻质量形态定在「' + quality + '」。',
+        '婚后孤独的机制给你钉死：婚姻这一块定在「' + quality + '」，孤独感从哪儿来，逐项摆明：' + mech.map(function (m) { return m[0] + '：' + m[1]; }).join('；') + '。口诀一句：星不进宫心在外，虚浮无根情分薄，被克被合难相守，守着空房独自坐。机制是盘里摆着的，对着机制改相处——宫冲的让一步、星飘的把人往家里拉，比焦虑有用。',
+        '因为婚后孤独看三组关系：婚姻宫' + dayZhi + '的状态逐项对过（冲、刑穿、空亡、闭阻、日坐忌神），配偶星' + mainGod + '的进宫、根气、受克逐项对过——占上的是' + mech.map(function (m) { return m[0]; }).join('、') + '，宫与星两面摆齐了，所以孤独机制照这个单子下；形态与婚姻章的「' + quality + '」是同一盘的两面，不另立口径',
+        '婚后孤独机制', 3);
+    } else {
+      mpAdd(bGd,
+        '婚后孤独机制：宫破损五项、星不进宫三项逐项查过，全无。婚姻质量形态定在「' + quality + '」。',
+        '婚后孤独的机制给你钉死：一项没占上。婚姻宫' + dayZhi + '不逢冲、不逢刑穿、不落空亡、不被合闭，日坐的也不是忌神；配偶星' + mainGod + '进宫、有根、不受克——同床异梦、名存实亡那一套机制，你盘里没有。形态定在「' + quality + '」，是实打实的。',
+        '因为婚后孤独逐项对过：婚姻宫' + dayZhi + '与年、月、时三支的冲、刑、穿、空亡、六合逐对查过，配偶星' + mainGod + '的落点、根气、受克逐项查过——八项全空，宫与星两面齐了，所以孤独机制下「全无」这一断',
+        '婚后孤独机制·全无', 2);
+    }
+    out.gudu = bGd;
+
+    // ---------- 8. 宠妻 / 旺配偶 ----------
+    var bSp = mpBlock();
+    if (gender === 'M') {
+      var zc = '正财';
+      var zcGan = dsGanOfGod(dm, '正财');
+      var zcXi = !!fv.xi[zc];
+      var types = [];
+      var dayBenqi = dsBenqiShishen(dm, dayZhi);
+      if (dayBenqi === zc && zcXi) {
+        var extra = E.CANGGAN[dayZhi].some(function (cg) { return cg[0] === dsGanOfGod(dm, '食神'); }) ? '，日支正财又得食神相生，宠妻更细腻，老婆说的都记在心里' : '';
+        types.push(['日坐正财为喜用·务实顾家型', '正财' + zcGan + '就坐在你的婚姻宫里、又是喜用——踏实顾家，工资主动上交，经济大权交给妻子，宠爱都落在柴米油盐的实处' + extra]);
+      }
+      var shiN = godN('食神') + godN('伤官');
+      if (shiN > 0 && godN(zc) > 0) {
+        if (godN('食神') > 0) types.push(['食神生正财·温柔体贴型', '食神生财是细水长流的温柔：耐心十足，生活起居照顾周全，脾气温和不吵架，凡事让着妻子，宠得安稳又长久']);
+        if (godN('伤官') > 0) types.push(['伤官生正财·温柔体贴型', '伤官生财是热烈外放的宠爱：舍得花钱制造惊喜，浪漫仪式感强，擅长哄人，只要妻子开心，愿意花尽心思']);
+      }
+      if (HE_PAIR[dm] === zcGan && counts[zc].stem >= 1) {
+        types.push(['日主合正财·深情专一型', '你日主' + dm + '合正财' + zcGan + '，财星落在' + stemColsOf([zc]).map(function (c) { return POS_CN[c]; }).join('、') + '——天生投缘、心意相通，凡事愿意迁就包容，外人面前永远站在老婆这边；财星越贴身，相处越黏糊']);
+      }
+      if (godN(zc) >= 1 && godN('偏财') === 0 && counts[zc].stem + counts[zc].branch <= 2) {
+        var bijieN2 = godN('比肩') + godN('劫财');
+        if (bijieN2 === 0 || godN('正官') + godN('偏官') > 0 || shiN > 0) {
+          types.push(['财星清纯无杂·忠诚护妻型', '正财一位、清纯不杂，偏财不扰，比劫' + (godN('正官') + godN('偏官') > 0 ? '有官杀制约' : '不成夺势') + '——感情观端正，专一不花心，天生护妻，绝不允许别人欺负自己老婆，也不会因为兄弟朋友忽略家庭']);
+        }
+      }
+      if (godN(zc) > 0 && godN('正官') > 0) {
+        types.push(['财官相生·稳重可靠型', '财生官、官星护财——正财生正官，官星立得住，比劫夺不动妻星，这份护是拿事业和担当撑起来的。不会花言巧语，但会努力打拼事业，给妻子稳定的生活和依靠，小事听老婆，婚姻安稳踏实，是靠得住型']);
+      }
+      if (types.length && zcXi) {
+        mpAdd(bSp,
+          '宠妻定断：占上 ' + types.length + ' 型——' + types.map(function (t) { return t[0]; }).join('；') + '。正财为喜用。',
+          '宠妻这一格给你钉死：占上了——' + types.map(function (t) { return t[0] + '：' + t[1]; }).join('；') + '。断诀一句：男命正财为妻星，喜用贴身疼情深，宫稳星纯无克破，把妻捧作心上人。你的正财是喜用，是发自内心的宠爱，且妻贤夫旺。',
+          '因为宠妻看三面：妻星正财落' + domPlaceTxt(placesOf([zc])) + '、账 ' + fmt1(scores[zc]) + ' 分、归喜神，婚姻宫' + dayZhi + '坐' + dayBenqi + (dsBadBetween(dayZhi, monthZhi).length === 0 ? '、宫稳' : '') + '——星、宫、喜忌三面摆齐了，占上的型照这个单子下',
+          '宠妻定断', 3);
+      } else if (types.length) {
+        mpAdd(bSp,
+          '宠妻定断：型占上 ' + types.length + ' 型——' + types.map(function (t) { return t[0]; }).join('；') + '；但正财为忌神。',
+          '宠妻这一格给你摆明：型是占上了（' + types.map(function (t) { return t[0]; }).join('；') + '），但先分喜忌——你的正财是忌神。这一格更多是怕老婆、被妻子牵制，并非主动宠爱：星宫同断，喜忌这一面翻过来，型的成色就打折。话说清：对老婆好是真的，底气不足也是真的。',
+          '因为宠妻先分喜忌再看型：正财落' + domPlaceTxt(placesOf([zc])) + '、账 ' + fmt1(scores[zc]) + ' 分、归忌神，型占上' + types.map(function (t) { return t[0]; }).join('、') + '——星、宫、喜忌三面摆齐了，喜忌这一面是忌，所以宠妻照「型有、成色打折」下',
+          '宠妻定断·正财为忌', 3);
+      } else {
+        mpAdd(bSp,
+          '宠妻定断：五型逐型查过，无一型成格。正财落' + domPlaceTxt(placesOf([zc])) + '，账 ' + fmt1(scores[zc]) + ' 分，归' + (zcXi ? '喜' : '忌') + '神。',
+          '宠妻这一格给你钉死：五型没占上——日坐正财为喜用、食伤生正财、日主合正财、财星清纯、财官相生，逐型对过都不齐。你对老婆的好不走这五型的路子，是实在过日子的好：不黏糊、不外露，落在行动上。这一格不硬夸，实情如此。',
+          '因为宠妻五型逐型对：正财落' + domPlaceTxt(placesOf([zc])) + '、账 ' + fmt1(scores[zc]) + ' 分，日支本气' + dayBenqi + '，食伤现 ' + shiN + ' 处，日主' + dm + '与正财' + zcGan + (HE_PAIR[dm] === zcGan ? '相合' : '不合') + '，偏财' + (godN('偏财') ? '现' : '不现') + '——五型的条件逐条对过都没占齐，星与宫两面齐了，所以宠妻下「五型未占」这一断',
+          '宠妻定断·未占', 2);
+      }
+      var wang = [];
+      var wangSrc2 = [];
+      var zcPs = placesOf([zc]);
+      var zcSitLu = zcPs.some(function (p) { return p.zhi === LU[zcGan]; });
+      var zcDmg = zcPs.some(function (p) { return COLS.some(function (oc) { return oc !== p.where && dsBadBetween(p.zhi, zhis[oc]).length > 0; }); });
+      var zcKong2 = zcPs.some(function (p) { return kongwang.indexOf(p.zhi) >= 0; });
+      var zcMu2 = zcPs.some(function (p) { return p.zhi === MP_MU[E.GAN_WUXING[E.GAN.indexOf(zcGan)]]; });
+      if (zcPs.length && zcXi && strong && (zcSitLu || (rooted([zc]) && scores[zc] >= 4.0)) && !zcDmg && !zcKong2 && !zcMu2) {
+        wang.push('财星得位（正财' + (zcSitLu ? '坐禄' : '通根得气') + '、为喜用，落支无刑冲破害、不入墓不逢空，你身旺能担——妻星有气有位，妻子自身的能力与福气立得住，她把自己过好，也把这个家带旺）');
+        wangSrc2.push(true);
+      }
+      if (shiN > 0 && godN(zc) > 0 && strong && scores['正印'] + scores['偏印'] < scores['食神'] + scores['伤官']) {
+        wang.push('食伤生财（食伤透干通根生扶正财、身旺无印破格——舍得为妻子投入，能旺妻子的财运与事业，属养妻运强的格局）');
+        wangSrc2.push(false);
+      }
+      if (['辰', '戌', '丑', '未'].indexOf(dayZhi) >= 0 && E.CANGGAN[dayZhi].some(function (cg) { return cg[0] === zcGan || cg[0] === dsGanOfGod(dm, '偏财'); }) && strong) {
+        wang.push('日坐财库（日支' + dayZhi + '为财库、财星有气入库——妻子善于持家理财，能守住家底，越往后家底越厚）');
+        wangSrc2.push(false);
+      }
+      var guiNames = [];
+      var byCol2 = (s2.shensha || {}).by_col || {};
+      stemColsOf([zc]).forEach(function (c) { guiNames = guiNames.concat(byCol2[c] || []); });
+      if (guiNames.some(function (n) { return ['天乙贵人', '天德贵人', '月德贵人'].indexOf(n) >= 0; })) {
+        wang.push('财星带贵（正财所坐之柱带天乙贵人或天月二德——妻子自身有福气，能带贵气入家，也旺子女与家庭口碑）');
+        wangSrc2.push(false);
+      }
+      if (wang.length) {
+        mpAdd(bSp,
+          '旺妻定断：占上 ' + wang.length + ' 型——' + wang.map(function (w) { return w.split('（')[0]; }).join('；') + '。',
+          '旺妻这一格给你钉死：占上了——' + wang.join('；') + '。旺的本质是互相滋养：你的盘让妻子这一位越过越好，她好，家就好。',
+          '因为旺妻看配偶星的生扶与落点：正财落' + domPlaceTxt(placesOf([zc])) + '、账 ' + fmt1(scores[zc]) + ' 分，你定档' + band + '、身' + (strong ? '强能担' : '弱') + '——星、身、落点三面摆齐了，占上的型照这个单子下',
+          '旺妻定断', 3, false, (wangSrc2.length && wangSrc2.every(function (x) { return x; })) ? MP_SRC2 : undefined);
+      } else if (!strong && godN(zc) + godN('偏财') > 0) {
+        mpAdd(bSp,
+          '旺妻定断：身弱担不起，旺妻不成立。财账 ' + fmt1(scores['正财'] + scores['偏财']) + ' 分。',
+          '旺妻这一格给你摆明：不成立——你定档' + band + '、身弱，财星再旺也是压你的担子：自身压力大，容易被伴侣这一头拖累，这不叫旺妻。先补身，身起来了，财星才从担子变成福气。',
+          '因为旺妻先看身担不担得起：你定档' + band + '、身弱，财星账 ' + fmt1(scores['正财'] + scores['偏财']) + ' 分摆在那儿——身与财两面齐了，所以旺妻照「不成立」下',
+          '旺妻定断·身弱不成立', 2);
+      } else {
+        mpAdd(bSp,
+          '旺妻定断：四型逐型查过，无一型成格。',
+          '旺妻这一格给你钉死：四型没占上——财星得位、食伤生财、日坐财库、财星带贵，逐型对过都不齐。你的盘旺妻不走这四型的明路，靠的是婚后两个人一起经营，盘只摆事实，不硬凑。',
+          '因为旺妻四型逐型对：食伤现 ' + shiN + ' 处、正财落' + domPlaceTxt(placesOf([zc])) + '，日支' + dayZhi + (['辰', '戌', '丑', '未'].indexOf(dayZhi) >= 0 ? '是' : '不是') + '财库，财星所坐之柱贵人' + (guiNames.length ? '有' : '无') + '——四型的条件逐条对过都没占齐，所以旺妻下「四型未占」这一断',
+          '旺妻定断·未占', 2);
+      }
+    } else {
+      var zg = '正官';
+      var zgGan = dsGanOfGod(dm, '正官');
+      var zgPs = placesOf([zg]);
+      var sitLu = zgPs.some(function (p) { return p.zhi === LU[dm]; });
+      var sitDay = E.CANGGAN[dayZhi].some(function (cg) { return cg[0] === zgGan; });
+      var deLing = dsBenqiShishen(dm, monthZhi) === zg || E.CANGGAN[monthZhi].some(function (cg) { return cg[0] === zgGan; });
+      var zgDmg = zgPs.some(function (p) { return COLS.some(function (oc) { return oc !== p.where && dsBadBetween(p.zhi, zhis[oc]).length > 0; }); });
+      var zgKong = zgPs.some(function (p) { return kongwang.indexOf(p.zhi) >= 0; });
+      var zgMu = zgPs.some(function (p) { return p.zhi === MP_MU[E.GAN_WUXING[E.GAN.indexOf(zgGan)]]; });
+      var zgXi = !!fv.xi[zg];
+      var wfTypes = [];
+      var yinScW = scores['正印'] + scores['偏印'];
+      var sgScW = scores['伤官'];
+      var caiScW = scores['正财'] + scores['偏财'];
+      if (zgPs.length && (counts[zg].stem >= 1 || scores[zg] >= 3.0) && yinScW >= 3.0 && (counts['正印'].stem + counts['偏印'].stem >= 1 || yinScW >= 4.0) && sgScW < scores[zg]) {
+        wfTypes.push(['官印相生', '正官有印星生扶，官印两旺又不相伤——夫星有靠山托着往上走，你以德行、学识与长辈靠山助他安身立业，夫荣妻贵，两边一起向上']);
+      }
+      if (zgPs.length && caiScW >= 4.0 && scores[zg] >= 3.0 && rooted([zg]) && sgScW < scores[zg]) {
+        wfTypes.push(['财生官助夫', '财星生扶正官，官星有源有根——你以钱财与经营之力助夫成业，家里家外的账你帮他理顺，丈夫的事业有你一半的推力']);
+      }
+      if (zgPs.length && godN('偏官') === 0 && rooted([zg]) && (godN('伤官') === 0 || yinScW >= sgScW)) {
+        wfTypes.push(['官星清纯', '正官一位清纯，七杀不来混杂，伤官不来克官——夫星专一、立得稳，你守得住这个家，丈夫在外安心成业，婚姻以稳助旺']);
+      }
+      if (zgPs.length && (sitLu || sitDay) && deLing && strong && !zgDmg && !zgKong && !zgMu) {
+        mpAdd(bSp,
+          '旺夫定断：官星得位坐禄（最正格）成立。正官落' + domPlaceTxt(zgPs) + '。',
+          '旺夫这一格给你钉死：最正格占上了——正官' + zgGan + (sitLu ? '坐禄' : '坐日支') + '、得令得地，坐长生帝旺之地，无刑冲破害、不入墓、不逢空亡，你身旺又能担。婚姻中是标准贤内助，能安内助夫，丈夫无后顾之忧，属夫荣妻贵的格局。旺的本质是互相滋养：他往上走，你的运跟着一起向上。',
+          '因为旺夫看官星的得位与身担：正官落' + domPlaceTxt(zgPs) + '、账 ' + fmt1(scores[zg]) + ' 分，' + (sitLu ? '坐禄' : '坐日支') + '、' + (deLing ? '月令得令' : '得地') + '，你定档' + band + '身旺能担，官星落支无穿刑绝、不落空亡、不入墓——星、宫、旺衰三面摆齐了，所以旺夫照「最正格」下',
+          '旺夫定断·官星得位坐禄', 3);
+        if (wfTypes.length) {
+          mpAdd(bSp,
+            '旺夫分型（口径补）：另占上 ' + wfTypes.length + ' 型——' + wfTypes.map(function (t) { return t[0]; }).join('；') + '。',
+            '旺夫分型给你钉死：另占上了——' + wfTypes.map(function (t) { return t[0] + '：' + t[1]; }).join('；') + '。旺的本质是互相滋养，不是单方面旺：你的盘托得住丈夫这一位，他往上走，你的运跟着一起向上。',
+            '因为旺夫分型按盲派与君臣命理的通行口径补：正官落' + domPlaceTxt(zgPs) + '、账 ' + fmt1(scores[zg]) + ' 分，财账 ' + fmt1(caiScW) + ' 分，印账 ' + fmt1(yinScW) + ' 分，伤官账 ' + fmt1(sgScW) + ' 分——星与生扶两面摆齐了，占上的型照这个单子下',
+            '旺夫定断·分型（口径补）', 3, false, MP_SRC2);
+        }
+      } else if (zgPs.length) {
+        var miss = [];
+        if (!(sitLu || sitDay)) miss.push('官星不得位（不坐禄、不坐日支）');
+        if (!deLing) miss.push('官星不得令');
+        if (!strong) miss.push('身弱担不起');
+        if (zgDmg) miss.push('官星落支带穿刑绝，旺性打折');
+        if (zgKong) miss.push('官星落空亡，旺性打折');
+        if (zgMu) miss.push('官星入墓，旺性打折');
+        if (wfTypes.length) {
+          mpAdd(bSp,
+            '旺夫定断（口径补）：最正格差在' + miss.join('；') + '；分型占上 ' + wfTypes.length + ' 型——' + wfTypes.map(function (t) { return t[0]; }).join('；') + '。',
+            '旺夫这一格给你钉死：官星得位坐禄的最正格没成（差在' + miss.join('；') + '），但旺夫不止一条路——分型占上了：' + wfTypes.map(function (t) { return t[0] + '：' + t[1]; }).join('；') + '。旺的本质是互相滋养，不是单方面旺：你的盘托得住丈夫这一位，他往上走，你的运跟着一起向上。',
+            '因为旺夫分型按盲派与君臣命理的通行口径补：正官落' + domPlaceTxt(zgPs) + '、账 ' + fmt1(scores[zg]) + ' 分，财账 ' + fmt1(caiScW) + ' 分，印账 ' + fmt1(yinScW) + ' 分，伤官账 ' + fmt1(sgScW) + ' 分，你定档' + band + '——星与生扶两面摆齐了，所以旺夫照分型这个单子下；最正格的差项另在明处，不混口径',
+            '旺夫定断·分型（口径补）', 3, false, MP_SRC2);
+        } else {
+          mpAdd(bSp,
+            '旺夫定断：最正格未成，差在' + miss.join('；') + '。',
+            '旺夫这一格给你摆明：最正格没成——差在' + miss.join('；') + '。配偶星受损则旺性打折，多为勉强支撑，算不上真正的旺夫。这一格不硬夸：你的婚姻靠的是两个人流通互补、共同向上，不靠一格定性。',
+            '因为旺夫逐条件对：正官落' + domPlaceTxt(zgPs) + '、账 ' + fmt1(scores[zg]) + ' 分、归' + (zgXi ? '喜' : '忌') + '神，你定档' + band + '——得位、得令、身担、无损四面逐面对过，差的是' + miss.join('；') + '，所以旺夫照「未成最正格」下',
+            '旺夫定断·未成', 2);
+        }
+      } else {
+        mpAdd(bSp,
+          '旺夫定断：正官不现，旺夫无星可依。',
+          '旺夫这一格先记象：正官在你盘里不现——夫星没有落点，旺夫这一格没有星可依，只记象。婚姻的好坏看官杀那条线与婚姻宫，盘面在感情章里摆着。',
+          '因为旺夫先看正官这颗星：你四柱 ' + quad + ' 里正官透藏全无，只有「不现」这一面，第二面印证没占齐，所以旺夫只记象、不下死断',
+          '旺夫定断·无星', 1, true);
+      }
+    }
+    out.spouse = bSp;
+
+    // ---------- 9. 小人六型 ----------
+    var bXr = mpBlock();
+    var xrTypes = [];
+    function mingAn(gods) {
+      var ps = placesOf(gods);
+      var st = ps.some(function (p) { return p.kind === '天干'; });
+      var br = ps.some(function (p) { return p.kind === '藏干'; });
+      if (st && br) return '透干藏支、明暗都有';
+      if (st) return '透在天干——明着来，容易察觉';
+      return '只藏地支——躲在暗处，伤害更隐蔽';
+    }
+    var bijieScore = scores['比肩'] + scores['劫财'];
+    if ((fv.ji['比肩'] || fv.ji['劫财']) && (dsIsDuo(counts['比肩']) || dsIsDuo(counts['劫财']) || bijieScore >= 8.0)) {
+      xrTypes.push(['争抢型（比劫旺而为忌）', '比劫对应同辈、同事、朋友、合作伙伴——为忌时从人脉帮手变成争抢资源、算计利益的小人，明抢功劳暗夺财，朋友反目最心凉', '同辈朋友', mingAn(['比肩', '劫财'])]);
+    }
+    var guanScore2 = scores['正官'] + scores['偏官'];
+    var guanJi = !!fv.ji['正官'] || !!fv.ji['偏官'];
+    var noHua = yinScore < Math.max(2.0, guanScore2 * 0.4) && (scores['食神'] + scores['伤官']) < Math.max(2.0, guanScore2 * 0.4);
+    if (guanN > 0 && guanJi && noHua && !strong) {
+      xrTypes.push(['压制型（官杀无制、身弱官杀重）', '官杀对应上级、长辈、权威、制度——为忌无制时，易遇明面上打压你的人，也容易被体制、规则所困，步步都有绊脚石', '上级制度', mingAn(['正官', '偏官'])]);
+    }
+    if (godN('伤官') > 0 && guanN > 0 && fv.ji['伤官'] && yinScore < scores['伤官']) {
+      xrTypes.push(['惹是非型（伤官见官、无制）', '伤官主表达、想法、口才——为忌无制又见官时，说话直来直去不懂分寸，易被人抓住把柄，小人全是嘴边生', '言语招惹', mingAn(['伤官'])]);
+    }
+    if (godN('偏印') > 0 && godN('食神') > 0 && scores['偏印'] >= scores['食神'] && scores['偏印'] >= 3.0) {
+      xrTypes.push(['暗害型（枭神夺食）', '偏印主人心机深、工于心计——夺食时对应笑面虎类小人：表面嘘寒问暖，实际阻你路和财，笑里藏刀夺成果', '心思深藏', mingAn(['偏印'])]);
+    }
+    var chuanJi = false;
+    chuanHits.forEach(function (h) {
+      [h[0], h[1]].forEach(function (c) { if (fv.ji[dsBenqiShishen(dm, zhis[c])]) chuanJi = true; });
+    });
+    if (chuanHits.length && chuanJi) {
+      xrTypes.push(['熟人暗坑型（地支暗藏穿害）', '地支藏干、刑冲破害对应关系暗藏不稳——熟人、伴侣、合作方表面一套背后一套，表面和气心藏毒，暗地使坏把你伤', '熟人暗处', '藏在地支——暗处来，最难防']);
+    }
+    var yinPs = placesOf(['正印', '偏印']);
+    var yinDmg = yinPs.some(function (p) { return COLS.some(function (oc) { return oc !== p.where && dsBadBetween(p.zhi, zhis[oc]).length > 0; }) || kongwang.indexOf(p.zhi) >= 0; });
+    var yinHurtStrict = yinPs.some(function (p) { return COLS.some(function (oc) { return oc !== p.where && (dsChongPair(p.zhi, zhis[oc]) || mpIsChuan(p.zhi, zhis[oc])); }) || kongwang.indexOf(p.zhi) >= 0; });
+    var caiBreakYin = godN('正财') + godN('偏财') > 0 && yinPs.length > 0 && caiScore > yinScore;
+    if (yinPs.length && !strong && yinScore < 4.0 && (yinHurtStrict || (caiBreakYin && yinScore < 3.0))) {
+      xrTypes.push(['趁机作乱型（印星受损、身弱无依）', '印星主靠山、贵人、保护——受损时贵人运差，遇事少人帮，小人趁机作乱，无帮扶身无靠，吃亏只能自己扛', '无靠山时趁虚而入', mingAn(['正印', '偏印'])]);
+    }
+    if (xrTypes.length) {
+      mpAdd(bXr,
+        '小人定断：占上 ' + xrTypes.length + ' 型——' + xrTypes.map(function (t) { return t[0]; }).join('；') + '。',
+        '小人这一格给你钉死：占上 ' + xrTypes.length + ' 型。先分喜忌再定小人——这几位在你盘里是忌神、无制化，占上的型逐个摆明：' + xrTypes.map(function (t) { return t[0] + '：' + t[1] + '（这一路' + t[3] + '）'; }).join('；') + '。定位来源：' + xrTypes.map(function (t) { return t[0].split('（')[0] + '来自' + t[2]; }).join('、') + '。避坑总诀：官杀怕无制，比劫怕夺财，伤官怕惹是非，枭神怕夺食，地支怕刑冲破害，印星怕受损坏格——对着你占上的型防，就是精准避坑。',
+        '因为小人看忌神的位置、力量与作用方式：你盘里比劫账 ' + fmt1(bijieScore) + ' 分、官杀账 ' + fmt1(guanScore2) + ' 分、伤官账 ' + fmt1(scores['伤官']) + ' 分、偏印账 ' + fmt1(scores['偏印']) + ' 分、印账 ' + fmt1(yinScore) + ' 分，相穿占 ' + chuanHits.length + ' 组——喜忌、力量、明暗三面摆齐了，占上的型照这个单子下',
+        '小人定断', 3);
+      if (caiBreakYin) {
+        mpAdd(bXr,
+          '分项·财星坏印：财账 ' + fmt1(caiScore) + ' 分压印账 ' + fmt1(yinScore) + ' 分。',
+          '分项·财星坏印给你钉死：占上了——财星坏印，因财失义：容易因利益、合同、财务问题被小人算计。钱和字据这两样东西，在你这儿必须分开走：谈钱的时候，字据先行，口头承诺一律不算数。',
+          '因为财星坏印看财印两账：财星账 ' + fmt1(caiScore) + ' 分、印星账 ' + fmt1(yinScore) + ' 分，财压着印，印的落支' + (yinDmg ? '带伤' : '无伤') + '——财与印两面齐了，所以财星坏印照「占上」下',
+          '小人·财星坏印', 2);
+      }
+    } else {
+      mpAdd(bXr,
+        '小人定断：六型逐型查过，无一型成格。',
+        '小人这一格给你钉死：一型没占上。比劫不为忌夺财、官杀有制有化、伤官不见官、枭神不夺食、地支穿害不带忌、印星不受损——六型逐型对过，你身边没有命里标好的小人。人际上的摩擦都是事对事，不是对人。这一格你放心。',
+        '因为小人六型逐型对喜忌与制化：比劫账 ' + fmt1(bijieScore) + ' 分归' + (fv.ji['比肩'] ? '忌' : '喜') + '神，官杀账 ' + fmt1(guanScore2) + ' 分' + (!noHua ? '有制化' : '无制但身担得起') + '，伤官' + (guanN === 0 ? '不见官' : '见官有印收') + '，偏印' + ((godN('偏印') && godN('食神') && scores['偏印'] >= scores['食神']) ? '夺食但不成型' : '不夺') + '食神，地支相穿 ' + chuanHits.length + ' 组不带忌，印星落支无伤——六型的条件逐条对过都没占齐，所以小人下「全无」这一断',
+        '小人定断·全无', 2);
+    }
+    out.xiaoren = bXr;
+
+    // ---------- 10. 偏门财路（灰色倾向） ----------
+    var bHs = mpBlock();
+    var hs = [];
+    var pgPs = placesOf(['偏官']);
+    var pcPs = placesOf(['偏财']);
+    var qsHua = godN('正印') + godN('偏印') > 0 || godN('食神') > 0;
+    if (pgPs.length && pcPs.length && !qsHua) {
+      var sameCol3 = pgPs.some(function (p1) { return pcPs.some(function (p2) { return p2.where === p1.where; }); });
+      hs.push('七杀配偏财（' + (sameCol3 ? '同柱相生，干支一体' : '两星同现') + '——七杀无印化、无食制，又带偏财，财从险中来，求财的路子自带冒险与擦边的一面）');
+    } else if (pgPs.length && pcPs.length && qsHua) {
+      mpAdd(bHs,
+        '分项·七杀配偏财有制：偏官、偏财同现，但有印化或食制。',
+        '分项·七杀配偏财给你摆明：这一组不算偏门——七杀有印化、有食制，就是「偏官」，是正经生意的魄力与开拓力。胆量和手段在你这儿走的是正道，组合定性先看制化，这一组过关。',
+        '因为七杀配偏财先看制化：偏官落' + domPlaceTxt(pgPs) + '、偏财落' + domPlaceTxt(pcPs) + '，印星现 ' + (godN('正印') + godN('偏印')) + ' 处、食神现 ' + godN('食神') + ' 处——制化这一面占上了，所以这一组照「有制、不入偏门」下',
+        '偏门财路·七杀有制', 2);
+    }
+    if (godN('伤官') > 0 && godN('偏财') > 0 && scores['伤官'] >= guanScore2) {
+      var darkPc = counts['偏财'].stem === 0;
+      hs.push('伤官无制生偏财（伤官透干、官星约束不住，靠钻规则漏洞、打信息差、走擦边赚钱' + (darkPc ? '；偏财只藏支不透干，明暗两条线并行：明面合规、私下偏门' : '') + (godN('劫财') > 0 ? '；再叠上劫财同现——劫财主团伙争抢、伤官主无规矩，口诀「劫财伤官莫犯官，犯官必把牢狱见」，是偏门里官非风险最高的一组' : '') + '）');
+    }
+    if (scores['劫财'] >= 3.0 && (zhis.day === REN[dm] || zhis.month === REN[dm]) && pgPs.length && pcPs.length) {
+      hs.push('劫财羊刃带杀财（劫财、羊刃主争抢与极端手段，带上七杀偏财，求财风格强势霸道，习惯争抢资源、截胡机会，容易涉足垄断渠道、强买强卖的一路）');
+    }
+    var caiStemN = counts['正财'].stem + counts['偏财'].stem;
+    var caiBranchN = counts['正财'].branch + counts['偏财'].branch;
+    if (caiStemN === 0 && caiBranchN >= 2 && caiScore >= 3.0) {
+      var kuOpen = placesOf(['正财', '偏财']).some(function (p) { return ['辰', '戌', '丑', '未'].indexOf(p.zhi) >= 0 && COLS.some(function (oc) { return oc !== p.where && dsChongPair(zhis[oc], p.zhi); }); });
+      hs.push('财星全藏不透（明财为正、暗财为偏：财只在地支藏干里成势，天干一点不透，收入不公开、来源不便明说，是闷声发大财的一路' + (kuOpen ? '；财库又逢冲开，财仍不透，是暗中暴富的格局，钱财多走代持、隐匿的方式沉淀' : '') + '）');
+    }
+    if (godN('正官') > 0 && godN('偏官') > 0 && (godN('正官') + godN('偏官') >= 3 || dsIsDuo(counts['正官']) || dsIsDuo(counts['偏官'])) && caiScore > 0 && yinPs.length && (yinHurtStrict || caiScore > yinScore * 1.5 + 2.0)) {
+      hs.push('官杀混杂财坏印（正官七杀同现，规则边界不清，财星又生杀、坏印——习惯用钱打通关系、摆平监管，为赚钱容易放弃原则与口碑）');
+    }
+    if (hs.length >= 2) {
+      mpAdd(bHs,
+        '偏门财路定断：占上 ' + hs.length + ' 组——' + hs.map(function (x) { return x.split('（')[0]; }).join('；') + '。',
+        '偏门财路给你钉死：占上 ' + hs.length + ' 组——' + hs.join('；') + '。组合定性、单象不验：两组以上叠加，这一格才成立。把话说清：盘断的是求财路子的倾向——你的钱容易从险中、暗处、规则边缘来；这类财来得猛、去得快，多带官非刑克。路子往正道上收：合同走明账、关系不走钱、擦边的钱不伸手，倾向就只是倾向，成不了事。',
+        '因为偏门财路看组合：偏财账 ' + fmt1(scores['偏财']) + ' 分、偏官账 ' + fmt1(scores['偏官']) + ' 分、伤官账 ' + fmt1(scores['伤官']) + ' 分、劫财账 ' + fmt1(scores['劫财']) + ' 分、印账 ' + fmt1(yinScore) + ' 分——五组组合逐组对过，占上 ' + hs.length + ' 组，两组以上的门槛过了，所以偏门财路照这个单子下',
+        '偏门财路定断', 3);
+    } else if (hs.length === 1) {
+      mpAdd(bHs,
+        '偏门财路：只占一组——' + hs[0].split('（')[0] + '。',
+        '偏门财路先记象：只占一组（' + hs[0] + '）。组合定性、单象不验——一组只算象，定不了性：单一一个偏财只是偏门生意，单一一个伤官只是思维活跃。你的财路总体走明路，这一组当提醒看：这一路的钱来的时候，多问一句来路。',
+        '因为偏门财路要两组以上才定性：五组逐组对过，只占上' + hs[0].split('（')[0] + '这一组——组合这一面没占齐，所以只记象、不下死断',
+        '偏门财路·单组记象', 1, true);
+    } else {
+      mpAdd(bHs,
+        '偏门财路：五组组合逐组查过，无一组占上。',
+        '偏门财路给你钉死：一组没占上。七杀配偏财、伤官生偏财、劫财羊刃带杀财、财星全藏不透、官杀混杂财坏印——五组逐组对过，你的财走的是明路：财透干有根、官星有制、印星不坏。钱来得正大光明，这一格干净。',
+        '因为偏门财路逐组对组合：偏财透 ' + counts['偏财'].stem + ' 藏 ' + counts['偏财'].branch + '、偏官现 ' + godN('偏官') + ' 处、伤官账 ' + fmt1(scores['伤官']) + ' 分、劫财现 ' + godN('劫财') + ' 处、官杀' + ((godN('正官') && godN('偏官')) ? '混杂但印不坏' : '不混杂') + '、印星' + (yinDmg ? '受损但无组合' : '不受损') + '——五组的组合条件逐条对过都没占齐，所以偏门财路下「全无」这一断',
+        '偏门财路·全无', 2);
+    }
+    out.huise = bHs;
+
+    // ---------- 11. 恋爱脑 ----------
+    var bLn = mpBlock();
+    var lnTypes = [];
+    if (!strong && guanScore2 >= 8.0 && yinScore < 2.0 && (scores['食神'] + scores['伤官']) < guanScore2) {
+      lnTypes.push(['委屈讨好型（身弱官杀旺、无印化杀）', '官杀代表感情与压力，你身弱扛不住，又没有印这道理智防火墙——特别渴望被爱，对方稍微示好就沦陷，习惯妥协忍让，容易被强势的人拿捏，哪怕现实条件很差，也愿意为感情牺牲事业、钱财，是吸渣体质']);
+    }
+    if (caiScore >= 8.0 && guanScore2 >= 5.0 && !strong && yinScore < 3.0) {
+      lnTypes.push(['倒贴型（财旺生官杀、身弱印弱）', '财去生官杀，就是心甘情愿为对方花钱、花时间、掏心掏肺——爱一个人就忍不住倒贴，物质情绪全部输出，害怕单身、空窗期就焦虑，把「我对他好」等同于「他会爱我」，付出得不到回报也很难抽身']);
+    }
+    if (HE_PAIR[dm] === mainGan && counts[mainGod].stem >= 1 && yinScore < 3.0) {
+      lnTypes.push(['黏人讨好型（日主合官、合而不化）', '你日主' + dm + '与' + mainGan + '紧贴相合、合而不化，印星又弱——天生自带依附属性，一谈恋爱重心全部转移到对方身上：很黏人，习惯迁就，不懂拒绝，容易自我牺牲，关系再糟也很难干脆断干净，反复拉扯']);
+    }
+    if ((scores['食神'] + scores['伤官']) >= 8.0 && yinScore < 3.0) {
+      lnTypes.push(['幻想脑补型（食伤旺、印弱）', '食伤代表情绪、幻想、浪漫，印代表现实理智——印弱管不住食伤时，容易脑补爱情，把对方理想化，放大优点忽略缺点，被甜言蜜语打动，不太看重现实条件，清醒时很通透、一旦心动就降智']);
+    }
+    var aux = [];
+    if (godN('正官') > 0 && godN('偏官') > 0 && !strong) aux.push('官杀混杂、身弱无制（分不清好男人烂桃花，容易陷入三角关系、摇摆纠结）');
+    var heDayN = COLS.filter(function (c) { return c !== 'day' && dsLiuhePair(zhis[c], dayZhi); }).length;
+    if (heDayN >= 2) aux.push('夫妻宫多合（日支被合来合去，感情执念重，分手很难放下，容易反复纠缠旧人）');
+    if (nZheng >= 3) aux.push('桃花遍地（子午卯酉见 ' + nZheng + ' 支，异性缘旺，容易动心，边界感弱，暧昧多）');
+    if (lnTypes.length) {
+      mpAdd(bLn,
+        '恋爱脑定断：占上 ' + lnTypes.length + ' 型——' + lnTypes.map(function (t) { return t[0]; }).join('；') + '。辅助信号：' + (aux.length ? aux.join('；') : '无') + '。',
+        '恋爱脑这一格给你钉死：占上了——' + lnTypes.map(function (t) { return t[0] + '：' + t[1]; }).join('；') + '。恋爱脑的本质是自我力量不足、感情星力量过大、缺少印星理性制衡：印星就是你的自我保护系统，印一弱，就容易在感情里丢了自己。' + (aux.length ? '加重信号也占上了：' + aux.join('；') + '。' : '') + '把话说到底：这只是盘里的倾向，后天修心性就能改——印弱的人，谈感情先立规矩：钱不倒贴、人不将就、事先想好底线，比什么都管用。',
+        '因为恋爱脑看三面：你定档' + band + '、身' + (strong ? '强' : '弱') + '，感情星（' + mainGod + '）账 ' + fmt1(scores[mainGod] + scores[sideGod]) + ' 分，印星账 ' + fmt1(yinScore) + ' 分——自我、感情星、印星三面摆齐了，占上的型照这个单子下',
+        '恋爱脑定断', 3);
+    } else {
+      var guard = [];
+      if (guanScore2 >= 5.0 && yinScore >= 3.0) guard.push('官杀虽旺，印星化杀有力——杀印相生就清醒，懂得筛选人');
+      if ((scores['食神'] + scores['伤官']) >= 5.0 && yinScore >= 4.0) guard.push('食伤虽旺，印星管得住——伤官配印，既能浪漫，又看得清现实');
+      mpAdd(bLn,
+        '恋爱脑定断：四型逐型查过，无一型成格。' + guard.join('；'),
+        '恋爱脑这一格给你钉死：不占。四型逐型对过——身弱官杀旺无印、财旺生官杀印弱、日主合官合而不化、食伤旺印弱，一型没占上。' + (guard.length ? '护栏还占上了：' + guard.join('；') + '。' : '') + '你在感情里是清醒的那一类：心动归心动，底线不丢人。',
+        '因为恋爱脑四型逐型对三面：你定档' + band + '、身' + (strong ? '强' : '弱') + '，感情星账 ' + fmt1(scores[mainGod] + scores[sideGod]) + ' 分，印星账 ' + fmt1(yinScore) + ' 分，官杀账 ' + fmt1(guanScore2) + ' 分，财账 ' + fmt1(caiScore) + ' 分，食伤账 ' + fmt1(scores['食神'] + scores['伤官']) + ' 分——四型的条件逐条对过都没占齐，自我、感情星、印星三面齐了，所以恋爱脑下「不占」这一断',
+        '恋爱脑定断·不占', 2);
+    }
+    out.lianai = bLn;
+
+    out.summary = {
+      chuan_hits: chuanHits.length,
+      anhe_hits: anheHits.length,
+      taohua4_n: nZheng,
+      rumu_found: rumuFound.map(function (x) { return x[0]; }),
+      xiaoren_n: xrTypes.length,
+      huise_n: hs.length,
+      lianai_n: lnTypes.length
+    };
+    return out;
+  }
+
   function runDomains(pan, ds, s2) {
     return {
       career_extra: domCareerExtra(pan, ds, s2),
@@ -5308,7 +6205,8 @@ function runDuanshi(pan) {
       children_extra: domChildrenExtra(pan, s2),
       health_extra: domHealthExtra(pan, s2),
       family: domFamily(pan, ds, s2),
-      liuqin: domLiuqin(pan, ds)
+      liuqin: domLiuqin(pan, ds),
+      mangpai: domainMangpai(pan, ds, s2)
     };
   }
 
